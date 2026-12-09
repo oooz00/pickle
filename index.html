@@ -187,6 +187,10 @@
     background: var(--ridge);
     clip-path: polygon(0% 78%, 12% 52%, 24% 66%, 38% 30%, 52% 58%, 66% 40%, 80% 62%, 92% 44%, 100% 66%, 100% 100%, 0% 100%);
   }
+  .sky::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+    background: linear-gradient(to bottom, rgba(30, 57, 50, 0), rgba(30, 57, 50, .55));
+  }
   .sky-tag {
     position: absolute; left: 16px; top: 12px;
     display: flex; align-items: baseline; gap: 7px;
@@ -377,7 +381,7 @@
   .rt.next .t { color: var(--ink); }
   .nowbar {
     display: flex; align-items: center; gap: 8px;
-    margin: 6px 0 4px; padding-left: 53px;
+    margin: 6px 0 4px; padding-left: 58px;
     font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--green);
   }
   .nowbar span { display: inline-flex; align-items: center; gap: 5px; }
@@ -417,9 +421,16 @@
     html[data-wide] .wrap { max-width: 1000px; padding-left: 28px; padding-right: 28px; }
     html[data-wide] h1 { font-size: 21px; }
     html[data-wide] .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    html[data-wide] .hero-in { padding: 20px 22px 18px; }
-    html[data-wide] .line { font-size: 16px; max-width: 62ch; }
-    html[data-wide] .portrait img { height: 420px; object-position: center 58%; }
+    html[data-wide] .hero-in {
+      display: grid; grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-areas: "greet art" "line art" "foot art";
+      gap: 0 24px; padding: 18px 20px 18px;
+    }
+    html[data-wide] .greet { grid-area: greet; }
+    html[data-wide] .line { grid-area: line; font-size: 16px; max-width: none; align-self: start; }
+    html[data-wide] .portrait { grid-area: art; margin-top: 0; align-self: stretch; }
+    html[data-wide] .portrait img { height: 100%; min-height: 330px; object-position: center 50%; }
+    html[data-wide] .hero-foot { grid-area: foot; margin-top: 14px; align-self: end; }
     html[data-wide] .panel > .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
     html[data-wide] .panel > .grid2 .card { margin-bottom: 0; }
     html[data-wide] .tabs { max-width: 640px; }
@@ -478,6 +489,7 @@
   </nav>
 
   <section class="panel" id="tab-today" role="tabpanel" aria-labelledby="tabbtn-today">
+    <div class="grid2">
     <div class="card" id="todo">
       <div class="card-h">
         <h2>오늘 바로 할 일 <span class="eyebrow">checklist</span></h2>
@@ -510,7 +522,7 @@
         <span class="tx"><span class="tt">당근 마곡동 아이패드 프로 M4 109만 풀박 문의 확인</span><span class="td">판매자 답장 확인 · 상태 좋으면 바로 약속 잡기</span></span>
         <span class="tag">연락</span>
       </button>
-      <p class="card-note">체크는 이 기기에 저장돼요. 마감이 지나면 위에서부터 자연히 사라지게 정리해 둘게요.</p>
+      <p class="card-note">체크는 이 기기에 저장돼요. 내일 04:39 브리핑이 새 항목으로 바꿔 둡니다.</p>
     </div>
 
     <div class="card">
@@ -531,6 +543,7 @@
         <div class="main"><div class="t">로또 6/45 제1254회 추첨 (고정 5게임 구매완료)</div><div class="s">12/12 (토) 20:35 추첨 → 12/13 13시 반영</div></div>
         <div class="r"><span class="dday">D-2</span></div>
       </div>
+    </div>
     </div>
   </section>
 
