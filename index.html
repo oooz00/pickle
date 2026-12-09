@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#00704A" />
+<title>네오 비서실 · Neo's Office</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #F6F8F7;
+    --surface: #FFFFFF;
+    --surface-2: #EEF4F1;
+    --ink: #111815;
+    --ink-2: #3A4741;
+    --muted: #6C7A73;
+    --line: #E2EAE5;
+    --green: #00704A;
+    --green-deep: #1E3932;
+    --green-soft: #E6F3EE;
+    --orange: #F97316;
+    --amber: #D97706;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge-neo {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: var(--orange); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 20px;
+    box-shadow: 0 4px 12px rgba(249,115,22,.28);
+  }
+  h1 { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .sub { font-size: 12px; color: var(--muted); margin: 1px 0 0; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-soft); color: var(--green-deep);
+    padding: 6px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .45; transform: scale(.82); }
+  }
+
+  .office-card {
+    background: linear-gradient(155deg, #1E3932 0%, #00704A 100%);
+    border-radius: 22px;
+    padding: 16px 16px 14px;
+    color: #fff;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 24px rgba(0,112,74,.18);
+    overflow: hidden;
+  }
+  .office-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .office-msg { font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .office-msg b { color: #A7F3D0; }
+  .iso-box {
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    padding: 8px;
+  }
+  svg.iso { width: 100%; height: auto; display: block; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 13px 14px;
+  }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--green-deep); margin: 2px 0; letter-spacing: -0.02em; }
+  .kpi .d { font-size: 11.5px; color: var(--ink-2); }
+
+  .tabs {
+    display: flex; gap: 6px;
+    background: var(--surface-2); padding: 4px;
+    border-radius: 14px; margin-bottom: 12px;
+  }
+  .tab {
+    flex: 1; border: 0; background: transparent;
+    padding: 9px 6px; border-radius: 10px;
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    color: var(--muted); cursor: pointer;
+    transition: .15s ease;
+  }
+  .tab.active {
+    background: var(--surface); color: var(--green-deep);
+    box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 800; color: var(--ink);
+    margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  .row:first-of-type { border-top: 0; padding-top: 2px; }
+  .row:last-of-type { padding-bottom: 2px; }
+  .row-main { min-width: 0; }
+  .row-t { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .row-s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill {
+    flex-shrink: 0;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green-deep);
+  }
+  .pill.warn { background: #FEF3C7; color: #92400E; }
+  .pill.done { background: #E0F2FE; color: #075985; }
+
+  footer {
+    text-align: center; font-size: 11.5px; color: var(--muted);
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="badge-neo">ㄴ</div>
+      <div>
+        <h1>네오 비서실</h1>
+        <p class="sub" id="updatedAt">2026.12.10 기준 · 자동 동기화</p>
+      </div>
+    </div>
+    <div class="live-pill"><span class="dot"></span>가동 중</div>
+  </header>
+
+  <section class="office-card">
+    <div class="office-top">
+      <div class="office-msg">
+        <b>네오</b>가 밤새 스케줄 8개와 공모전·경품·블로그 원고를 챙기고 있어요. 하비 &amp; 까비도 옆에서 감시 중!
+      </div>
+    </div>
+    <div class="iso-box">
+      <svg class="iso" viewBox="0 0 360 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="네오 비서실 아이소메트릭 방">
+        <!-- Floor isometric diamond -->
+        <polygon points="180,22 330,90 180,158 30,90" fill="#D1FAE5" fill-opacity="0.16" stroke="#A7F3D0" stroke-opacity="0.4" stroke-width="1.5"/>
+        <!-- Rug -->
+        <polygon points="180,62 255,96 180,130 105,96" fill="#FFFFFF" fill-opacity="0.14"/>
+        <!-- Desk -->
+        <polygon points="120,66 192,34 236,54 164,86" fill="#FEF3C7"/>
+        <polygon points="120,66 164,86 164,98 120,78" fill="#FDE68A"/>
+        <polygon points="164,86 236,54 236,66 164,98" fill="#F59E0B"/>
+        <!-- Laptop -->
+        <polygon points="162,56 188,44 202,51 176,63" fill="#1E293B"/>
+        <polygon points="162,56 176,63 176,43 162,36" fill="#334155"/>
+        <polygon points="164,54 174,59 174,45 164,40" fill="#6EE7B7"/>
+        <!-- Coffee cup -->
+        <ellipse cx="204" cy="56" rx="5" ry="3" fill="#FFFFFF"/>
+        <rect x="199" y="50" width="10" height="6" fill="#00704A" rx="2"/>
+        <!-- Neo (Orange ㄴ critter) -->
+        <g transform="translate(132, 46)">
+          <path d="M0,0 L12,0 L12,22 L28,22 L28,33 L0,33 Z" fill="#F97316" stroke="#FFF7ED" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="5" cy="9" r="1.8" fill="#111815"/>
+          <circle cx="9.5" cy="9" r="1.8" fill="#111815"/>
+          <path d="M5,14 Q7.5,16 10,14" stroke="#111815" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Habi (Tabby cat) -->
+        <g transform="translate(214, 92)">
+          <ellipse cx="14" cy="12" rx="12" ry="7" fill="#9CA3AF"/>
+          <circle cx="6" cy="8" r="5.5" fill="#9CA3AF"/>
+          <polygon points="2,4 4,-1 7,3" fill="#6B7280"/>
+          <polygon points="7,3 10,-1 11,4" fill="#6B7280"/>
+          <circle cx="4.5" cy="7.5" r="1" fill="#111815"/>
+          <circle cx="7.5" cy="7.5" r="1" fill="#111815"/>
+          <path d="M25,11 Q33,7 31,14" stroke="#6B7280" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Kabi (Tuxedo cat) -->
+        <g transform="translate(116, 100)">
+          <ellipse cx="13" cy="11" rx="11" ry="6.5" fill="#1F2937"/>
+          <circle cx="20" cy="7" r="5" fill="#1F2937"/>
+          <ellipse cx="20" cy="9" rx="3" ry="2.2" fill="#FFFFFF"/>
+          <polygon points="16,3 18,-1 20,3" fill="#1F2937"/>
+          <polygon points="21,3 23,-1 24,3" fill="#1F2937"/>
+          <circle cx="18.5" cy="6.5" r="1" fill="#FDE047"/>
+          <circle cx="21.5" cy="6.5" r="1" fill="#FDE047"/>
+        </g>
+        <!-- Plant -->
+        <g transform="translate(268, 66)">
+          <polygon points="6,18 18,18 16,28 8,28" fill="#B45309"/>
+          <ellipse cx="12" cy="12" rx="8" ry="10" fill="#34D399"/>
+          <ellipse cx="8" cy="14" rx="5" ry="7" fill="#10B981"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="k">경품·체험단</div>
+      <div class="v">47건</div>
+      <div class="d">응모완료 38 · 체험단 3</div>
+    </div>
+    <div class="kpi">
+      <div class="k">공모전·해커톤</div>
+      <div class="v">1 + 4</div>
+      <div class="d">국가시범도시 접수완료</div>
+    </div>
+    <div class="kpi">
+      <div class="k">블로그 원고</div>
+      <div class="v">3편</div>
+      <div class="d">12/10 09·14·20시 준비끝</div>
+    </div>
+    <div class="kpi">
+      <div class="k">자동 루틴</div>
+      <div class="v">8개</div>
+      <div class="d">30분 반품샵 ~ 일일 순회</div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="upcoming" type="button">발표 · 마감</button>
+    <button class="tab" data-tab="npay" type="button">Npay 직링</button>
+    <button class="tab" data-tab="routines" type="button">자동 루틴</button>
+    <button class="tab" data-tab="contests" type="button">공모전</button>
+  </nav>
+
+  <section class="panel active" id="tab-upcoming">
+    <div class="card">
+      <div class="card-title"><span>다가오는 발표 &amp; 추첨</span><span class="pill">이번 주</span></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">디너의여왕 [4일한우] 발표 &amp; 마포 마사지 오픈</div>
+          <div class="row-s">12/10 (목) 10:00 자동 확인 예정</div>
+        </div>
+        <span class="pill warn">오늘 10시</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">연금복권 720+ 제345회 추첨 (1~5조 532650)</div>
+          <div class="row-s">12/10 (목) 저녁 추첨 → 12/11 13시 자동 반영</div>
+        </div>
+        <span class="pill warn">오늘 저녁</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">레뷰 블루옐로마린호텔 · 굽네 신제품 발표</div>
+          <div class="row-s">12/11 (금) 발표 확인</div>
+        </div>
+        <span class="pill">D-1</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">로또 6/45 제1254회 추첨 (고정 5게임)</div>
+          <div class="row-s">12/12 (토) 20:35 추첨 → 12/13 13시 자동 반영</div>
+        </div>
+        <span class="pill">D-2</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-npay">
+    <div class="card">
+      <div class="card-title"><span>⚡ Npay 오늘의 클릭 적립</span><span class="pill">총 140원+</span></div>
+      <div class="row"><div class="row-main"><div class="row-t">연금 혜택 확인 +20원</div><div class="row-s">미래에셋·삼성자산운용 클릭</div></div><a class="pill" style="text-decoration:none" href="https://point.pay.naver.com/mission-detail?dataType=module&rank=7&pageKey=pensionmission&rankType=RANDOM_DAILY&sortCompletedAdToLast=false&mssCode=pensionmission" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">카누 바리스타 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120701_2612_1111" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">르노코리아 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120702_2612_1850" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">메가스터디 엘리하이 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120703_2612_1521" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">DB손해보험 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120704_2611_1112" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">우리WON뱅킹 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120705_2612_1628" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">Npay 우리체크카드 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120706_2612_1500" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">삼성생명 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120707_2612_1628" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">네이버 슈퍼적립 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120501_2612_1827" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">모두투어 +12원</div><div class="row-s">매일 08시 오픈</div></div><a class="pill" style="text-decoration:none" href="https://ofw.adison.co/u/naverpay/ads/1287751" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">파파존스 +12원</div><div class="row-s">매일 17시 오픈</div></div><a class="pill" style="text-decoration:none" href="https://ofw.adison.co/u/naverpay/ads/1274912" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">클릭 적립 10원 ①</div><div class="row-s">즉시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1031" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">클릭 적립 10원 ②</div><div class="row-s">즉시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1033" target="_blank" rel="noopener">열기 ↗</a></div>
+      <div class="row"><div class="row-main"><div class="row-t">결제홈 15초 스크롤 +10원</div><div class="row-s">월 5회</div></div><a class="pill" style="text-decoration:none" href="https://new-m.pay.naver.com/historybenefit/home" target="_blank" rel="noopener">열기 ↗</a></div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-routines">
+    <div class="card">
+      <div class="card-title"><span>매일 돌아가는 비서실 루틴</span><span class="pill">8개 가동</span></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">쿠팡 반품샵 · 애플/닌텐도/삼성 특가 감시</div>
+          <div class="row-s">30분마다 상시 체크 · 역대가 뜰 때만 알림</div>
+        </div>
+        <span class="pill">30m</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">네이버 블로그 원고·썸네일 3편 전달</div>
+          <div class="row-s">매일 09:00 · 14:00 · 20:00 (GitHub 백업 연동)</div>
+        </div>
+        <span class="pill">매일 3회</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">무인증 경품·퀴즈 &amp; 유튜브 댓글 응모</div>
+          <div class="row-s">매일 11:00 자동 응모</div>
+        </div>
+        <span class="pill">11:00</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">당첨 발표 · 복권 · 공모전 결과 확인</div>
+          <div class="row-s">매일 13:00 자동 확인</div>
+        </div>
+        <span class="pill">13:00</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">설문 패널 순회 (패널나우 · 엠브레인)</div>
+          <div class="row-s">매일 18:30 출석·퀵폴 + 12/14·17 재개 체크</div>
+        </div>
+        <span class="pill">18:30</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-contests">
+    <div class="card">
+      <div class="card-title"><span>공모전 &amp; 글로벌 해커톤</span><span class="pill done">1건 접수완료</span></div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">2026 국가시범도시 AI 아이디어 공모전</div>
+          <div class="row-s">접수번호 AI26-I-3762 · 수정 가능 ~12/14 18:00</div>
+        </div>
+        <span class="pill done">접수완료</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">산림복지진흥원 ESG 아이디어 공모전</div>
+          <div class="row-s">마감 12/16 · 초안 작성 중</div>
+        </div>
+        <span class="pill warn">D-6</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">복권기금 신규 사업 아이디어 (구글폼)</div>
+          <div class="row-s">마감 12/31 · 초안 작성 중</div>
+        </div>
+        <span class="pill">준비 중</span>
+      </div>
+      <div class="row">
+        <div class="row-main">
+          <div class="row-t">Cosmetic Margin Guard (Zyrelyx Global AI $15,000)</div>
+          <div class="row-s">웹앱 완성 · GitHub Pages 배포 대기</div>
+        </div>
+        <span class="pill">빌드 완료</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>네오 비서실 · GitHub + Cloudflare Pages 자동 반영용</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-' + target).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
