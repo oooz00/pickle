@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cosmetic Margin Guard — compliance & unit economics for beauty launches</title>
+<meta name="description" content="An offline, agentic planning console that checks a cosmetic formula against EU, US and Korean rules, then models landed cost, margin and break-even before you launch." />
+<meta property="og:title" content="Cosmetic Margin Guard" />
+<meta property="og:description" content="Regulatory risk and unit economics for a cosmetic formula, in one run — EU / US / KR." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1117'/%3E%3Cpath d='M20 44V22h6l8 12 8-12h6v22' stroke='%233ddc97' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M8 24V8h3.4L16 15.2 20.6 8H24v16h-3.2v-9.8L16 21.8l-4.8-7.6V24z" fill="currentColor"/><circle cx="26" cy="24" r="2.4" fill="currentColor" opacity=".55"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">Cosmetic Margin Guard</span>
+        <span class="brand-sub" data-i18n="brandSub">Compliance × unit economics, before you launch</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="ghost-link" href="https://github.com/oooz00/cosmetic-margin-guard" target="_blank" rel="noopener" aria-label="GitHub repository">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>oooz00</span>
+      </a>
+      <button id="langBtn" class="pill-btn" type="button" title="Language">EN / 한국어</button>
+      <button id="runBtn" class="primary-btn" type="button">
+        <span class="run-dot"></span><span data-i18n="run">Run agent pipeline</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow" data-i18n="eyebrow">Demo console · 100% in browser · no API keys</div>
+        <h1 data-i18n="heroTitle">Will this formula survive Brussels, Washington and Seoul — and still make money?</h1>
+        <p data-i18n="heroSub">Three cooperating agents check every ingredient against EU, US and Korean rules, price the batch down to a landed unit cost, and flag the risks that would stop a launch. Change one number and watch the whole case move.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-chip"><span class="meta-k" data-i18n="dataset">Dataset</span><span class="meta-v" id="metaDataset">39 ingredients · EU / FDA / MFDS</span></div>
+        <div class="meta-chip"><span class="meta-k" data-i18n="model">Model</span><span class="meta-v" data-i18n="modelV">BOM → duty → landed → GM → break-even</span></div>
+        <div class="meta-chip"><span class="meta-k" data-i18n="audit">Audit</span><span class="meta-v" data-i18n="auditV">Deterministic, exportable report</span></div>
+      </div>
+    </section>
+
+    <section class="kpis" aria-live="polite">
+      <div class="kpi">
+        <span class="kpi-label" data-i18n="kpiBom">BOM / unit</span>
+        <strong class="kpi-value" id="kpiBom">$0.00</strong>
+        <span class="kpi-foot" id="kpiBomFoot">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label" data-i18n="kpiLanded">Landed / unit</span>
+        <strong class="kpi-value" id="kpiLanded">$0.00</strong>
+        <span class="kpi-foot" id="kpiLandedFoot">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label" data-i18n="kpiGm">Gross margin</span>
+        <strong class="kpi-value" id="kpiGm">0%</strong>
+        <span class="kpi-foot" id="kpiGmFoot">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label" data-i18n="kpiBe">Break-even</span>
+        <strong class="kpi-value" id="kpiBe">—</strong>
+        <span class="kpi-foot" id="kpiBeFoot">—</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label" data-i18n="kpiRisk">Launch risk</span>
+        <strong class="kpi-value" id="kpiRisk">—</strong>
+        <span class="kpi-foot" id="kpiRiskFoot">—</span>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- ============ FORMULA ============ -->
+      <div class="panel formula-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">01</span>
+            <h2 data-i18n="formulaTitle">Formula lab</h2>
+          </div>
+          <button id="resetBtn" class="link-btn" type="button" data-i18n="reset">Reset</button>
+        </div>
+
+        <div class="preset-row" id="presetRow"></div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span data-i18n="productType">Product type</span>
+            <select id="productType"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="claim">Front-of-pack claim</span>
+            <select id="claimSelect"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="market">Reference market</span>
+            <select id="marketSelect"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="fill">Fill size (mL)</span>
+            <input id="fillMl" type="number" min="5" max="1000" step="5" />
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="formula-table">
+            <thead>
+              <tr>
+                <th class="col-name" data-i18n="thIngredient">Ingredient</th>
+                <th class="col-num" data-i18n="thPct">% w/w</th>
+                <th class="col-num" data-i18n="thPrice">$/kg</th>
+                <th class="col-num" data-i18n="thCost">$/unit</th>
+                <th class="col-flag" data-i18n="thCheck">Check</th>
+                <th class="col-x"></th>
+              </tr>
+            </thead>
+            <tbody id="formulaBody"></tbody>
+            <tfoot>
+              <tr>
+                <td data-i18n="total">Total</td>
+                <td class="col-num"><span id="formulaSum">0.00</span>%</td>
+                <td></td>
+                <td class="col-num" id="formulaCost">$0.00</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="add-row">
+          <select id="addIngredient" aria-label="Add ingredient"></select>
+          <button id="addBtn" class="soft-btn" type="button" data-i18n="add">+ Add</button>
+        </div>
+        <p class="hint" id="formulaHint" data-i18n="formulaHint">Percentages are w/w of the finished product. Click a preset to load a realistic case.</p>
+      </div>
+
+      <!-- ============ PIPELINE ============ -->
+      <div class="panel sim-panel">
+        <div class="panel-head">
+          <div>
+            <span class="step">02</span>
+            <h2 data-i18n="pipelineTitle">Agent pipeline</h2>
+          </div>
+          <span id="runState" class="state-badge idle" data-i18n="idle">Idle</span>
+        </div>
+
+        <div class="agents" id="agentCards">
+          <article class="agent" data-agent="reg">
+            <div class="agent-top">
+              <div class="agent-avatar">RC</div>
+              <div class="agent-id">
+                <h3 data-i18n="agentReg">Regulatory Checker</h3>
+                <p data-i18n="agentRegSub">Annex II/III/V/VI · MoCRA · MFDS limits</p>
+              </div>
+              <span class="agent-score" data-role="score">—</span>
+            </div>
+            <div class="agent-log" data-role="log"><span class="muted" data-i18n="agentIdle">Waiting for input…</span></div>
+          </article>
+          <article class="agent" data-agent="margin">
+            <div class="agent-top">
+              <div class="agent-avatar">MC</div>
+              <div class="agent-id">
+                <h3 data-i18n="agentMargin">Margin &amp; Tariff Calculator</h3>
+                <p data-i18n="agentMarginSub">BOM · duty · landed cost · break-even</p>
+              </div>
+              <span class="agent-score" data-role="score">—</span>
+            </div>
+            <div class="agent-log" data-role="log"><span class="muted" data-i18n="agentIdle">Waiting for input…</span></div>
+          </article>
+          <article class="agent" data-agent="risk">
+            <div class="agent-top">
+              <div class="agent-avatar">RA</div>
+              <div class="agent-id">
+                <h3 data-i18n="agentRisk">Risk Auditor</h3>
+                <p data-i18n="agentRiskSub">Blockers · claim route · supply exposure</p>
+              </div>
+              <span class="agent-score" data-role="score">—</span>
+            </div>
+            <div class="agent-log" data-role="log"><span class="muted" data-i18n="agentIdle">Waiting for input…</span></div>
+          </article>
+        </div>
+
+        <div class="dirty-note" id="dirtyNote" hidden>
+          <span data-i18n="dirty">Inputs changed — re-run the pipeline to refresh findings.</span>
+          <button id="rerunBtn" class="link-btn" type="button" data-i18n="rerun">Re-run</button>
+        </div>
+
+        <div class="economics">
+          <h4 data-i18n="economicsTitle">Batch &amp; channel assumptions</h4>
+          <div class="eco-grid">
+            <label class="field"><span data-i18n="unitsPerBatch">Units / batch</span><input id="ecoUnitsPerBatch" data-eco="unitsPerBatch" type="number" min="1" step="100" /></label>
+            <label class="field"><span data-i18n="packaging">Packaging / unit ($)</span><input id="ecoPackaging" data-eco="packaging" type="number" min="0" step="0.05" /></label>
+            <label class="field"><span data-i18n="conversion">Filling / labour / unit ($)</span><input id="ecoConversion" data-eco="conversion" type="number" min="0" step="0.05" /></label>
+            <label class="field"><span data-i18n="yieldLoss">Yield loss (%)</span><input id="ecoYieldLossPct" data-eco="yieldLossPct" type="number" min="0" max="30" step="0.5" /></label>
+            <label class="field"><span data-i18n="freight">Freight / unit ($)</span><input id="ecoFreightPerUnit" data-eco="freightPerUnit" type="number" min="0" step="0.01" /></label>
+            <label class="field"><span data-i18n="clearance">Clearance / unit ($)</span><input id="ecoClearancePerUnit" data-eco="clearancePerUnit" type="number" min="0" step="0.01" /></label>
+            <label class="field"><span data-i18n="sellIn">Sell-in price / unit ($, ex-VAT)</span><input id="ecoSellInPrice" data-eco="sellInPrice" type="number" min="0" step="0.1" /></label>
+            <label class="field"><span data-i18n="targetMargin">Target gross margin (%)</span><input id="ecoTargetMarginPct" data-eco="targetMarginPct" type="number" min="0" max="95" step="1" /></label>
+            <label class="field"><span data-i18n="fixedCosts">Fixed launch cost ($)</span><input id="ecoFixedCosts" data-eco="fixedCosts" type="number" min="0" step="1000" /></label>
+          </div>
+          <p class="hint" data-i18n="ecoHint">Trade terms, duty and compliance cost come from the market card and are applied per unit.</p>
+        </div>
+
+        <div class="market-mini" id="marketMini"></div>
+      </div>
+    </section>
+
+    <section class="results panel">
+      <div class="panel-head">
+        <div class="tabs" id="tabs" role="tablist">
+          <button class="tab active" data-tab="compliance" role="tab" data-i18n="tabCompliance">Compliance</button>
+          <button class="tab" data-tab="economics" role="tab" data-i18n="tabEconomics">Unit economics</button>
+          <button class="tab" data-tab="markets" role="tab" data-i18n="tabMarkets">Market compare</button>
+          <button class="tab" data-tab="findings" role="tab" data-i18n="tabFindings">Findings</button>
+        </div>
+        <div class="export-row">
+          <button id="exportMd" class="soft-btn" type="button" data-i18n="exportMd">Export Markdown</button>
+          <button id="exportJson" class="soft-btn" type="button" data-i18n="exportJson">Export JSON</button>
+        </div>
+      </div>
+      <div id="tabContent" class="tab-content"></div>
+    </section>
+
+    <footer class="footer">
+      <p data-i18n="footerNote">Cosmetic Margin Guard is a planning aid, not legal advice. Limits are a curated snapshot (EU 1223/2009 as amended, US MoCRA / 21 CFR, Korean 화장품 안전기준) — verify against the official text before filing. Ingredient prices are indicative benchmarks and editable.</p>
+      <p class="footer-small">Built for Arbiter Hacks V1 · static site, no backend, no paid APIs · <span id="datasetStamp">dataset 2026-12-09</span></p>
+    </footer>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/ingredients.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
