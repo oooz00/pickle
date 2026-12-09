@@ -350,7 +350,7 @@
   /* timeline */
   .tl { position: relative; margin: 4px 0 0; padding: 0; list-style: none; }
   .tl::before {
-    content: ""; position: absolute; left: 53px; top: 8px; bottom: 12px;
+    content: ""; position: absolute; left: 60px; top: 16px; bottom: 18px;
     width: 1px; background: var(--line-2);
   }
   .rt { position: relative; display: flex; gap: 12px; padding: 9px 0; }
@@ -369,7 +369,7 @@
   }
   .rt .bd { flex: 1 1 auto; min-width: 0; padding-bottom: 1px; }
   .rt .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .rt .s { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .rt .s { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .rt.past .at, .rt.past .t { color: var(--dim); font-weight: 600; }
   .rt.past .mk i { background: var(--green-soft); border-color: var(--green-line); }
   .rt.next .mk i { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
@@ -389,8 +389,8 @@
   .lk:first-of-type { border-top: 0; padding-top: 2px; }
   .lk:last-of-type { padding-bottom: 2px; }
   .lk .main { flex: 1 1 auto; min-width: 0; }
-  .lk .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
-  .lk .s { margin-top: 1px; font-size: 11px; color: var(--muted); }
+  .lk .t { display: block; font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+  .lk .s { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
   .lk .go {
     flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--green);
     border: 1px solid var(--green-line); background: var(--green-soft);
@@ -608,9 +608,13 @@
       <div class="card-h"><h2>Npay 오늘의 클릭 적립 <span class="eyebrow">daily</span></h2><span class="side">140원+</span></div>
       <div class="links">
         <a class="lk" href="https://point.pay.naver.com/mission-detail?dataType=module&amp;rank=7&amp;pageKey=pensionmission&amp;rankType=RANDOM_DAILY&amp;sortCompletedAdToLast=false&amp;mssCode=pensionmission" target="_blank" rel="noopener"><span class="main"><span class="t">연금 혜택 확인 +20원</span><span class="s">미래에셋·삼성자산운용 클릭</span></span><span class="go">열기 ↗</span></a>
-        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120701_2612_1111" target="_blank" rel="noopener"><span class="main"><span class="t">카누 바리스타 · 르노코리아 · 메가스터디</span><span class="s">각 15원 · 미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
-        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120704_2611_1112" target="_blank" rel="noopener"><span class="main"><span class="t">DB손해보험 · 우리WON뱅킹 · 삼성생명</span><span class="s">각 15원 · 미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120701_2612_1111" target="_blank" rel="noopener"><span class="main"><span class="t">카누 바리스타 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120702_2612_1850" target="_blank" rel="noopener"><span class="main"><span class="t">르노코리아 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120703_2612_1521" target="_blank" rel="noopener"><span class="main"><span class="t">메가스터디 엘리하이 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120704_2611_1112" target="_blank" rel="noopener"><span class="main"><span class="t">DB손해보험 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120705_2612_1628" target="_blank" rel="noopener"><span class="main"><span class="t">우리WON뱅킹 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
         <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120706_2612_1500" target="_blank" rel="noopener"><span class="main"><span class="t">Npay 우리체크카드 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120707_2612_1628" target="_blank" rel="noopener"><span class="main"><span class="t">삼성생명 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
         <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120501_2612_1827" target="_blank" rel="noopener"><span class="main"><span class="t">네이버 슈퍼적립 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
         <a class="lk" href="https://ofw.adison.co/u/naverpay/ads/1287751" target="_blank" rel="noopener"><span class="main"><span class="t">모두투어 +12원</span><span class="s">매일 08시 오픈</span></span><span class="go">열기 ↗</span></a>
         <a class="lk" href="https://ofw.adison.co/u/naverpay/ads/1274912" target="_blank" rel="noopener"><span class="main"><span class="t">파파존스 +12원</span><span class="s">매일 17시 오픈</span></span><span class="go">열기 ↗</span></a>
@@ -618,7 +622,7 @@
         <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1033" target="_blank" rel="noopener"><span class="main"><span class="t">클릭 적립 10원 ②</span><span class="s">즉시 적립</span></span><span class="go">열기 ↗</span></a>
         <a class="lk" href="https://new-m.pay.naver.com/historybenefit/home" target="_blank" rel="noopener"><span class="main"><span class="t">결제홈 15초 스크롤 +10원</span><span class="s">월 5회</span></span><span class="go">열기 ↗</span></a>
       </div>
-      <p class="card-note">같은 캠페인이 여러 줄로 나뉘어 있던 항목은 묶었어요. 링크는 네이버페이 공개 캠페인 주소입니다.</p>
+      <p class="card-note">링크는 네이버페이 공개 캠페인 주소입니다. 미참여 항목만 적립됩니다.</p>
     </div>
   </section>
 
