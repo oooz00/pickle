@@ -2,12 +2,12 @@
 
 **An agentic compliance & unit-economics simulator for cosmetic launches — EU, US and Korea in one run.**
 
-[![Static site](https://img.shields.io/badge/hosting-GitHub%20Pages-3ddc97)](https://oooz00.github.io/cosmetic-margin-guard/)
+[![Static site](https://img.shields.io/badge/hosting-GitHub%20Pages-3ddc97)](https://oooz00.github.io/pickle/cosmetic-margin-guard/)
 [![No dependencies](https://img.shields.io/badge/dependencies-0-74a9ff)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f7bd5b)](LICENSE)
 [![Built for Arbiter Hacks V1](https://img.shields.io/badge/Arbiter%20Hacks-V1-8fa3b6)](https://arbiter-hacks-v1.devpost.com/)
 
-**Live demo → [oooz00.github.io/cosmetic-margin-guard](https://oooz00.github.io/cosmetic-margin-guard/)**
+**Live demo → [oooz00.github.io/pickle/cosmetic-margin-guard](https://oooz00.github.io/pickle/cosmetic-margin-guard/)**
 
 ![Cosmetic Margin Guard dashboard](docs/screenshots/desktop.png)
 
@@ -153,7 +153,7 @@ Sources are listed in `data/ingredients.json → meta.sources`; the dataset is a
 ## Quick start
 
 ```bash
-git clone https://github.com/oooz00/cosmetic-margin-guard.git
+git clone https://github.com/oooz00/pickle.git
 cd cosmetic-margin-guard
 # either just open the file…
 open index.html
@@ -172,9 +172,10 @@ python3 tools/build_data_js.py    # regenerate data/ingredients.js
 
 ## Deploy
 
-The repository is a plain static site, published from `main` / root through GitHub Pages:
-**Settings → Pages → Source: Deploy from a branch → main → / (root)**. No CI, no environment
-variables, no secrets.
+This folder is a plain static site served by GitHub Pages from the `oooz00/pickle` repository
+(`main` branch, `/` root). It lives at `/cosmetic-margin-guard/`:
+**https://oooz00.github.io/pickle/cosmetic-margin-guard/** — all asset paths inside the folder are
+relative, so no build step is needed. No CI, no environment variables, no secrets.
 
 ## Keyboard & UX notes
 

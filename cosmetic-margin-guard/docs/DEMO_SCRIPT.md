@@ -1,7 +1,7 @@
 # Demo video script — 2:30
 
 Recording target: **1920×1080, browser at 100–110% zoom, 60 fps if possible.** Open
-`https://oooz00.github.io/cosmetic-margin-guard/` in a clean window (no bookmarks bar, no other tabs).
+`https://oooz00.github.io/pickle/cosmetic-margin-guard/` in a clean window (no bookmarks bar, no other tabs).
 Keep the pointer still while numbers change — the movement is the story.
 
 | # | Time | On screen | Narration (EN) |

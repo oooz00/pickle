@@ -48,13 +48,13 @@ javascript, html, css, json, github-pages, vanilla-js, no-dependencies, regulato
 **Repository**
 
 ```
-https://github.com/oooz00/cosmetic-margin-guard
+https://github.com/oooz00/pickle/tree/main/cosmetic-margin-guard
 ```
 
 **Live demo**
 
 ```
-https://oooz00.github.io/cosmetic-margin-guard/
+https://oooz00.github.io/pickle/cosmetic-margin-guard/
 ```
 
 **Demo video**
