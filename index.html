@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide data-phase="morning">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,352 +7,969 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#00704A" />
 <meta name="robots" content="noindex, nofollow" />
-<title>네오 비서실 · Neo's Office</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<title>네오 비서실 · Neo's Office</title>
 <style>
   :root {
-    --bg: #F6F8F7;
+    color-scheme: light;
+    --bg: #F7F8F6;
     --surface: #FFFFFF;
-    --surface-2: #EEF4F1;
-    --ink: #111815;
-    --ink-2: #3A4741;
+    --surface-2: #F1F4F2;
+    --surface-3: #E7EBE8;
+    --ink: #0F1A15;
+    --ink-2: #3B4A43;
     --muted: #6C7A73;
-    --line: #E2EAE5;
+    --dim: #94A099;
+    --line: #E2E8E4;
+    --line-2: #D3DCD7;
     --green: #00704A;
-    --green-deep: #1E3932;
-    --green-soft: #E6F3EE;
-    --orange: #F97316;
-    --amber: #D97706;
-    --radius: 18px;
+    --deep: #1E3932;
+    --green-soft: #E6F2ED;
+    --green-line: #CFE6DC;
+    --amber: #9A6B18;
+    --amber-soft: #FBF2DF;
+    --amber-line: #EEDFBD;
+    --clay: #A8452A;
+    --clay-soft: #FBEDE7;
+    --clay-line: #F0D8CC;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(15, 26, 21, .04);
+    --shadow-2: 0 16px 34px -26px rgba(15, 26, 21, .45), 0 1px 2px rgba(15, 26, 21, .05);
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono: "JetBrains Mono", "Pretendard", ui-monospace, monospace;
+    --cond: "Barlow Condensed", "Pretendard", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0B1310;
+      --surface: #121B17;
+      --surface-2: #18231E;
+      --surface-3: #22302A;
+      --ink: #EDF3EF;
+      --ink-2: #C2CDC7;
+      --muted: #8B978F;
+      --dim: #6F7C74;
+      --line: #22302A;
+      --line-2: #31413A;
+      --green: #34C08A;
+      --deep: #0A2A21;
+      --green-soft: rgba(52, 192, 138, .13);
+      --green-line: rgba(52, 192, 138, .26);
+      --amber: #E4BC72;
+      --amber-soft: rgba(228, 188, 114, .13);
+      --amber-line: rgba(228, 188, 114, .24);
+      --clay: #F09070;
+      --clay-soft: rgba(240, 144, 112, .13);
+      --clay-line: rgba(240, 144, 112, .24);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5);
+      --shadow-2: 0 18px 34px -24px rgba(0, 0, 0, .85), 0 1px 2px rgba(0, 0, 0, .4);
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0;
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; padding: 0; }
+  body {
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-family: var(--sans);
+    font-size: 15px;
     line-height: 1.5;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   .wrap {
-    max-width: 540px;
+    width: 100%;
+    max-width: 560px;
     margin: 0 auto;
-    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
   }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .badge-neo {
-    width: 38px; height: 38px; border-radius: 12px;
-    background: var(--orange); color: #fff;
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+  [hidden] { display: none !important; }
+
+  /* ── header ─────────────────────────────── */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark {
+    width: 40px; height: 40px; border-radius: 13px; flex: 0 0 auto;
+    background: var(--deep); color: #A7F3D0;
     display: grid; place-items: center;
-    font-weight: 900; font-size: 20px;
-    box-shadow: 0 4px 12px rgba(249,115,22,.28);
+    font-weight: 900; font-size: 20px; line-height: 1;
+    box-shadow: 0 6px 14px -8px rgba(30, 57, 50, .9);
   }
-  h1 { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
-  .sub { font-size: 12px; color: var(--muted); margin: 1px 0 0; }
-  .live-pill {
+  h1 { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.03em; }
+  .sub {
+    margin: 1px 0 0; font-size: 11.5px; color: var(--muted);
+    font-family: var(--mono); letter-spacing: -0.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .live {
+    flex: 0 0 auto;
     display: inline-flex; align-items: center; gap: 6px;
-    background: var(--green-soft); color: var(--green-deep);
-    padding: 6px 11px; border-radius: 999px;
-    font-size: 12px; font-weight: 700;
+    background: var(--green-soft); color: var(--green);
+    border: 1px solid var(--green-line);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap;
   }
-  .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--green);
-    animation: pulse 1.8s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .45; transform: scale(.82); }
-  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
-  .office-card {
-    background: linear-gradient(155deg, #1E3932 0%, #00704A 100%);
-    border-radius: 22px;
-    padding: 16px 16px 14px;
+  /* ── hero ───────────────────────────────── */
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 26px;
+    background: linear-gradient(165deg, #1E3932 0%, #00704A 100%);
     color: #fff;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 24px rgba(0,112,74,.18);
-    overflow: hidden;
+    box-shadow: 0 20px 40px -28px rgba(30, 57, 50, .95);
+    --sky: linear-gradient(180deg, #BFE0D5 0%, #E9F0DE 62%, #F7E3BD 100%);
+    --orb-x: 18%; --orb-y: 46%; --orb-c: #FFE3A8; --orb-glow: rgba(255, 220, 150, .55);
+    --stars: 0; --ridge: rgba(30, 57, 50, .42);
+    --hero-glow: radial-gradient(120% 90% at 82% 0%, rgba(255, 226, 168, .30), transparent 58%);
+    --portrait-glow: transparent;
   }
-  .office-top {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 10px; margin-bottom: 10px;
+  html[data-phase="morning"] .hero {
+    --sky: linear-gradient(180deg, #BFE0D5 0%, #E9F0DE 62%, #F7E3BD 100%);
+    --orb-x: 18%; --orb-y: 46%; --orb-c: #FFE3A8; --orb-glow: rgba(255, 220, 150, .55);
+    --stars: 0; --ridge: rgba(30, 57, 50, .42);
+    --hero-glow: radial-gradient(120% 90% at 82% 0%, rgba(255, 226, 168, .30), transparent 58%);
+    --portrait-glow: linear-gradient(180deg, rgba(255, 226, 168, .12), transparent 45%);
   }
-  .office-msg { font-size: 14px; font-weight: 600; line-height: 1.45; }
-  .office-msg b { color: #A7F3D0; }
-  .iso-box {
-    background: rgba(255,255,255,.09);
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 16px;
-    padding: 8px;
+  html[data-phase="day"] .hero {
+    --sky: linear-gradient(180deg, #A9D8CD 0%, #D8EDE6 70%, #EDF5EF 100%);
+    --orb-x: 76%; --orb-y: 20%; --orb-c: #FFF6DC; --orb-glow: rgba(255, 255, 255, .78);
+    --stars: 0; --ridge: rgba(30, 57, 50, .36);
+    --hero-glow: radial-gradient(120% 90% at 74% 0%, rgba(220, 255, 244, .34), transparent 60%);
+    --portrait-glow: linear-gradient(180deg, rgba(226, 255, 246, .16), transparent 40%);
   }
-  svg.iso { width: 100%; height: auto; display: block; }
+  html[data-phase="sunset"] .hero {
+    --sky: linear-gradient(180deg, #42566B 0%, #C97B63 52%, #F3B475 100%);
+    --orb-x: 70%; --orb-y: 58%; --orb-c: #FFD2A0; --orb-glow: rgba(255, 150, 80, .60);
+    --stars: 0; --ridge: rgba(22, 40, 36, .58);
+    --hero-glow: radial-gradient(120% 90% at 88% 8%, rgba(255, 150, 80, .42), transparent 62%);
+    --portrait-glow: linear-gradient(170deg, rgba(255, 160, 90, .22), transparent 55%);
+  }
+  html[data-phase="night"] .hero {
+    --sky: linear-gradient(180deg, #08131E 0%, #10222A 62%, #16302C 100%);
+    --orb-x: 78%; --orb-y: 24%; --orb-c: #E8F1FF; --orb-glow: rgba(160, 200, 255, .42);
+    --stars: .95; --ridge: rgba(8, 20, 18, .78);
+    --hero-glow: radial-gradient(120% 90% at 82% 6%, rgba(150, 195, 255, .22), transparent 60%);
+    --portrait-glow: radial-gradient(60% 45% at 68% 44%, rgba(255, 196, 120, .20), transparent 72%);
+  }
+  .hero::before { content: ""; position: absolute; inset: 0; background: var(--hero-glow); pointer-events: none; }
+  .sky { position: relative; height: 96px; background: var(--sky); overflow: hidden; }
+  .orb {
+    position: absolute; left: var(--orb-x); top: var(--orb-y);
+    width: 24px; height: 24px; margin: -12px 0 0 -12px;
+    border-radius: 50%; background: var(--orb-c);
+    box-shadow: 0 0 30px 9px var(--orb-glow);
+  }
+  .stars {
+    position: absolute; inset: 0; opacity: var(--stars);
+    background-image:
+      radial-gradient(1.4px 1.4px at 16% 26%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 33% 62%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 46% 20%, #fff 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 58% 48%, #fff 50%, transparent 51%),
+      radial-gradient(1.3px 1.3px at 71% 16%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 88% 54%, #fff 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 94% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 8% 70%, #fff 50%, transparent 51%);
+  }
+  .ridge {
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 34px;
+    background: var(--ridge);
+    clip-path: polygon(0% 78%, 12% 52%, 24% 66%, 38% 30%, 52% 58%, 66% 40%, 80% 62%, 92% 44%, 100% 66%, 100% 100%, 0% 100%);
+  }
+  .sky-tag {
+    position: absolute; left: 16px; top: 12px;
+    display: flex; align-items: baseline; gap: 7px;
+    color: rgba(255, 255, 255, .96);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .35);
+  }
+  .sky-tag b { font-family: var(--cond); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .sky-tag em { font-style: normal; font-size: 11.5px; opacity: .82; }
+  .hero-in { position: relative; padding: 16px 16px 14px; }
+  .greet {
+    margin: 0; font-size: 12.5px; font-weight: 700;
+    color: #A7F3D0; letter-spacing: 0;
+  }
+  .line {
+    margin: 6px 0 0; font-size: 14.5px; font-weight: 600; line-height: 1.55;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    min-height: 3.1em;
+  }
+  .line b { color: #A7F3D0; font-weight: 700; }
+  .portrait {
+    position: relative; margin-top: 13px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(0, 0, 0, .16);
+  }
+  .portrait img { display: block; width: 100%; height: auto; }
+  .portrait::after { content: ""; position: absolute; inset: 0; background: var(--portrait-glow); pointer-events: none; }
+  html[data-phase="morning"] .portrait img { filter: brightness(1.04) saturate(1.02); }
+  html[data-phase="day"] .portrait img { filter: brightness(1.07) saturate(1.06); }
+  html[data-phase="sunset"] .portrait img { filter: brightness(.99) sepia(.10) saturate(1.12) hue-rotate(-8deg); }
+  html[data-phase="night"] .portrait img { filter: brightness(.78) saturate(.9) contrast(1.03); }
+  .hero-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 12px; font-size: 11.5px; color: rgba(255, 255, 255, .78);
+  }
+  .hero-foot a, .hero-foot button { color: #A7F3D0; font-weight: 700; text-decoration: none; white-space: nowrap; }  .hero-prog { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hero-prog .bar { width: 54px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .22); overflow: hidden; flex: 0 0 auto; }
+  .hero-prog .bar i { display: block; height: 100%; border-radius: 99px; background: #A7F3D0; width: 0%; transition: width .3s ease; }
+  .hero-prog span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .kpis {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 10px; margin-bottom: 14px;
+  /* ── stats ──────────────────────────────── */
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .stat {
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 16px; padding: 12px 13px; min-width: 0;
+    box-shadow: var(--shadow);
   }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 13px 14px;
-  }
-  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .kpi .v { font-size: 22px; font-weight: 800; color: var(--green-deep); margin: 2px 0; letter-spacing: -0.02em; }
-  .kpi .d { font-size: 11.5px; color: var(--ink-2); }
+  .stat .k { font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .stat .k::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent, var(--dim)); }
+  .stat .v { margin-top: 3px; font-family: var(--mono); font-size: 21px; font-weight: 700; letter-spacing: -0.04em; color: var(--deep); line-height: 1.15; }
+  @media (prefers-color-scheme: dark) { .stat .v { color: var(--ink); } }
+  .stat .v small { font-family: var(--sans); font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+  .stat .d { margin-top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat.s1 { --accent: var(--deep); }
+  .stat.s2 { --accent: var(--amber); }
+  .stat.s3 { --accent: var(--green); }
+  .stat.s4 { --accent: var(--clay); }
 
+  /* ── tabs ───────────────────────────────── */
   .tabs {
-    display: flex; gap: 6px;
-    background: var(--surface-2); padding: 4px;
-    border-radius: 14px; margin-bottom: 12px;
+    display: flex; gap: 4px; margin: 16px 0 12px;
+    padding: 4px; border: 1px solid var(--line);
+    background: var(--surface-2); border-radius: 15px;
+    overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
+  .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    flex: 1; border: 0; background: transparent;
-    padding: 9px 6px; border-radius: 10px;
-    font-family: inherit; font-size: 13px; font-weight: 700;
-    color: var(--muted); cursor: pointer;
-    transition: .15s ease;
+    flex: 1 1 auto; min-width: 0; white-space: nowrap;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 40px; padding: 0 10px; border-radius: 11px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--muted);
+    transition: background .16s, color .16s, box-shadow .16s;
   }
-  .tab.active {
-    background: var(--surface); color: var(--green-deep);
-    box-shadow: 0 2px 6px rgba(0,0,0,.06);
-  }
+  .tab.on { background: var(--surface); color: var(--deep); box-shadow: 0 2px 6px rgba(15, 26, 21, .07); }
+  @media (prefers-color-scheme: dark) { .tab.on { color: var(--ink); } }
 
-  .panel { display: none; }
-  .panel.active { display: block; }
-
+  /* ── cards ──────────────────────────────── */
+  .panel { display: block; }
   .card {
     background: var(--surface); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 14px;
+    border-radius: var(--radius); padding: 15px 15px 13px;
+    margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .card-h {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     margin-bottom: 10px;
   }
-  .card-title {
-    font-size: 14px; font-weight: 800; color: var(--ink);
-    margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+  .card-h h2 {
+    margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.03em;
+    display: flex; align-items: center; gap: 7px; min-width: 0;
   }
-  .row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 9px 0;
-    border-top: 1px solid var(--line);
+  .card-h h2 .eyebrow {
+    font-family: var(--cond); font-size: 10.5px; font-weight: 700;
+    letter-spacing: .16em; color: var(--dim); text-transform: uppercase;
   }
+  .card-h .side { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .card-note { margin: 10px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
+  /* checklist */
+  .todo {
+    display: flex; align-items: flex-start; gap: 11px; width: 100%;
+    padding: 11px 0; border-top: 1px solid var(--line);
+  }
+  .todo:first-of-type { border-top: 0; padding-top: 2px; }
+  .todo:last-of-type { padding-bottom: 2px; }
+  .todo .box {
+    flex: 0 0 auto; width: 23px; height: 23px; margin-top: 1px;
+    border-radius: 8px; border: 1.5px solid var(--line-2);
+    background: var(--surface);
+    display: grid; place-items: center;
+    transition: background .16s, border-color .16s, transform .16s;
+  }
+  .todo .box svg { width: 12px; height: 12px; opacity: 0; transform: scale(.6); transition: opacity .16s, transform .16s; }
+  .todo[aria-pressed="true"] .box { background: var(--green); border-color: var(--green); }
+  .todo[aria-pressed="true"] .box svg { opacity: 1; transform: scale(1); }
+  .todo .tx { flex: 1 1 auto; min-width: 0; }
+  .todo .tt { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+  .todo .td { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .todo[aria-pressed="true"] .tt { color: var(--dim); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .todo[aria-pressed="true"] .td { color: var(--dim); }
+  .todo .tag {
+    flex: 0 0 auto; margin-top: 1px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0;
+    padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .todo .tag.hot { background: var(--clay-soft); color: var(--clay); border-color: var(--clay-line); }
+  .todo .tag.warm { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+  .prog { display: flex; align-items: center; gap: 9px; margin: 2px 0 12px; }
+  .prog .bar { flex: 1 1 auto; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+  .prog .bar i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--green), #34C08A); transition: width .35s ease; }
+  .prog .n { flex: 0 0 auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+
+  /* rows (list) */
+  .row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .row:first-of-type { border-top: 0; padding-top: 2px; }
   .row:last-of-type { padding-bottom: 2px; }
-  .row-main { min-width: 0; }
-  .row-t { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-  .row-s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row .main { flex: 1 1 auto; min-width: 0; }
+  .row .t { font-size: 13.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+  .row .s { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .row .r { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
   .pill {
-    flex-shrink: 0;
-    font-size: 11px; font-weight: 700;
-    padding: 4px 9px; border-radius: 999px;
-    background: var(--green-soft); color: var(--green-deep);
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 700;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
   }
-  .pill.warn { background: #FEF3C7; color: #92400E; }
-  .pill.done { background: #E0F2FE; color: #075985; }
+  .pill.g { background: var(--green-soft); color: var(--green); border-color: var(--green-line); }
+  .pill.a { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+  .pill.c { background: var(--clay-soft); color: var(--clay); border-color: var(--clay-line); }
+  .dday { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  .dday.hot { color: var(--clay); }
+  .dday.warm { color: var(--amber); }
+  .dday.done { color: var(--green); }
 
-  footer {
-    text-align: center; font-size: 11.5px; color: var(--muted);
-    margin-top: 18px;
+  /* timeline */
+  .tl { position: relative; margin: 4px 0 0; padding: 0; list-style: none; }
+  .tl::before {
+    content: ""; position: absolute; left: 53px; top: 8px; bottom: 12px;
+    width: 1px; background: var(--line-2);
+  }
+  .rt { position: relative; display: flex; gap: 12px; padding: 9px 0; }
+  .rt .at {
+    flex: 0 0 42px; text-align: right;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    color: var(--ink-2); padding-top: 2px;
+  }
+  .rt .mk {
+    position: relative; flex: 0 0 auto; width: 13px;
+    display: flex; justify-content: center; padding-top: 6px;
+  }
+  .rt .mk i {
+    display: block; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--surface); border: 1.5px solid var(--line-2);
+  }
+  .rt .bd { flex: 1 1 auto; min-width: 0; padding-bottom: 1px; }
+  .rt .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rt .s { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .rt.past .at, .rt.past .t { color: var(--dim); font-weight: 600; }
+  .rt.past .mk i { background: var(--green-soft); border-color: var(--green-line); }
+  .rt.next .mk i { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .rt.next .at { color: var(--green); }
+  .rt.next .t { color: var(--ink); }
+  .nowbar {
+    display: flex; align-items: center; gap: 8px;
+    margin: 6px 0 4px; padding-left: 53px;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--green);
+  }
+  .nowbar span { display: inline-flex; align-items: center; gap: 5px; }
+  .nowbar span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* link list */
+  .links { display: grid; gap: 0; }
+  .lk { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .lk:first-of-type { border-top: 0; padding-top: 2px; }
+  .lk:last-of-type { padding-bottom: 2px; }
+  .lk .main { flex: 1 1 auto; min-width: 0; }
+  .lk .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+  .lk .s { margin-top: 1px; font-size: 11px; color: var(--muted); }
+  .lk .go {
+    flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--green);
+    border: 1px solid var(--green-line); background: var(--green-soft);
+    padding: 5px 9px; border-radius: 8px; white-space: nowrap;
+  }
+  .lk:active .go { opacity: .7; }
+
+  /* money / asset */
+  .asset { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .asset:first-of-type { border-top: 0; padding-top: 2px; }
+  .asset:last-of-type { padding-bottom: 2px; }
+  .asset .main { min-width: 0; }
+  .asset .t { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
+  .asset .s { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .asset .v { flex: 0 0 auto; font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .asset .v.mut { color: var(--muted); font-size: 12px; }
+
+  footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .foot-note { margin: 0; font-size: 11px; line-height: 1.7; color: var(--dim); }
+  .foot-note b { color: var(--muted); font-weight: 600; }
+
+  /* ── wide ───────────────────────────────── */
+  @media (min-width: 880px) {
+    html[data-wide] .wrap { max-width: 1000px; padding-left: 28px; padding-right: 28px; }
+    html[data-wide] h1 { font-size: 21px; }
+    html[data-wide] .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    html[data-wide] .hero-in { padding: 20px 22px 18px; }
+    html[data-wide] .line { font-size: 16px; max-width: 62ch; }
+    html[data-wide] .portrait img { max-height: 460px; object-fit: cover; object-position: center 62%; }
+    html[data-wide] .panel > .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    html[data-wide] .panel > .grid2 .card { margin-bottom: 0; }
+    html[data-wide] .tabs { max-width: 640px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="top">
     <div class="brand">
-      <div class="badge-neo">ㄴ</div>
+      <div class="mark" aria-hidden="true">ㄴ</div>
       <div>
         <h1>네오 비서실</h1>
-        <p class="sub" id="updatedAt">2026.12.10 기준 · 자동 동기화</p>
+        <p class="sub"><span id="todayLabel">12.10 (목)</span> · <span id="clock">--:--</span> KST</p>
       </div>
     </div>
-    <div class="live-pill"><span class="dot"></span>가동 중</div>
+    <span class="live"><i class="dot"></i><span id="phaseShort">밤</span></span>
   </header>
 
-  <section class="office-card">
-    <div class="office-top">
-      <div class="office-msg">
-        <b>네오</b>가 밤새 스케줄 8개와 공모전·경품·블로그 원고를 챙기고 있어요. 하비 &amp; 까비도 옆에서 감시 중!
+  <section class="hero" aria-label="지금 비서실">
+    <div class="sky" aria-hidden="true">
+      <span class="stars"></span>
+      <span class="orb"></span>
+      <span class="ridge"></span>
+      <span class="sky-tag"><b id="phaseName">밤</b><em id="skyNote">창밖은 짙은 남색</em></span>
+    </div>
+    <div class="hero-in">
+      <p class="greet" id="greet">늦은 밤이에요, 사장님</p>
+      <p class="line" id="neoLine">오늘 챙길 것을 정리해 두고 있어요.</p>
+      <div class="portrait">
+        <img src="hero.png" alt="네오와 하비·까비가 있는 비서실 3D 일러스트" width="1254" height="1254" />
+      </div>
+      <div class="hero-foot">
+        <span class="hero-prog"><span class="bar"><i id="heroBar"></i></span><span id="heroProgress">오늘 할 일 5개 중 0개 완료</span></span>
+        <button type="button" id="jumpTodo">체크리스트 ↓</button>
       </div>
     </div>
-    <div class="iso-box">
-      <img src="hero.png" alt="네오 비서실과 하비·까비" style="width:100%;max-width:340px;display:block;margin:10px auto 2px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,0.28);" />
-    </div>
   </section>
 
-  <section class="kpis">
-    <div class="kpi">
-      <div class="k">경품·체험단</div>
-      <div class="v">47건</div>
-      <div class="d">응모완료 38 · 체험단 3</div>
-    </div>
-    <div class="kpi">
-      <div class="k">공모전·해커톤</div>
-      <div class="v">1 + 4</div>
-      <div class="d">국가시범도시 접수완료</div>
-    </div>
-    <div class="kpi">
-      <div class="k">블로그 원고</div>
-      <div class="v">3편</div>
-      <div class="d">12/10 09·14·20시 준비끝</div>
-    </div>
-    <div class="kpi">
-      <div class="k">자동 루틴</div>
-      <div class="v">8개</div>
-      <div class="d">30분 반품샵 ~ 일일 순회</div>
-    </div>
+  <section class="stats" aria-label="공모전·해커톤 통합 요약">
+    <div class="stat s1"><div class="k">공모전·해커톤</div><div class="v" id="statTotal">39<small>건</small></div><div class="d" id="statTotalSub">공모전 28 · 해커톤 11</div></div>
+    <div class="stat s2"><div class="k">D-7 안 마감</div><div class="v" id="statWeek">0<small>건</small></div><div class="d" id="statWeekSub">마감 임박</div></div>
+    <div class="stat s3"><div class="k">접수 완료</div><div class="v" id="statDone">0<small>건</small></div><div class="d" id="statDoneSub">결과 대기</div></div>
+    <div class="stat s4"><div class="k">직접 제출</div><div class="v" id="statSelf">0<small>건</small></div><div class="d" id="statSelfSub">사장님 손 필요</div></div>
   </section>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="upcoming" type="button">발표 · 마감</button>
-    <button class="tab" data-tab="npay" type="button">Npay 직링</button>
-    <button class="tab" data-tab="routines" type="button">자동 루틴</button>
-    <button class="tab" data-tab="contests" type="button">공모전</button>
+  <nav class="tabs" role="tablist" aria-label="비서실 보기">
+    <button class="tab on" type="button" role="tab" data-tab="today" id="tabbtn-today" aria-selected="true" aria-controls="tab-today">오늘</button>
+    <button class="tab" type="button" role="tab" data-tab="contest" id="tabbtn-contest" aria-selected="false" aria-controls="tab-contest">공모전</button>
+    <button class="tab" type="button" role="tab" data-tab="routine" id="tabbtn-routine" aria-selected="false" aria-controls="tab-routine">루틴</button>
+    <button class="tab" type="button" role="tab" data-tab="life" id="tabbtn-life" aria-selected="false" aria-controls="tab-life">생활·자산</button>
+    <button class="tab" type="button" role="tab" data-tab="npay" id="tabbtn-npay" aria-selected="false" aria-controls="tab-npay">Npay</button>
   </nav>
 
-  <section class="panel active" id="tab-upcoming">
+  <section class="panel" id="tab-today" role="tabpanel" aria-labelledby="tabbtn-today">
+    <div class="card" id="todo">
+      <div class="card-h">
+        <h2>오늘 바로 할 일 <span class="eyebrow">checklist</span></h2>
+        <span class="side" id="todoSide">5개</span>
+      </div>
+      <div class="prog"><span class="bar"><i id="todoBar"></i></span><span class="n" id="todoCount">0 / 5</span></div>
+
+      <button class="todo" type="button" data-todo="kalis" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tx"><span class="tt">국토안전관리원 공모전 직접 업로드</span><span class="td">오늘 12/10 24:00 마감 · PDF 3종 준비완료</span></span>
+        <span class="tag hot">오늘 마감</span>
+      </button>
+      <button class="todo" type="button" data-todo="refresh" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tx"><span class="tt">도서출판 리프레시 서평단 신청</span><span class="td">12/12 마감 · 인스타 공개 계정 + @mydtp 팔로우</span></span>
+        <span class="tag warm">D-3</span>
+      </button>
+      <button class="todo" type="button" data-todo="fowi" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tx"><span class="tt">산림복지진흥원 ESG 공모전 모아폼 직접 제출</span><span class="td">12/16 15:00 마감 · HWP/PDF 완료</span></span>
+        <span class="tag">D-7</span>
+      </button>
+      <button class="todo" type="button" data-todo="chest" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tx"><span class="tt">사랑의열매 배분사업 최종 제출</span><span class="td">1/15 마감 · v5 원고 확정, 서명만 넣으면 접수</span></span>
+        <span class="tag">D-37</span>
+      </button>
+      <button class="todo" type="button" data-todo="daangn" aria-pressed="false">
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="tx"><span class="tt">당근 마곡동 아이패드 프로 M4 109만 풀박 문의 확인</span><span class="td">판매자 답장 확인 · 상태 좋으면 바로 약속 잡기</span></span>
+        <span class="tag">연락</span>
+      </button>
+      <p class="card-note">체크는 이 기기에 저장돼요. 마감이 지나면 위에서부터 자연히 사라지게 정리해 둘게요.</p>
+    </div>
+
     <div class="card">
-      <div class="card-title"><span>다가오는 발표 &amp; 추첨</span><span class="pill">이번 주</span></div>
+      <div class="card-h"><h2>오늘 확인할 발표·추첨 <span class="eyebrow">watch</span></h2><span class="side">이번 주</span></div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">디너의여왕 [4일한우] 발표 &amp; 마포 마사지 오픈</div>
-          <div class="row-s">12/10 (목) 10:00 자동 확인 예정</div>
-        </div>
-        <span class="pill warn">오늘 10시</span>
+        <div class="main"><div class="t">디너의여왕 [4일한우] 발표 &amp; 마포 마사지 오픈</div><div class="s">12/10 (목) 10:00 자동 확인</div></div>
+        <div class="r"><span class="pill c">오늘 10시</span></div>
       </div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">연금복권 720+ 제345회 추첨 (1~5조 ******)</div>
-          <div class="row-s">12/10 (목) 저녁 추첨 → 12/11 13시 자동 반영</div>
-        </div>
-        <span class="pill warn">오늘 저녁</span>
+        <div class="main"><div class="t">연금복권 720+ 제345회 추첨</div><div class="s">1~5조 ****** · 저녁 추첨 → 12/11 13시 반영</div></div>
+        <div class="r"><span class="pill a">오늘 저녁</span></div>
       </div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">레뷰 블루옐로마린호텔 · 굽네 신제품 발표</div>
-          <div class="row-s">12/11 (금) 발표 확인</div>
-        </div>
-        <span class="pill">D-1</span>
+        <div class="main"><div class="t">레뷰 블루옐로마린호텔 · 굽네 신제품 발표</div><div class="s">12/11 (금) 발표 확인</div></div>
+        <div class="r"><span class="dday">D-1</span></div>
       </div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">로또 6/45 제1254회 추첨 (고정 5게임)</div>
-          <div class="row-s">12/12 (토) 20:35 추첨 → 12/13 13시 자동 반영</div>
-        </div>
-        <span class="pill">D-2</span>
+        <div class="main"><div class="t">로또 6/45 제1254회 추첨 (고정 5게임 구매완료)</div><div class="s">12/12 (토) 20:35 추첨 → 12/13 13시 반영</div></div>
+        <div class="r"><span class="dday">D-2</span></div>
       </div>
     </div>
   </section>
 
-  <section class="panel" id="tab-npay">
-    <div class="card">
-      <div class="card-title"><span>⚡ Npay 오늘의 클릭 적립</span><span class="pill">총 140원+</span></div>
-      <div class="row"><div class="row-main"><div class="row-t">연금 혜택 확인 +20원</div><div class="row-s">미래에셋·삼성자산운용 클릭</div></div><a class="pill" style="text-decoration:none" href="https://point.pay.naver.com/mission-detail?dataType=module&rank=7&pageKey=pensionmission&rankType=RANDOM_DAILY&sortCompletedAdToLast=false&mssCode=pensionmission" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">카누 바리스타 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120701_2612_1111" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">르노코리아 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120702_2612_1850" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">메가스터디 엘리하이 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120703_2612_1521" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">DB손해보험 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120704_2611_1112" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">우리WON뱅킹 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120705_2612_1628" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">Npay 우리체크카드 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120706_2612_1500" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">삼성생명 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120707_2612_1628" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">네이버 슈퍼적립 +15원</div><div class="row-s">미참여 시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120501_2612_1827" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">모두투어 +12원</div><div class="row-s">매일 08시 오픈</div></div><a class="pill" style="text-decoration:none" href="https://ofw.adison.co/u/naverpay/ads/1287751" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">파파존스 +12원</div><div class="row-s">매일 17시 오픈</div></div><a class="pill" style="text-decoration:none" href="https://ofw.adison.co/u/naverpay/ads/1274912" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">클릭 적립 10원 ①</div><div class="row-s">즉시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1031" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">클릭 적립 10원 ②</div><div class="row-s">즉시 적립</div></div><a class="pill" style="text-decoration:none" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1033" target="_blank" rel="noopener">열기 ↗</a></div>
-      <div class="row"><div class="row-main"><div class="row-t">결제홈 15초 스크롤 +10원</div><div class="row-s">월 5회</div></div><a class="pill" style="text-decoration:none" href="https://new-m.pay.naver.com/historybenefit/home" target="_blank" rel="noopener">열기 ↗</a></div>
-    </div>
-  </section>
-
-  <section class="panel" id="tab-routines">
-    <div class="card">
-      <div class="card-title"><span>매일 돌아가는 비서실 루틴</span><span class="pill">8개 가동</span></div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">쿠팡 반품샵 · 애플/닌텐도/삼성 특가 감시</div>
-          <div class="row-s">30분마다 상시 체크 · 역대가 뜰 때만 알림</div>
-        </div>
-        <span class="pill">30m</span>
+  <section class="panel" id="tab-contest" role="tabpanel" aria-labelledby="tabbtn-contest" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>D-day 임박 Top 5 <span class="eyebrow">deadline</span></h2><span class="side" id="top5Side"></span></div>
+        <div id="top5"></div>
+        <p class="card-note">공모전 28건과 해커톤 11건을 합쳐 마감이 가까운 순서예요. 전체 목록은 <b>해커톤 · 공모전 현황판</b> 탭에서 볼 수 있어요.</p>
       </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">네이버 블로그 원고·썸네일 3편 전달</div>
-          <div class="row-s">매일 09:00 · 14:00 · 20:00 (GitHub 백업 연동)</div>
-        </div>
-        <span class="pill">매일 3회</span>
-      </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">무인증 경품·퀴즈 &amp; 유튜브 댓글 응모</div>
-          <div class="row-s">매일 11:00 자동 응모</div>
-        </div>
-        <span class="pill">11:00</span>
-      </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">당첨 발표 · 복권 · 공모전 결과 확인</div>
-          <div class="row-s">매일 13:00 자동 확인</div>
-        </div>
-        <span class="pill">13:00</span>
-      </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">설문 패널 순회 (패널나우 · 엠브레인)</div>
-          <div class="row-s">매일 18:30 출석·퀵폴 + 12/14·17 재개 체크</div>
-        </div>
-        <span class="pill">18:30</span>
+      <div class="card">
+        <div class="card-h"><h2>접수 완료 <span class="eyebrow">submitted</span></h2><span class="side" id="doneSide"></span></div>
+        <div id="doneList"></div>
+        <p class="card-note">접수한 건은 마감 전까지 수정할 수 있는지 확인하고, 발표일이 나오면 13:03 루틴에서 같이 봐요.</p>
       </div>
     </div>
   </section>
 
-  <section class="panel" id="tab-contests">
+  <section class="panel" id="tab-routine" role="tabpanel" aria-labelledby="tabbtn-routine" hidden>
     <div class="card">
-      <div class="card-title"><span>공모전 &amp; 글로벌 해커톤</span><span class="pill done">1건 접수완료</span></div>
+      <div class="card-h"><h2>24시간 자동 루틴 <span class="eyebrow">schedule</span></h2><span class="side" id="nextRoutine">다음 —</span></div>
+      <ul class="tl" id="timeline"></ul>
+      <p class="card-note">시각은 한국 시간이에요. 브리핑·블로그·응모는 정해진 시각에, 나머지는 상시로 돌아갑니다.</p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>상시 감시 <span class="eyebrow">always on</span></h2><span class="side">2개</span></div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">2026 국가시범도시 AI 아이디어 공모전</div>
-          <div class="row-s">접수번호 AI26-I-**** · 수정 가능 ~12/14 18:00</div>
-        </div>
-        <span class="pill done">접수완료</span>
+        <div class="main"><div class="t">설문 초대 메일 감시</div><div class="s">5분마다 Gmail 확인 · 새 설문·좌담회 초대만 알림</div></div>
+        <div class="r"><span class="pill g">5분</span></div>
       </div>
       <div class="row">
-        <div class="row-main">
-          <div class="row-t">산림복지진흥원 ESG 아이디어 공모전</div>
-          <div class="row-s">마감 12/16 · 초안 작성 중</div>
-        </div>
-        <span class="pill warn">D-6</span>
-      </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">복권기금 신규 사업 아이디어 (구글폼)</div>
-          <div class="row-s">마감 12/31 · 초안 작성 중</div>
-        </div>
-        <span class="pill">준비 중</span>
-      </div>
-      <div class="row">
-        <div class="row-main">
-          <div class="row-t">Cosmetic Margin Guard (Zyrelyx Global AI $15,000)</div>
-          <div class="row-s">웹앱 완성 · GitHub Pages 배포 대기</div>
-        </div>
-        <span class="pill">빌드 완료</span>
+        <div class="main"><div class="t">쿠팡 반품샵 특가</div><div class="s">30분마다 애플·닌텐도·삼성 역대가만 알림</div></div>
+        <div class="r"><span class="pill g">30분</span></div>
       </div>
     </div>
   </section>
 
-  <footer>네오 비서실 · GitHub + Cloudflare Pages 자동 반영용</footer>
+  <section class="panel" id="tab-life" role="tabpanel" aria-labelledby="tabbtn-life" hidden>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>복권·예치금 <span class="eyebrow">assets</span></h2><span class="side">동행복권</span></div>
+        <div class="asset">
+          <div class="main"><div class="t">예치금</div><div class="s">다음 로또 구매에 그대로 씁니다</div></div>
+          <div class="v">40,000원</div>
+        </div>
+        <div class="asset">
+          <div class="main"><div class="t">로또 6/45 1254회</div><div class="s">고정 5게임 구매완료 · 12/12 (토) 20:35 추첨</div></div>
+          <div class="v">구매완료</div>
+        </div>
+        <div class="asset">
+          <div class="main"><div class="t">연금복권 720+ 345회</div><div class="s">1~5조 ****** · 12/10 (목) 저녁 추첨</div></div>
+          <div class="v">구매완료</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>포인트·연동 <span class="eyebrow">points</span></h2><span class="side">매일 확인</span></div>
+        <div class="asset">
+          <div class="main"><div class="t">올리브영 CJ ONE</div><div class="s">리뷰 포인트 확인 12/14 · 100P 적립 대기</div></div>
+          <div class="v">1,225P</div>
+        </div>
+        <div class="asset">
+          <div class="main"><div class="t">패널나우 · 엠브레인</div><div class="s">매일 07:58 · 18:30 출석과 퀵폴</div></div>
+          <div class="v mut">연동</div>
+        </div>
+        <div class="asset">
+          <div class="main"><div class="t">캐치테이블 · 무신사</div><div class="s">예약·적립 확인은 13:03 루틴에서</div></div>
+          <div class="v mut">연동</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-npay" role="tabpanel" aria-labelledby="tabbtn-npay" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Npay 오늘의 클릭 적립 <span class="eyebrow">daily</span></h2><span class="side">140원+</span></div>
+      <div class="links">
+        <a class="lk" href="https://point.pay.naver.com/mission-detail?dataType=module&amp;rank=7&amp;pageKey=pensionmission&amp;rankType=RANDOM_DAILY&amp;sortCompletedAdToLast=false&amp;mssCode=pensionmission" target="_blank" rel="noopener"><span class="main"><span class="t">연금 혜택 확인 +20원</span><span class="s">미래에셋·삼성자산운용 클릭</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120701_2612_1111" target="_blank" rel="noopener"><span class="main"><span class="t">카누 바리스타 · 르노코리아 · 메가스터디</span><span class="s">각 15원 · 미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120704_2611_1112" target="_blank" rel="noopener"><span class="main"><span class="t">DB손해보험 · 우리WON뱅킹 · 삼성생명</span><span class="s">각 15원 · 미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120706_2612_1500" target="_blank" rel="noopener"><span class="main"><span class="t">Npay 우리체크카드 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_2026120501_2612_1827" target="_blank" rel="noopener"><span class="main"><span class="t">네이버 슈퍼적립 +15원</span><span class="s">미참여 시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://ofw.adison.co/u/naverpay/ads/1287751" target="_blank" rel="noopener"><span class="main"><span class="t">모두투어 +12원</span><span class="s">매일 08시 오픈</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://ofw.adison.co/u/naverpay/ads/1274912" target="_blank" rel="noopener"><span class="main"><span class="t">파파존스 +12원</span><span class="s">매일 17시 오픈</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1031" target="_blank" rel="noopener"><span class="main"><span class="t">클릭 적립 10원 ①</span><span class="s">즉시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://campaign2.naver.com/npay/v2/click-point/?eventId=cr_pointdraw_261209_1033" target="_blank" rel="noopener"><span class="main"><span class="t">클릭 적립 10원 ②</span><span class="s">즉시 적립</span></span><span class="go">열기 ↗</span></a>
+        <a class="lk" href="https://new-m.pay.naver.com/historybenefit/home" target="_blank" rel="noopener"><span class="main"><span class="t">결제홈 15초 스크롤 +10원</span><span class="s">월 5회</span></span><span class="go">열기 ↗</span></a>
+      </div>
+      <p class="card-note">같은 캠페인이 여러 줄로 나뉘어 있던 항목은 묶었어요. 링크는 네이버페이 공개 캠페인 주소입니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="foot-note"><b>네오 비서실</b> · oooz00/pickle · GitHub Pages 자동 반영<br />자료 기준 <span id="basis">2026.12.10</span> · 문의는 채팅으로 “비서실 업데이트”라고 보내 주세요.</p>
+  </footer>
 </div>
 
 <script>
-  document.querySelectorAll('.tab').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var target = btn.getAttribute('data-tab');
-      document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
-      document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
-      btn.classList.add('active');
-      document.getElementById('tab-' + target).classList.add('active');
+(function () {
+  'use strict';
+
+  var DATA = {"basis":"2026-12-10","contests":[{"t":"국가시범도시 AI 공모전","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"복권기금 아이디어","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"산림복지 ESG 아이디어","d":"2026-12-16T15:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"사랑의열매 배분사업","d":"2027-01-15T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"데이콘 HUMAN IN THE LOOP","d":"2027-01-03T20:00:00+09:00","s":"ready","p":"docs","c":"ai"},{"t":"국토안전관리원 AI 아이디어","d":"2026-12-10T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"호남권 반도체 산단 명칭","d":"2026-12-11T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"해양안전 마일리지앱 기획","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"매경 AladdinX AI 창업경진","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"세종사이버대 AI 불씨","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"상주 대표축제 기획","d":"2027-01-15T18:00:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"울산항 벙커링 아이디어","d":"2026-12-31T23:59:00+09:00","s":"candidate","p":"self","c":"idea"},{"t":"캠코 채무조정 명칭","d":"2026-12-29T23:59:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"단종문화제 슬로건","d":"2026-12-17T23:59:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"1004섬 분재정원 명칭","d":"2026-12-23T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"자원순환 아이디어","d":"2026-12-31T23:59:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"뉴테이크 AI 영상","d":"2027-01-05T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"adobaRo AI 숏폼","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"NEXMUSE AI 뮤비","d":"2026-12-28T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"국민추천제 첫 문장","d":"2026-12-31T23:30:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"SBS문화재단 극본공모","d":"2027-01-18T16:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"오펜 스토리텔러","d":"2027-01-18T14:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"ALONA 웹소설","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"키위 웹소설","d":"2027-02-28T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"소소한설","d":"2027-01-01T00:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"한국벤처투자 AI 숏폼","d":"2026-12-29T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"RAYPLE AI 콘텐츠","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"리프레시 서평단","d":"2026-12-12T23:59:00+09:00","s":"candidate","p":"pick","c":"review"}],"hackathons":[{"t":"QNX Global Hackathon","d":"2026-12-16T04:00:00+09:00","s":"candidate"},{"t":"Arbiter Hacks V1","d":"2026-12-21T14:00:00+09:00","s":"candidate"},{"t":"LangChain Personal Agent","d":"2026-12-21T20:00:00+09:00","s":"candidate"},{"t":"Dark Factory Hackathon","d":"2026-12-22T02:00:00+09:00","s":"candidate"},{"t":"Codegeist 2026","d":"2026-12-23T05:00:00+09:00","s":"candidate"},{"t":"SLAY HACKS","d":"2026-12-26T07:00:00+09:00","s":"candidate"},{"t":"Zyrelyx Global AI","d":"2027-01-01T00:15:00+09:00","s":"candidate"},{"t":"HackTheFashion Global'26","d":"2027-01-01T07:00:00+09:00","s":"candidate"},{"t":"Open Agentic Web","d":"2027-01-12T01:00:00+09:00","s":"candidate"},{"t":"Cloud9 x JetBrains","d":"2027-01-13T04:00:00+09:00","s":"candidate"},{"t":"Twilio Voice AI","d":"2027-01-26T10:00:00+09:00","s":"candidate"}]};
+
+  var PREP = {
+    submitted: { label: '접수완료', cls: 'g' },
+    docs: { label: '서류완료', cls: 'a' },
+    self: { label: '직접제출', cls: 'c' },
+    pick: { label: '추천', cls: '' }
+  };
+  var CAT = {
+    idea: '아이디어·정책', naming: '네이밍·슬로건', story: '문학·극본', ai: 'AI영상·데이터', review: '서평·체험'
+  };
+
+  var PHASES = {
+    morning: {
+      name: '아침', short: '아침', note: '창밖은 맑은 아침', greet: '좋은 아침이에요, 사장님', color: '#2F7A5C',
+      lines: [
+        '04:39 브리핑은 끝났어요. 오늘 24시 마감인 <b>국토안전관리원</b> 건은 PDF 3종이 이미 준비돼 있으니 업로드만 하면 끝나요.',
+        '아침이에요. 07:58 설문 출석부터 09시 블로그 원고까지 순서대로 돌고 있어요.',
+        '도서출판 리프레시 서평단은 12/12 마감이에요. 공개 계정이면 지금 신청해 둘 수 있어요.'
+      ]
+    },
+    day: {
+      name: '낮', short: '낮', note: '창밖은 환한 한낮', greet: '한낮이에요, 사장님', color: '#00704A',
+      lines: [
+        '10:03 공모전 탐색, 11:03 경품 응모까지 마쳤어요. 13:03에 발표와 마감을 한 번 더 확인해요.',
+        '한낮이에요. 14시 블로그 원고는 준비됐고, 7일 안에 마감인 공모전·해커톤을 따로 세어 뒀어요.',
+        '산림복지 ESG 제안서는 HWP까지 끝났어요. 모아폼 최종 제출만 사장님 손이 필요해요.'
+      ]
+    },
+    sunset: {
+      name: '노을', short: '노을', note: '창밖이 붉게 물들어요', greet: '노을 지는 시간이에요, 사장님', color: '#A8542F',
+      lines: [
+        '노을이에요. 18:30 설문 패널 출석은 지금 돌고 있고, 20시 블로그 마지막 원고를 준비 중이에요.',
+        '해가 지고 있어요. 오늘 체크리스트에 아직 안 끝난 일이 있는지 한 번만 봐 주세요.',
+        '저녁이에요. 21:03 경품·유튜브 2차 응모가 예약돼 있어요.'
+      ]
+    },
+    night: {
+      name: '밤', short: '밤', note: '창밖은 짙은 남색', greet: '늦은 밤이에요, 사장님', color: '#1E3932',
+      lines: [
+        '늦은 밤이에요. 04:39 브리핑 전까지는 조용히 돌아가요. 오늘 체크리스트만 한 번 봐 주세요.',
+        '불 끄기 전에 국토안전관리원 업로드만 확인해 주세요. 나머지는 내일 아침에 이어서 갈게요.',
+        '밤이에요. 연금복권 345회 결과는 내일 13시에 정리해 둘게요.'
+      ]
+    }
+  };
+
+  var ROUTINES = [
+    { at: '04:39', t: '아침 브리핑', s: '오늘 일정·마감·소식 한 번에', tag: '매일' },
+    { at: '07:58', t: '설문 패널 1차', s: '패널나우·엠브레인 출석·퀵폴', tag: '매일' },
+    { at: '09:00', t: '블로그 원고 1편', s: '네이버 블로그 발행본 + 썸네일', tag: '3회' },
+    { at: '10:03', t: '공모전·발표 탐색', s: '새 공모전·해커톤 찾기 + 발표 확인', tag: '매일' },
+    { at: '11:03', t: '경품·유튜브 응모', s: '무인증 경품·퀴즈·댓글 응모', tag: '2회' },
+    { at: '13:03', t: '발표·마감 확인', s: '당첨 발표와 오늘 마감 점검', tag: '매일' },
+    { at: '14:00', t: '블로그 원고 2편', s: '오후 발행분 준비', tag: '3회' },
+    { at: '18:30', t: '설문 패널 2차', s: '저녁 출석·퀵폴', tag: '매일' },
+    { at: '20:00', t: '블로그 원고 3편', s: '저녁 발행분 준비', tag: '3회' },
+    { at: '21:03', t: '경품·유튜브 2차', s: '밤 응모분 마감 점검', tag: '2회' }
+  ];
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ── 시간 (한국 시간 기준) ───────────────── */
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function seoulNow() {
+    var d = new Date();
+    var local = {
+      h: d.getHours(), m: d.getMinutes(),
+      month: d.getMonth() + 1, day: d.getDate(),
+      weekday: WEEK[d.getDay()] || ''
+    };
+    if (typeof Intl === 'undefined' || !Intl.DateTimeFormat) return local;
+    try {
+      var f = new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul', hour12: false,
+        hour: '2-digit', minute: '2-digit',
+        month: 'numeric', day: 'numeric', weekday: 'short'
+      });
+      var o = {};
+      f.formatToParts(new Date()).forEach(function (p) { if (p.type !== 'literal') o[p.type] = p.value; });
+      if (!o.hour) return local;
+      return {
+        h: parseInt(o.hour, 10) % 24,
+        m: parseInt(o.minute, 10) || 0,
+        month: parseInt(o.month, 10) || local.month,
+        day: parseInt(o.day, 10) || local.day,
+        weekday: o.weekday || local.weekday
+      };
+    } catch (e) {
+      return local;
+    }
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function phaseOf(h) {
+    if (h >= 5 && h < 11) return 'morning';
+    if (h >= 11 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'sunset';
+    return 'night';
+  }
+
+  function applyPhase(now) {
+    var key = phaseOf(now.h);
+    var p = PHASES[key];
+    document.documentElement.setAttribute('data-phase', key);
+    if ($('phaseName')) $('phaseName').textContent = p.name;
+    if ($('phaseShort')) $('phaseShort').textContent = p.short;
+    if ($('skyNote')) $('skyNote').textContent = p.note;
+    if ($('greet')) $('greet').textContent = p.greet;
+    if ($('neoLine')) $('neoLine').innerHTML = p.lines[(now.h + Math.floor(now.m / 30)) % p.lines.length];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.color);
+    return key;
+  }
+
+  function applyClock(now) {
+    if ($('clock')) $('clock').textContent = pad2(now.h) + ':' + pad2(now.m);
+    if ($('todayLabel')) $('todayLabel').textContent = now.month + '.' + now.day + ' (' + now.weekday + ')';
+  }
+
+  /* ── D-day ──────────────────────────────── */
+  function dayDiff(iso) {
+    var t = Date.parse(iso || '');
+    if (isNaN(t)) return null;
+    return (t - Date.now()) / 86400000;
+  }
+  function ddayText(iso) {
+    var d = dayDiff(iso);
+    if (d === null) return { text: '—', cls: '' };
+    if (d <= 0) return { text: '마감', cls: 'hot' };
+    var n = Math.ceil(d);
+    if (n <= 1) return { text: 'D-DAY', cls: 'hot' };
+    return { text: 'D-' + n, cls: n <= 3 ? 'hot' : (n <= 7 ? 'warm' : '') };
+  }
+
+  /* ── 요약 숫자 · Top5 · 접수완료 ─────────── */
+  function allRows() {
+    var rows = [];
+    (DATA.contests || []).forEach(function (c) {
+      rows.push({ kind: '공모전', t: c.t, d: c.d, s: c.s, p: c.p, c: c.c });
+    });
+    (DATA.hackathons || []).forEach(function (h) {
+      rows.push({ kind: '해커톤', t: h.t, d: h.d, s: h.s, p: h.s === 'submitted' ? 'submitted' : 'pick', c: '' });
+    });
+    return rows;
+  }
+
+  function renderStats(rows) {
+    var contests = (DATA.contests || []).length;
+    var hacks = (DATA.hackathons || []).length;
+    var done = rows.filter(function (r) { return r.s === 'submitted'; });
+    var self = rows.filter(function (r) { return r.p === 'self'; });
+    var week = rows.filter(function (r) {
+      var d = dayDiff(r.d);
+      return r.s !== 'submitted' && d !== null && d > 0 && d <= 7;
+    });
+
+    if ($('statTotal')) $('statTotal').innerHTML = (contests + hacks) + '<small>건</small>';
+    if ($('statTotalSub')) $('statTotalSub').textContent = '공모전 ' + contests + ' · 해커톤 ' + hacks;
+    if ($('statWeek')) $('statWeek').innerHTML = week.length + '<small>건</small>';
+    if ($('statWeekSub')) $('statWeekSub').textContent = week.length ? (week[0].t.length > 12 ? week[0].t.slice(0, 12) + '…' : week[0].t) : '여유 있어요';
+    if ($('statDone')) $('statDone').innerHTML = done.length + '<small>건</small>';
+    if ($('statDoneSub')) $('statDoneSub').textContent = done.length ? done.map(function (r) { return r.t; }).join(' · ').slice(0, 22) : '아직 없어요';
+    if ($('statSelf')) $('statSelf').innerHTML = self.length + '<small>건</small>';
+    if ($('statSelfSub')) $('statSelfSub').textContent = '사장님 손이 필요해요';
+
+    /* Top 5 */
+    var top = rows.filter(function (r) {
+      var d = dayDiff(r.d);
+      return r.s !== 'submitted' && d !== null && d > 0;
+    }).sort(function (a, b) { return Date.parse(a.d) - Date.parse(b.d); }).slice(0, 5);
+
+    if ($('top5')) {
+      $('top5').innerHTML = top.map(function (r) {
+        var dd = ddayText(r.d);
+        var p = PREP[r.p] || PREP.pick;
+        return '<div class="row">' +
+          '<div class="main"><div class="t">' + esc(r.t) + '</div>' +
+          '<div class="s">' + esc(r.kind) + (r.c ? ' · ' + esc(CAT[r.c] || '') : '') + '</div></div>' +
+          '<div class="r"><span class="dday ' + dd.cls + '">' + dd.text + '</span>' +
+          '<span class="pill ' + p.cls + '">' + p.label + '</span></div>' +
+          '</div>';
+      }).join('');
+    }
+    if ($('top5Side')) $('top5Side').textContent = top.length + '건';
+
+    if ($('doneList')) {
+      $('doneList').innerHTML = done.map(function (r) {
+        return '<div class="row"><div class="main"><div class="t">' + esc(r.t) + '</div>' +
+          '<div class="s">' + esc(r.kind) + ' · 제출 완료</div></div>' +
+          '<div class="r"><span class="dday done">제출</span></div></div>';
+      }).join('') || '<div class="row"><div class="main"><div class="t">아직 접수한 건이 없어요</div></div></div>';
+    }
+    if ($('doneSide')) $('doneSide').textContent = done.length + '건';
+  }
+
+  /* ── 체크리스트 ─────────────────────────── */
+  var TODO_IDS = ['kalis', 'refresh', 'fowi', 'chest', 'daangn'];
+  function tkey(id) { return 'neo.todo.' + id; }
+  function readTodo(id) {
+    try { return localStorage.getItem(tkey(id)) === '1'; } catch (e) { return false; }
+  }
+  function writeTodo(id, on) {
+    try { localStorage.setItem(tkey(id), on ? '1' : '0'); } catch (e) { /* 저장이 막혀도 화면은 동작 */ }
+  }
+  function paintTodo() {
+    var done = 0;
+    TODO_IDS.forEach(function (id) {
+      var on = readTodo(id);
+      if (on) done++;
+      var el = document.querySelector('[data-todo="' + id + '"]');
+      if (el) el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var pct = Math.round(done / TODO_IDS.length * 100);
+    if ($('todoBar')) $('todoBar').style.width = pct + '%';
+    if ($('heroBar')) $('heroBar').style.width = pct + '%';
+    if ($('todoCount')) $('todoCount').textContent = done + ' / ' + TODO_IDS.length;
+    if ($('todoSide')) $('todoSide').textContent = done === TODO_IDS.length ? '다 끝냈어요' : (TODO_IDS.length - done) + '개 남음';
+    if ($('heroProgress')) $('heroProgress').textContent = '오늘 할 일 ' + TODO_IDS.length + '개 중 ' + done + '개 완료';
+  }
+
+  document.addEventListener('click', function (ev) {
+    var todo = ev.target.closest ? ev.target.closest('[data-todo]') : null;
+    if (todo) {
+      var id = todo.getAttribute('data-todo');
+      var next = todo.getAttribute('aria-pressed') !== 'true';
+      writeTodo(id, next);
+      todo.setAttribute('aria-pressed', next ? 'true' : 'false');
+      paintTodo();
+      return;
+    }
+    var tab = ev.target.closest ? ev.target.closest('[data-tab]') : null;
+    if (tab) { setTab(tab.getAttribute('data-tab')); return; }
+    var jump = ev.target.closest ? ev.target.closest('#jumpTodo') : null;
+    if (jump) {
+      setTab('today');
+      var box = $('todo');
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
   });
+
+  /* ── 루틴 타임라인 ──────────────────────── */
+  function minutes(at) {
+    var p = at.split(':');
+    return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+  }
+  function renderTimeline(now) {
+    if (!$('timeline')) return;
+    var cur = now.h * 60 + now.m;
+    var last = minutes(ROUTINES[ROUTINES.length - 1].at);
+    var nextIdx = -1;
+    for (var i = 0; i < ROUTINES.length; i++) {
+      if (minutes(ROUTINES[i].at) > cur) { nextIdx = i; break; }
+    }
+    var tomorrow = false;
+    if (nextIdx < 0) { nextIdx = 0; tomorrow = true; }
+    if (cur < minutes(ROUTINES[0].at)) tomorrow = false;
+
+    var html = '';
+    ROUTINES.forEach(function (r, i) {
+      var cls = (i === nextIdx) ? ' next' : ((i < nextIdx || tomorrow) ? ' past' : '');
+      html += '<li class="rt' + cls + '">' +
+        '<span class="at">' + r.at + '</span>' +
+        '<span class="mk"><i></i></span>' +
+        '<span class="bd"><span class="t">' + esc(r.t) +
+          (i === nextIdx ? ' <span class="pill g">' + (tomorrow ? '내일' : '다음') + '</span>' : '') +
+          '<span class="pill">' + esc(r.tag) + '</span></span>' +
+        '<span class="s">' + esc(r.s) + '</span></span>' +
+        '</li>';
+    });
+
+    /* "지금" 표시는 다음 루틴 바로 위에 */
+    var markAt = html.indexOf('<li class="rt next"');
+    if (markAt >= 0) {
+      html = html.slice(0, markAt) + '<li class="nowbar"><span>지금 ' + pad2(now.h) + ':' + pad2(now.m) + '</span></li>' + html.slice(markAt);
+    }
+    $('timeline').innerHTML = html;
+
+    if ($('nextRoutine')) {
+      var n = ROUTINES[nextIdx];
+      $('nextRoutine').textContent = '다음 ' + (tomorrow ? '내일 ' : '') + n.at + ' ' + n.t;
+    }
+  }
+
+  /* ── 탭 ─────────────────────────────────── */
+  var TABS = ['today', 'contest', 'routine', 'life', 'npay'];
+  var savedTab = null;
+  try { savedTab = sessionStorage.getItem('neo.tab'); } catch (e) { savedTab = null; }
+  if (TABS.indexOf(savedTab) < 0) savedTab = 'today';
+
+  function setTab(key) {
+    if (TABS.indexOf(key) < 0) key = 'today';
+    TABS.forEach(function (k) {
+      var panel = $('tab-' + k);
+      var btn = $('tabbtn-' + k);
+      var on = (k === key);
+      if (panel) panel.hidden = !on;
+      if (btn) {
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    });
+    try { sessionStorage.setItem('neo.tab', key); } catch (e) { /* 무시 */ }
+  }
+
+  /* ── 시작 ───────────────────────────────── */
+  var now = seoulNow();
+  applyClock(now);
+  applyPhase(now);
+  var rows = allRows();
+  renderStats(rows);
+  renderTimeline(now);
+  paintTodo();
+  setTab(savedTab);
+
+  if ($('basis') && DATA.basis) {
+    var b = String(DATA.basis).split('-');
+    if (b.length === 3) $('basis').textContent = b[0] + '.' + b[1] + '.' + b[2];
+  }
+
+  setInterval(function () {
+    var n = seoulNow();
+    applyClock(n);
+    applyPhase(n);
+    renderTimeline(n);
+  }, 60000);
+
+  /* 앱에서 돌아올 때(화면 복귀) 시각을 다시 맞춘다 */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var n = seoulNow();
+    applyClock(n);
+    applyPhase(n);
+    renderTimeline(n);
+    paintTodo();
+  });
+})();
 </script>
 </body>
 </html>
