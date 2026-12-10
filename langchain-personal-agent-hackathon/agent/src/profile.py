@@ -1,6 +1,6 @@
 """User profile — hardcoded for the hackathon prototype.
 
-Solo user 심동주, office worker. Per the plan, anything not answered is
+Solo user 테오, office worker. Per the plan, anything not answered is
 left as 'unknown' rather than guessed.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class UserProfile:
-    name: str = "심동주"
+    name: str = "테오"
     occupation: str = "직장인"
     is_student: bool = False
     team_size: int = 1

@@ -68,14 +68,14 @@ def build_answer_position(item: str, event: Event) -> str:
     """
     c = event.contest
     drafts = {
-        "실제 유용성": f"직장인 심동주의 공고 선별 수고(매일 메일에서 자격·마감을 직접 확인)를 줄인다 — {c.name}의 자격·마감({_deadline_short(event)})·참가비({c.entry_fee_krw:,}원)를 에이전트가 먼저 가려낸다.",
+        "실제 유용성": f"직장인 테오의 공고 선별 수고(매일 메일에서 자격·마감을 직접 확인)를 줄인다 — {c.name}의 자격·마감({_deadline_short(event)})·참가비({c.entry_fee_krw:,}원)를 에이전트가 먼저 가려낸다.",
         "판단 정확성": f"중복·해결된 공고에는 침묵하고, {c.name}처럼 마감({_deadline_short(event)})이 바뀔 때만 일정을 다시 계산한다 — 중요한 변화에만 반응한다.",
         "작업 완수": f"공고문 읽기 → 채점표 추출 → 적합도 채점 → 1쪽 구조 kit까지 {c.name} 한 건으로 연결된다. 실행 기록 decision.json + trace.jsonl로 남는다.",
         "개인화": f"직장인·1인·무료 선호 프로필로 판단한다 — {c.name}이 학생 전용이었다면 보류, 참가비가 상한을 넘으면 보류가 되는 식으로 같은 공고도 프로필에 따라 달라진다.",
         "통제·추적": f"외부 발송·제출·결제는 하지 않고 승인 대기로만 기록한다. {c.name}의 판단 근거는 decision.json의 fit_reasons와 trace.jsonl에 남는다.",
         "독창성": f"{c.name} 공고문 원문의 요강과 GitHub oooz00/neo·pickle 운영 이력(기존 작업과 무엇이 다른지)을 대조해 쓴다.",
         "실현 가능성": f"{c.name} 마감 {_deadline_short(event)}에서 역산한 D-14/D-7/D-3/D-1 일정으로, 일정·제출물이 숫자로 적힌 계획만 쓴다.",
-        "문제 정의": f"직장인 심동주가 매일 겪는 공고 선별 수고 — {c.name}을 직접 받아 자격·마감을 확인한 현장 경험에서 출발한다.",
+        "문제 정의": f"직장인 테오가 매일 겪는 공고 선별 수고 — {c.name}을 직접 받아 자격·마감을 확인한 현장 경험에서 출발한다.",
         "역량·성과": f"GitHub oooz00/neo·pickle 저장소 운영, Claude Code·Codex·Gemini CLI 설치·운영 이력으로 {c.name}에 필요한 실행 역량을 보인다.",
         "전달력": f"{c.name}의 핵심을 1쪽 구조 kit로 줄인다 — 채점표 4열, 훅 5개, D-day 역산 일정만으로 30초 안에 이해되게 한다.",
     }

@@ -180,7 +180,7 @@ def run_event(event_path: str | Path, out_root: str | Path, engine: str = "local
                     "네가 직접 결정하고, 마지막 메시지는 JSON만 출력해줘.\n\n"
                     f"이벤트 JSON:\n{event_json}\n\n"
                     f"이벤트 파일 경로 (도구 입력용): {Path(event_path).resolve()}\n"
-                    "사용자: 심동주(직장인, 1인). "
+                    "사용자: 테오(직장인, 1인). "
                     + (f"이번 실행의 참가비 상한: {fee_cap_krw:,}원. "
                        if fee_cap_krw is not None else "참가비 상한 미확인. ")
                     + ("이미 추천한 공고의 마감이 바뀐 경우다. 중복으로 침묵하지 말고 다시 판단해라. "

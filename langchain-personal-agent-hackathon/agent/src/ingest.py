@@ -32,8 +32,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import os
 import subprocess
 from pathlib import Path
+
+# Set these locally for live ingestion; they are not stored in the repo.
+USER_EMAIL = os.environ.get("PICKLE_USER_EMAIL", "").strip().lower()
+USER_NAME = os.environ.get("PICKLE_USER_NAME", "").strip()
 
 CLI = "/opt/hatch/bin/hatch_gws_cli"
 
@@ -114,11 +119,13 @@ def _to_email(msg: dict) -> str:
 def contest_name_from_subject(subject: str, body: str = "") -> str:
     name = subject
     name = re.sub(r"^\[(응모|슬로건 공모|참가 신청서 제출|공모전 안내)\]\s*", "", name)
-    name = re.sub(r"\s*[—\-–]\s*심동주\s*$", "", name)
-    name = re.sub(r"\s*\(심동주.*$", "", name)
+    if USER_NAME:
+        n = re.escape(USER_NAME)
+        name = re.sub(r"\s*[—\-–]\s*" + n + r"\s*$", "", name)
+        name = re.sub(r"\s*\(" + n + r".*$", "", name)
     name = re.sub(r"참가 신청서 제출\s*$", "", name).strip()
     if len(name) < 4 and body:
-        # Subject carries no contest name (e.g. "[슬로건 공모] 심동주"):
+        # Subject carries no contest name (e.g. "[슬로건 공모] <이름>"):
         # fall back to the first "…공모전" phrase in the body.
         m = re.search(r"([가-힣A-Za-z0-9]+(?:\s+[가-힣A-Za-z0-9]+){0,2}\s*공모전)", body)
         if m:
@@ -172,7 +179,7 @@ def message_to_event(msg: dict) -> dict:
     subject = msg.get("subject", "")
     body = redact(msg.get("body_text", "") or msg.get("snippet", ""))
     sent_at = msg.get("message_sent_at", {}).get("user_local", "")
-    is_sent_by_user = _from_email(msg) == "sstad004@gmail.com"
+    is_sent_by_user = bool(USER_EMAIL) and _from_email(msg).strip().lower() == USER_EMAIL
     return {
         "event_id": f"live-{msg['id'][:8]}",
         "type": "duplicate" if is_sent_by_user else "announcement",
@@ -235,7 +242,7 @@ def ingest(live_dir: Path, gmail_data: list[dict] | None = None, calendar_data: 
     manifest: dict = {"source": "gmail-live + calendar-live", "gmail_messages": [], "calendar_events": [], "events_written": [], "skipped_non_contest": []}
     for msg in gmail_data:
         if not is_contest_message(msg):
-            manifest["skipped_non_contest"].append(msg.get("subject", ""))
+            manifest["skipped_non_contest"].append("(공모 아닌 메일)")
             continue
         sent_at = (msg.get("message_sent_at", {}) or {}).get("user_local", "")
         if sent_at and sent_at < "2026-12-01":
@@ -256,7 +263,7 @@ def ingest(live_dir: Path, gmail_data: list[dict] | None = None, calendar_data: 
     if calendar_data is None:
         calendar_data = fetch_calendar()
     for ev in calendar_data:
-        manifest["calendar_events"].append({"summary": ev.get("summary", ""), "start": ev.get("start", "")})
+        manifest["calendar_events"].append({"summary": "(공모 아닌 일정)", "start": ev.get("start", "")})
         converted = calendar_to_event(ev)
         if converted:
             path = live_dir / f"{converted['event_id']}.json"
