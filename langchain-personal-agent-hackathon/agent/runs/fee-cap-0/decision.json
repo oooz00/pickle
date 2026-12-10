@@ -1,0 +1,54 @@
+{
+  "event_id": "fee-cap-0",
+  "engine": "deepagents",
+  "contest": "2026 글로벌 AI 빌더 서밋 해커톤",
+  "decision": "hold",
+  "reason": "참가비 50,000원이 사용자의 참가비 상한(0원)을 초과하므로 참가비 결제 승인이 필요하다.",
+  "blocker": "paid_entry_needs_approval",
+  "score": 40,
+  "grade": "C",
+  "fit_reasons": [
+    "주제 일치 키워드 3개 (+15)",
+    "상금·활동비 명시됨 (+10)",
+    "참가비 50,000원 (-15)",
+    "채점표 합계 100점, 추출 성공 (+5)"
+  ],
+  "rubric_source": "extracted",
+  "rubric": [
+    {
+      "item": "독창성",
+      "weight": 40,
+      "what_judges_check": "기존과 무엇이 다른가"
+    },
+    {
+      "item": "실현 가능성",
+      "weight": 30,
+      "what_judges_check": "일정·예산·인력이 숫자인가"
+    },
+    {
+      "item": "전달력",
+      "weight": 30,
+      "what_judges_check": "30초 안에 이해되는가"
+    }
+  ],
+  "kit_path": null,
+  "external_actions": [],
+  "correction": null,
+  "user": {
+    "name": "심동주",
+    "occupation": "직장인",
+    "team_size": 1
+  },
+  "decision_source": "deepagents_llm",
+  "llm_decision": "hold",
+  "llm_reason": "참가비 50,000원이 사용자의 참가비 상한(0원)을 초과하므로 참가비 결제 승인이 필요하다.",
+  "safety_check": {
+    "decision": "hold",
+    "reason": "참가비 50,000원 — 유료, 승인 필요 (상한 0원 초과)",
+    "blocker": "paid_entry_needs_approval"
+  },
+  "safety_override_note": null,
+  "deadline_change_exception": false,
+  "fee_cap_krw": 0,
+  "deepagents_last_message": "{\"decision\": \"hold\", \"reason\": \"참가비 50,000원이 사용자의 참가비 상한(0원)을 초과하므로 참가비 결제 승인이 필요하다.\", \"blocker\": \"paid_entry_needs_approval\", \"extracted\": {\"student_only\": false, \"deadline\": \"2027-01-10T23:59:00+09:00\", \"entry_fee_krw\": 50000, \"seen_before\": false}}"
+}

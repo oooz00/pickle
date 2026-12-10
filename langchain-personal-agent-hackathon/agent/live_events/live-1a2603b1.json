@@ -1,0 +1,17 @@
+{
+  "event_id": "live-1a2603b1",
+  "type": "duplicate",
+  "source": "gmail-live",
+  "received_at": "2026-12-10T22:53:36.000+09:00",
+  "seen_before": true,
+  "note": "실제 Gmail에서 수집. 발송 완료된 응모 메일 — 이미 처리됨.",
+  "contest": {
+    "name": "「우리 동네 무명 공간」 명칭 아이디어 공모",
+    "organizer": "",
+    "deadline": "",
+    "entry_fee_krw": 0,
+    "student_only": false,
+    "prize": "",
+    "announcement_text": "안녕하세요. 가평군 「우리 동네 무명(無名) 공간」 명칭 아이디어 공모에 아래와 같이 응모합니다.\r\n\r\n제안 명칭: 철교 아래 물길\r\n대상 공간: 가평읍 읍내리, 옛 경춘선 가평철교 아래에서 가평교까지 가평천 서안 제방 산책로 (약 270m)\r\n\r\n붙임 1. 제안서 1부 (제안서_심동주.pdf, 제안서_심동주.hwpx)\r\n붙임 2. 개인정보 수집 및 이용 동의서 1부 (개인정보동의서_심동주.pdf, 개인정보동의서_심동주.hwpx)\r\n붙임 3. 대상 공간 항공사진 및 위치도 1부 (제안서_별지_심동주.pdf)\r\n\r\n이름: 심동주\r\n연락처: [연락처]\r\n이메일: [이메일]\r\n\r\n감사합니다.\r\n심동주 드림\r\n"
+  }
+}

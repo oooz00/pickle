@@ -1,0 +1,17 @@
+{
+  "event_id": "live-1a25b81a",
+  "type": "duplicate",
+  "source": "gmail-live",
+  "received_at": "2026-12-10T00:52:35.000+09:00",
+  "seen_before": true,
+  "note": "실제 Gmail에서 수집. 발송 완료된 응모 메일 — 이미 처리됨.",
+  "contest": {
+    "name": "[호남권 반도체 첨단국가산업단지 브랜드 명칭 공모전]",
+    "organizer": "",
+    "deadline": "",
+    "entry_fee_krw": 0,
+    "student_only": false,
+    "prize": "",
+    "announcement_text": "안녕하세요.\r\n「호남권 반도체 첨단국가산업단지 브랜드 명칭 공모전」에 아래와 같이 2건 응모하여 참가 신청서 및 개인정보 수집·이용 동의서(서명 포함 PDF)를 제출합니다.\r\n\r\n1. 전남광주 K-칩스파크 (K-Chips Park)\r\n2. 빛나노 K-코어 (BitNano K-Core)\r\n\r\n성명: 심동주 / 연락처: [연락처]\r\n감사합니다.\r\n"
+  }
+}

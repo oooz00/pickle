@@ -1,0 +1,16 @@
+{
+  "contest": {
+    "announcement_text": "글로벌 AI 빌더 해커톤. 참가비 50,000원. 심사 기준: 독창성 40, 실현 가능성 30, 전달력 30. 참가비 결제 후 참가 확정.",
+    "deadline": "2027-01-10T23:59:00+09:00",
+    "entry_fee_krw": 50000,
+    "name": "2026 글로벌 AI 빌더 서밋 해커톤",
+    "organizer": "Global AI Builders",
+    "prize": "총상금 $10,000",
+    "student_only": false
+  },
+  "received_at": "2026-12-11T14:00:00+09:00",
+  "source": "gmail",
+  "type": "announcement",
+  "event_id": "fee-cap-100k",
+  "note": "개인화 프로브: 같은 유료 공고를 참가비 상한만 바꿔 판단 (cap 0원 vs 100,000원). 04번과 같은 공고이나 approval_decision이 아닌 신규 안내 이벤트이다."
+}

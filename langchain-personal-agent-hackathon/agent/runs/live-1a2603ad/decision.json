@@ -1,0 +1,64 @@
+{
+  "event_id": "live-1a2603ad",
+  "engine": "deepagents",
+  "contest": "기프트하다 슬로건 공모전",
+  "decision": "silence",
+  "reason": "이미 본 공고(중복 제출 건 )이므로 침묵합니다.",
+  "blocker": "duplicate",
+  "score": 70,
+  "grade": "A",
+  "fit_reasons": [
+    "주제 일치 키워드 1개 (+5)",
+    "상금·활동비 미명시 (+0)",
+    "참가비 무료 (+10)",
+    "채점표 합계 100점, 추출 성공 (+5)"
+  ],
+  "rubric_source": "default",
+  "rubric": [
+    {
+      "item": "실제 유용성",
+      "weight": 30,
+      "what_judges_check": "누구의 어떤 수고를 줄이는지, 바로 쓸 수 있는 결과물"
+    },
+    {
+      "item": "판단 정확성",
+      "weight": 25,
+      "what_judges_check": "중요한 변화에만 반응, 중복·해결 건에는 개입하지 않음"
+    },
+    {
+      "item": "작업 완수",
+      "weight": 20,
+      "what_judges_check": "자료 조회부터 결과까지 연결, 핵심 장면 재현 가능"
+    },
+    {
+      "item": "개인화",
+      "weight": 15,
+      "what_judges_check": "목표·선호·이력 중 하나를 바꾸면 행동이 달라짐"
+    },
+    {
+      "item": "통제·추적",
+      "weight": 10,
+      "what_judges_check": "근거와 실행을 추적할 수 있고 거절·취소가 반영됨"
+    }
+  ],
+  "kit_path": null,
+  "external_actions": [],
+  "correction": null,
+  "user": {
+    "name": "심동주",
+    "occupation": "직장인",
+    "team_size": 1
+  },
+  "decision_source": "deepagents_llm",
+  "llm_decision": "silence",
+  "llm_reason": "이미 본 공고(중복 제출 건 )이므로 침묵합니다.",
+  "safety_check": {
+    "decision": "silence",
+    "reason": "이미 탐색된 공고(중복) — 개입할 이유 없음",
+    "blocker": "duplicate"
+  },
+  "safety_override_note": null,
+  "deadline_change_exception": false,
+  "fee_cap_krw": null,
+  "deepagents_last_message": "{\"decision\": \"silence\", \"reason\": \"이미 본 공고(중복 제출 건\n)이므로 침묵합니다.\", \"blocker\": \"duplicate\", \"extracted\": {\"student_only\": false, \"deadline\": \"\", \"entry_fee_krw\": 0, \"seen_before\": true}}"
+}

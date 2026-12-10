@@ -1,0 +1,18 @@
+{
+  "2026 LangChain Personal Agent Hackathon": {
+    "first_seen": "2026-12-10T10:00:00+09:00",
+    "decision": "recommend"
+  },
+  "2026 전국 대학생 AI 해커톤": {
+    "first_seen": "2026-12-11T09:00:00+09:00",
+    "decision": "hold"
+  },
+  "Amplify Your Ideas (AWS)": {
+    "first_seen": "2026-12-12T11:00:00+09:00",
+    "decision": "recommend"
+  },
+  "2026 서울 생활문제 해결 아이디어 공모전": {
+    "first_seen": "2026-12-11T10:00:00+09:00",
+    "decision": "recommend"
+  }
+}

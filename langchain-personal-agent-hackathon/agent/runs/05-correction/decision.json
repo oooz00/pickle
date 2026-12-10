@@ -1,0 +1,70 @@
+{
+  "event_id": "05-correction",
+  "engine": "deepagents",
+  "contest": "Amplify Your Ideas (AWS)",
+  "decision": "recommend",
+  "reason": "마감이 변경되었으나 여전히 유효하고 적합도 S등급(85점)을 기록한 무료 공고입니다.",
+  "blocker": null,
+  "score": 85,
+  "grade": "S",
+  "fit_reasons": [
+    "주제 일치 키워드 2개 (+10)",
+    "상금·활동비 명시됨 (+10)",
+    "참가비 무료 (+10)",
+    "채점표 합계 100점, 추출 성공 (+5)"
+  ],
+  "rubric_source": "extracted",
+  "rubric": [
+    {
+      "item": "실제 유용성",
+      "weight": 30,
+      "what_judges_check": "누구의 어떤 수고를 줄이는지, 바로 쓸 수 있는 결과물"
+    },
+    {
+      "item": "판단 정확성",
+      "weight": 25,
+      "what_judges_check": "중요한 변화에만 반응, 중복·해결 건에는 개입하지 않음"
+    },
+    {
+      "item": "작업 완수",
+      "weight": 20,
+      "what_judges_check": "자료 조회부터 결과까지 연결, 핵심 장면 재현 가능"
+    },
+    {
+      "item": "개인화",
+      "weight": 15,
+      "what_judges_check": "목표·선호·이력 중 하나를 바꾸면 행동이 달라짐"
+    },
+    {
+      "item": "통제·추적",
+      "weight": 10,
+      "what_judges_check": "근거와 실행을 추적할 수 있고 거절·취소가 반영됨"
+    }
+  ],
+  "kit_path": "/home/hatch/workspace/hackathon/langchain-2026/agent/runs/05-correction/kit.md",
+  "external_actions": [
+    {
+      "action": "send_kit_to_user",
+      "status": "pending_approval",
+      "note": "kit 파일로만 전달. 외부 발송 없음."
+    }
+  ],
+  "correction": "마감 변경: 2027-01-15T23:59:00+09:00 → 2027-01-08T23:59:00+09:00. D-day 역산 일정을 다시 계산함.",
+  "user": {
+    "name": "심동주",
+    "occupation": "직장인",
+    "team_size": 1
+  },
+  "decision_source": "deepagents_llm",
+  "llm_decision": "recommend",
+  "llm_reason": "마감이 변경되었으나 여전히 유효하고 적합도 S등급(85점)을 기록한 무료 공고입니다.",
+  "safety_check": {
+    "decision": "recommend",
+    "reason": "자격·마감·비용 차단 조건 없음",
+    "blocker": null
+  },
+  "safety_override_note": null,
+  "deadline_change_exception": false,
+  "fee_cap_krw": null,
+  "deepagents_last_message": "{\"decision\": \"recommend\", \"reason\": \"마감이 변경되었으나 여전히 유효하고 적합도 S등급(85점)을 기록한 무료 공고입니다.\", \"blocker\": null, \"extracted\": {\"student_only\": false, \"deadline\": \"2027-01-08T23:59:00+09:00\", \"entry_fee_krw\": 0, \"seen_before\": false}}"
+}

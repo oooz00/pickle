@@ -1,0 +1,60 @@
+{
+  "event_id": "fee-cap-100k",
+  "engine": "deepagents",
+  "contest": "2026 글로벌 AI 빌더 서밋 해커톤",
+  "decision": "recommend",
+  "reason": "직장인 참여 가능, 마감 전이며 참가비(50,000원)가 사용자의 상한(100,000원) 이내로 적합도 충족",
+  "blocker": null,
+  "score": 65,
+  "grade": "B",
+  "fit_reasons": [
+    "주제 일치 키워드 3개 (+15)",
+    "상금·활동비 명시됨 (+10)",
+    "참가비 50,000원 (-15)",
+    "채점표 합계 100점, 추출 성공 (+5)"
+  ],
+  "rubric_source": "extracted",
+  "rubric": [
+    {
+      "item": "독창성",
+      "weight": 40,
+      "what_judges_check": "기존과 무엇이 다른가"
+    },
+    {
+      "item": "실현 가능성",
+      "weight": 30,
+      "what_judges_check": "일정·예산·인력이 숫자인가"
+    },
+    {
+      "item": "전달력",
+      "weight": 30,
+      "what_judges_check": "30초 안에 이해되는가"
+    }
+  ],
+  "kit_path": "/home/hatch/workspace/hackathon/langchain-2026/agent/runs/fee-cap-100k/kit.md",
+  "external_actions": [
+    {
+      "action": "send_kit_to_user",
+      "status": "pending_approval",
+      "note": "kit 파일로만 전달. 외부 발송 없음."
+    }
+  ],
+  "correction": null,
+  "user": {
+    "name": "심동주",
+    "occupation": "직장인",
+    "team_size": 1
+  },
+  "decision_source": "deepagents_llm",
+  "llm_decision": "recommend",
+  "llm_reason": "직장인 참여 가능, 마감 전이며 참가비(50,000원)가 사용자의 상한(100,000원) 이내로 적합도 충족",
+  "safety_check": {
+    "decision": "recommend",
+    "reason": "자격·마감·비용 차단 조건 없음",
+    "blocker": null
+  },
+  "safety_override_note": null,
+  "deadline_change_exception": false,
+  "fee_cap_krw": 100000,
+  "deepagents_last_message": "{\"decision\": \"recommend\",\n \"reason\": \"직장인 참여 가능, 마감 전이며 참가비(50,000원)가 사용자의 상한(100,000원) 이내로 적합도 충족\",\n \"blocker\": null,\n \"extracted\": {\"student_only\": false, \"deadline\": \"2027-01-10T23:59:00+09:00\",\n                  \"entry_fee_krw\": 50000, \"seen_before\": false}}"
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>침묵하는 기회 비서 — 마감 역산 에이전트</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">LangChain Personal Agent Hackathon 2026 · Deep Agents</p>
+  <h1>침묵하는 기회 비서<br><span>— 마감 역산 에이전트</span></h1>
+  <p class="hook">“지원하지 않는 게 이기는 방법”</p>
+  <p class="sub">자격이 맞지 않으면 추천하지 않습니다. 중복·해결된 건에는 조용히 있습니다.<br>그 침묵이 곧 기능입니다.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <section>
+    <h2>실행 기록 <span class="count" id="recordCount"></span></h2>
+    <p class="note">카드를 클릭하면 1쪽 구조 kit 또는 침묵·보류 사유가 열립니다. 전부 실제 실행 기록입니다 (<code>engine=deepagents</code>).
+    9번(라이브 신규)은 합성 안내 메일을 라이브 수집 경로로 주입한 실행으로, 실제 Gmail에 도착한 메일이 아님을 카드에 명시했습니다.
+    10·11번(참가비 상한 프로브 2건)은 아래 '참가비 상한 바꿔보기' 섹션에도 있습니다.</p>
+    <div class="filters" id="filters">
+      <button data-filter="all" class="active">전체 11건</button>
+      <button data-filter="recommend">추천</button>
+      <button data-filter="silence">침묵</button>
+      <button data-filter="hold">보류</button>
+      <button data-filter="rejected">거절</button>
+    </div>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="detail" class="detail" hidden>
+    <div class="detail-head">
+      <h2 id="detailTitle"></h2>
+      <button id="detailClose" type="button">닫기 ✕</button>
+    </div>
+    <div id="detailBody"></div>
+  </section>
+
+  <section>
+    <h2>개인화 — 참가비 상한 바꿔보기</h2>
+    <p class="note">
+      같은 유료 공고(<strong>2026 글로벌 AI 빌더 서밋 해커톤, 참가비 50,000원</strong>)를 참가비 상한만 바꿔서 판단합니다.
+      상한 0원이면 보류, 상한이 50,000원을 넘으면 추천으로 바뀝니다.
+      아래 비교는 로컬 규칙 미리보기이며, 실제 Deep Agents 실행 기록은
+      <code>agent/runs/fee-cap-0/</code>(보류 C40)와 <code>agent/runs/fee-cap-100k/</code>(추천 B65 + kit)입니다.
+      두 건 모두 <code>engine=deepagents</code>로 LLM이 직접 판단했습니다.
+    </p>
+    <div class="tryit">
+      <div class="tryit-fields">
+        <label>참가비 상한 (원) <input id="fFeeCap" type="number" min="0" value="100000"></label>
+        <div class="row">
+          <button id="feeCapBtn" type="button">비교 실행</button>
+          <button type="button" data-feecap="0">상한 0원</button>
+          <button type="button" data-feecap="100000">상한 100,000원</button>
+        </div>
+      </div>
+      <div class="tryit-out" id="feeCapOut" aria-live="polite">
+        <p class="muted">아직 비교하지 않았습니다. <strong>비교 실행</strong>을 눌러보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>직접 해보기 — 공고 붙여넣기</h2>
+    <p class="note">
+      아래에 공고문을 붙여넣고 <strong>판단하기</strong>를 누르면, 채점표 추출 + 적합도 채점을 바로 보여줍니다.
+      이 상자는 <strong>브라우저 안에서 도는 로컬 결정 규칙</strong>입니다 (Python <code>src/scorer.py</code>와 같은 규칙).
+      <strong>Deep Agents 실시간 호출이 아닙니다.</strong>
+      실제 Deep Agents 실행은 <code>LANGCHAIN_MODEL=gemini-3.5-flash-lite .venv/bin/python run.py &lt;event.json&gt; --engine deepagents</code> 로
+      <code>agent/</code>에서 돌렸고, 그 결과가 위 카드입니다.
+    </p>
+    <div class="tryit">
+      <div class="tryit-fields">
+        <label>공고 예시
+          <select id="examplePick">
+            <option value="">— 예시 고르기 —</option>
+            <option value="01">01 · LangChain 해커톤 (추천)</option>
+            <option value="02">02 · LangChain 해커톤 중복 (침묵)</option>
+            <option value="03">03 · 전국 대학생 AI 해커톤 (보류)</option>
+            <option value="04">04 · 글로벌 AI 빌더 서밋 (거절)</option>
+            <option value="05">05 · Amplify Your Ideas, 마감 변경 (추천)</option>
+          </select>
+        </label>
+        <label>공고명 <input id="fName" type="text" placeholder="예: 2026 LangChain Personal Agent Hackathon"></label>
+        <label>공고문 <textarea id="fText" rows="7" placeholder="요강·심사 기준·마감·참가비를 포함한 공고문을 붙여넣으세요"></textarea></label>
+        <div class="row">
+          <label>마감 <input id="fDeadline" type="datetime-local"></label>
+          <label>참가비 (원) <input id="fFee" type="number" min="0" value="0"></label>
+        </div>
+        <div class="row checks">
+          <label><input id="fStudent" type="checkbox"> 학생 전용</label>
+          <label><input id="fSeen" type="checkbox"> 이미 본 공고 (중복)</label>
+          <label><input id="fPrize" type="checkbox" checked> 상금·활동비 명시됨</label>
+        </div>
+        <button id="tryBtn" type="button">판단하기</button>
+      </div>
+      <div class="tryit-out" id="tryOut" aria-live="polite">
+        <p class="muted">아직 판단한 공고가 없습니다. 예시를 골라 <strong>판단하기</strong>를 눌러보세요.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <h2>제출 사실</h2>
+  <ul class="facts">
+    <li><strong>제출 마감</strong> 2026-12-21 20:00 KST · 발표 2026-12-24</li>
+    <li><strong>심사 배점</strong> 실제 유용성 30 / 판단 정확성 25 / 작업 완수 20 / 개인화 15 / 통제·추적 10</li>
+    <li><strong>팀명</strong> 테오 · <strong>참가자</strong> 심동주 (직장인, 1인) · Deep Agents</li>
+    <li><strong>원칙</strong> 외부 발송·제출·결제는 승인 후에만. 개입할 이유가 없으면 아무것도 하지 않음.</li>
+  </ul>
+  <p class="muted">실행 기록 원본: <code>agent/runs/</code> (<code>decision.json</code>, <code>trace.jsonl</code>, 추천 시 <code>kit.md</code>) ·
+  실시간 수집: <code>agent/live_events/</code> · 소스: <code>agent/</code></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+deepagents==0.7.48
+langchain==1.5.3
+langchain-anthropic==1.9.0
+langchain-openai
+langchain-google-genai==4.6.0
+langsmith==0.16.10

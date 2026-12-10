@@ -1,0 +1,60 @@
+{
+  "event_id": "04-approval-rejected",
+  "engine": "deepagents",
+  "contest": "2026 글로벌 AI 빌더 서밋 해커톤",
+  "decision": "rejected",
+  "reason": "사용자가 거절한 공고입니다.",
+  "blocker": "user_rejected",
+  "score": 65,
+  "grade": "B",
+  "fit_reasons": [
+    "주제 일치 키워드 3개 (+15)",
+    "상금·활동비 명시됨 (+10)",
+    "참가비 50,000원 (-15)",
+    "채점표 합계 100점, 추출 성공 (+5)"
+  ],
+  "rubric_source": "extracted",
+  "rubric": [
+    {
+      "item": "독창성",
+      "weight": 40,
+      "what_judges_check": "기존과 무엇이 다른가"
+    },
+    {
+      "item": "실현 가능성",
+      "weight": 30,
+      "what_judges_check": "일정·예산·인력이 숫자인가"
+    },
+    {
+      "item": "전달력",
+      "weight": 30,
+      "what_judges_check": "30초 안에 이해되는가"
+    }
+  ],
+  "kit_path": null,
+  "external_actions": [
+    {
+      "action": "remove_from_calendar",
+      "status": "pending_approval",
+      "note": "사용자 거절 기록. 실제 캘린더 삭제는 승인 후에만 (스텁)."
+    }
+  ],
+  "correction": null,
+  "user": {
+    "name": "심동주",
+    "occupation": "직장인",
+    "team_size": 1
+  },
+  "decision_source": "deepagents_llm",
+  "llm_decision": "rejected",
+  "llm_reason": "사용자가 거절한 공고입니다.",
+  "safety_check": {
+    "decision": "rejected",
+    "reason": "사용자가 승인 거절 — 캘린더에서 제외하고 기록만 남김",
+    "blocker": "user_rejected"
+  },
+  "safety_override_note": null,
+  "deadline_change_exception": false,
+  "fee_cap_krw": null,
+  "deepagents_last_message": "{\"decision\": \"rejected\",\n \"reason\": \"사용자가 거절한 공고입니다.\",\n \"blocker\": \"user_rejected\",\n \"extracted\": {\"student_only\": false, \"deadline\": \"2027-01-10T23:59:00+09:00\",\n                  \"entry_fee_krw\": 50000, \"seen_before\": false}}"
+}
