@@ -11,7 +11,7 @@
 
 ```js
 window.AI_OFFICE_CONFIG = {
-  RELAY_BASE_URL: "https://<서비스>.onrender.com",
+  RELAY_BASE_URL: "https://ai-office-relay-vad9.onrender.com",
 };
 ```
 
