@@ -1,5 +1,5 @@
 /* AI 비서실 대시보드
- * - 로그인: Google ID 토큰 → 릴레이 세션 토큰(sessionStorage에만 보관)
+ * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
  * - 에이전트 채팅방: 28초마다 피드 동기화, 3인 말풍선, 회의 n/N 배지
  */
@@ -9,30 +9,21 @@
   var CFG = window.AI_OFFICE_CONFIG || {};
   var K = {
     token: "aiOffice.token",
-    email: "aiOffice.email",
     turns: "aiOffice.turns",
     sent: "aiOffice.sent",
   };
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
 
-  var state = {
-    token: sessionStorage.getItem(K.token) || "",
-    email: sessionStorage.getItem(K.email) || "",
-    tab: "office",
-    target: "pickle",
-    mode: "meeting",
-    turns: Number(sessionStorage.getItem(K.turns) || 4) || 4,
-    sent: readJSON(K.sent, []),
-    replies: {},
-    shown: {},
-    officeTimer: null,
-    roomTimer: null,
-    roomItems: null,
-    archive: null,
-  };
-
-  function $(id) { return document.getElementById(id); }
+  function readLocal(key) {
+    try { return localStorage.getItem(key) || ""; } catch (error) { return ""; }
+  }
+  function writeLocal(key, value) {
+    try { localStorage.setItem(key, value); } catch (error) {}
+  }
+  function dropLocal(key) {
+    try { localStorage.removeItem(key); } catch (error) {}
+  }
   function readJSON(key, fallback) {
     try {
       var value = JSON.parse(sessionStorage.getItem(key));
@@ -45,11 +36,30 @@
     try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
   }
 
+  var state = {
+    token: readLocal(K.token),
+    tab: "office",
+    target: "pickle",
+    mode: "meeting",
+    turns: Number(readJSON(K.turns, 0)) || 4,
+    sent: readJSON(K.sent, []),
+    replies: {},
+    shown: {},
+    officeTimer: null,
+    roomTimer: null,
+    roomItems: null,
+    archive: null,
+  };
+
+  function $(id) { return document.getElementById(id); }
+
   var els = {
     loginView: $("login-view"),
-    appView: $("app-view"),
-    gsiSlot: $("gsi-button"),
+    loginForm: $("login-form"),
+    tokenInput: $("token-input"),
+    loginButton: $("login-button"),
     loginNote: $("login-note"),
+    appView: $("app-view"),
     whoEmail: $("who-email"),
     logout: $("logout"),
     officeButton: $("tab-office-button"),
@@ -103,7 +113,7 @@
       .then(function (response) {
         clearTimeout(slow);
         if (response.status === 401) {
-          signOut("세션이 만료됐어요. 다시 로그인해 주세요.");
+          signOut("토큰이 맞지 않아요. 다시 입력해 주세요.");
           throw new Error("unauthorized");
         }
         return response.text().then(function (text) {
@@ -127,7 +137,9 @@
     if (/Failed to fetch|NetworkError|load failed/i.test(text)) {
       return "서버에 닿지 못했어요. 주소와 잠든 서버 상태를 확인해 주세요.";
     }
-    if (/unauthorized/i.test(text)) return "다시 로그인해 주세요.";
+    if (/unauthorized|token mismatch|invalid dashboard token/i.test(text)) {
+      return "토큰이 맞지 않아요.";
+    }
     return text.slice(0, 120);
   }
 
@@ -137,86 +149,61 @@
   function renderLogin(message) {
     els.appView.classList.add("hidden");
     els.loginView.classList.remove("hidden");
+    els.loginButton.disabled = false;
     showLoginNote(message || "");
-    if (!baseUrl() || !CFG.GOOGLE_CLIENT_ID) {
-      showLoginNote(
-        "config.js에 RELAY_BASE_URL과 GOOGLE_CLIENT_ID를 먼저 넣어 주세요."
-      );
+    if (!baseUrl()) {
+      showLoginNote("config.js에 RELAY_BASE_URL(릴레이 주소)을 먼저 넣어 주세요.");
+      els.loginButton.disabled = true;
       return;
     }
-    if (window.google && google.accounts && google.accounts.id) {
-      mountGoogleButton();
+    try { els.tokenInput.focus(); } catch (error) {}
+  }
+
+  function submitToken(event) {
+    if (event) event.preventDefault();
+    if (!baseUrl()) {
+      showLoginNote("config.js에 RELAY_BASE_URL(릴레이 주소)을 먼저 넣어 주세요.");
       return;
     }
-    var script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = mountGoogleButton;
-    script.onerror = function () {
-      showLoginNote("Google 로그인 스크립트를 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
-    };
-    document.head.appendChild(script);
-  }
-
-  function mountGoogleButton() {
-    try {
-      google.accounts.id.initialize({
-        client_id: CFG.GOOGLE_CLIENT_ID,
-        callback: onGoogleCredential,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-      });
-      els.gsiSlot.innerHTML = "";
-      google.accounts.id.renderButton(els.gsiSlot, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        shape: "pill",
-        text: "signin_with",
-        locale: "ko",
-        width: 260,
-      });
-    } catch (error) {
-      showLoginNote("로그인 버튼을 준비하지 못했어요: " + shortError(error));
+    var token = (els.tokenInput.value || "").trim();
+    if (!token) {
+      showLoginNote("토큰을 입력해 주세요.");
+      els.tokenInput.focus();
+      return;
     }
-  }
-
-  function onGoogleCredential(response) {
+    els.loginButton.disabled = true;
     showLoginNote("확인 중…");
-    fetch(baseUrl() + "/api/auth/google", {
+    fetch(baseUrl() + "/api/auth/token", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential: response.credential }),
+      body: JSON.stringify({ token: token }),
     })
-      .then(function (res) {
-        return res.text().then(function (text) {
+      .then(function (response) {
+        return response.text().then(function (text) {
           var data = null;
           try { data = JSON.parse(text); } catch (error) {}
-          if (!res.ok) {
-            var detail = data && data.detail ? data.detail : "HTTP " + res.status;
+          if (!response.ok) {
+            var detail = data && data.detail ? data.detail : "HTTP " + response.status;
             throw new Error(detail);
           }
           return data;
         });
       })
-      .then(function (data) {
-        state.token = data.token;
-        state.email = data.email;
-        sessionStorage.setItem(K.token, data.token);
-        sessionStorage.setItem(K.email, data.email);
+      .then(function () {
+        state.token = token;
+        writeLocal(K.token, token);
+        els.tokenInput.value = "";
         enterApp();
       })
       .catch(function (error) {
-        showLoginNote("로그인하지 못했어요: " + shortError(error));
-      });
+        showLoginNote("들어가지 못했어요: " + shortError(error));
+      })
+      .then(function () { els.loginButton.disabled = false; });
   }
 
   function signOut(message) {
     state.token = "";
-    state.email = "";
-    sessionStorage.removeItem(K.token);
-    sessionStorage.removeItem(K.email);
+    dropLocal(K.token);
     stopTimers();
     renderLogin(message);
   }
@@ -224,7 +211,7 @@
   function enterApp() {
     els.loginView.classList.add("hidden");
     els.appView.classList.remove("hidden");
-    els.whoEmail.textContent = state.email || "";
+    els.whoEmail.textContent = "토큰으로 연결됨";
     startTimers();
     syncRoom(true);
     syncOffice(true);
@@ -335,6 +322,13 @@
       });
   }
 
+  function timeLabel(iso) {
+    if (!iso) return "";
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+  }
+
   function renderOffice() {
     els.officeList.innerHTML = "";
     if (!state.sent.length) {
@@ -426,13 +420,6 @@
     return String(message || "")
       .replace(/^\s*\[자동 회의\s+\d+\s*\/\s*\d+\]\s*[^\n]*\n?/, "")
       .trim();
-  }
-
-  function timeLabel(iso) {
-    if (!iso) return "";
-    var date = new Date(iso);
-    if (isNaN(date.getTime())) return "";
-    return date.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   }
 
   function sideOf(source) { return source === "pickle" ? "pickle" : "muse"; }
@@ -574,9 +561,10 @@
   }
 
   // -------------------------------------------------------------- 이벤트
+  els.loginForm.addEventListener("submit", submitToken);
   els.officeButton.addEventListener("click", function () { setTab("office"); });
   els.roomButton.addEventListener("click", function () { setTab("room"); });
-  els.logout.addEventListener("click", function () { signOut("로그아웃했어요."); });
+  els.logout.addEventListener("click", function () { signOut("로그아웃했어요. 토큰을 지웠습니다."); });
   els.officeForm.addEventListener("submit", sendOffice);
   els.roomForm.addEventListener("submit", sendRoom);
 
@@ -594,7 +582,7 @@
   Array.prototype.forEach.call(els.turnPills.querySelectorAll(".pill"), function (pill) {
     pill.addEventListener("click", function () {
       state.turns = Number(pill.dataset.turns) || 4;
-      sessionStorage.setItem(K.turns, String(state.turns));
+      saveJSON(K.turns, state.turns);
       updateComposer();
     });
   });
@@ -631,15 +619,11 @@
     setTab("office");
     setTarget("pickle");
     updateComposer();
-    if (!baseUrl() || !CFG.GOOGLE_CLIENT_ID) {
+    if (!baseUrl() || !state.token) {
       renderLogin("");
       return;
     }
-    if (!state.token) {
-      renderLogin("");
-      return;
-    }
-    els.whoEmail.textContent = state.email || "";
+    els.whoEmail.textContent = "토큰으로 연결됨";
     api("/api/agent-chat/feed?limit=1")
       .then(function () { enterApp(); })
       .catch(function () { renderLogin(""); });

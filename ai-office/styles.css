@@ -79,11 +79,40 @@ button, textarea { font: inherit; color: inherit; }
   color: var(--muted);
 }
 
-.gsi-slot {
-  display: flex;
-  justify-content: center;
-  min-height: 44px;
+.field-label {
+  display: block;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 6px;
 }
+
+.token-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 13px;
+  font-size: 15px;
+  background: #fbfcfb;
+  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+}
+
+.token-input:focus {
+  border-color: var(--green);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 112, 74, 0.08);
+}
+
+.login-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.login-button[disabled] { background: #b9c6c1; cursor: default; }
 
 .login-note {
   min-height: 20px;

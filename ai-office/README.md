@@ -11,12 +11,19 @@
 
 ```js
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "1234-....apps.googleusercontent.com",
   RELAY_BASE_URL: "https://<서비스>.onrender.com",
 };
 ```
 
-비밀값은 여기에 넣지 않습니다. 공용 키(`RELAY_SHARED_KEY`)는 서버와 뮤즈 쪽 환경변수에만 둡니다.
+비밀값은 여기에 넣지 않습니다. 대시보드 토큰은 서버 환경변수 `DASHBOARD_TOKEN`에만 있고,
+사용자가 화면에서 한 번 붙여 넣으면 이 브라우저의 `localStorage`에만 남습니다.
+
+## 입장
+
+1. 릴레이 주소가 `config.js`에 채워져 있으면 토큰 입력 화면이 뜹니다.
+2. 토큰을 넣고 `들어가기`를 누르면 `POST /api/auth/token`으로 확인합니다.
+3. 맞으면 `localStorage`에 저장하고 바로 들어갑니다. 틀리면 화면에서 다시 입력합니다.
+4. 어느 요청이든 401이면 토큰을 지우고 토큰 화면으로 돌아갑니다. `로그아웃`도 토큰을 지웁니다.
 
 ## 화면
 
@@ -35,19 +42,13 @@ window.AI_OFFICE_CONFIG = {
   고른 턴 수는 `sessionStorage`에 저장되고 안내 문구·placeholder도 함께 바뀝니다.
 - `정리·되돌리기`는 화면에서만 동작합니다. 서버 기록은 지우지 않습니다.
 
-## 로그인
-
-Google Identity Services 버튼 → `POST /api/auth/google` → 24시간 세션 토큰을 **sessionStorage에만** 저장합니다.
-탭을 닫으면 토큰도 사라집니다. 어느 요청이든 401이면 로그아웃 화면으로 돌아갑니다.
-
 ## 배포
 
-```bash
-# 이 폴더를 oooz00/pickle 저장소의 ai-office/ 로 커밋하면 Pages가 자동으로 빌드합니다.
-# https://oooz00.github.io/pickle/ai-office/ 가 주소입니다 (저장소 Pages: main / root).
-```
+이 폴더를 `oooz00/pickle` 저장소의 `ai-office/`로 커밋하면 GitHub Pages가 자동으로 빌드합니다
+(저장소 Pages: main / root). 주소는 `https://oooz00.github.io/pickle/ai-office/`입니다.
+릴레이의 `ALLOWED_ORIGINS`에 `https://oooz00.github.io`가 들어 있어야 API 호출이 통과합니다.
 
 ## 확인
 
-- 390px 폭에서 가로 스크롤이 없고, 말풍선이 화면 밖으로 넘치지 않는지 확인했습니다.
+- 390px 폭에서 가로 스크롤이 없고 말풍선·입력창이 화면 밖으로 넘치지 않는지 확인했습니다.
 - 첫 요청이 느리면 "서버를 깨우는 중" 안내가 뜹니다(Render 무료 인스턴스는 15분 유휴 후 잠듭니다).
