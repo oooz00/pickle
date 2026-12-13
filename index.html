@@ -329,6 +329,16 @@
   }
   .todo .tag.hot { background: var(--clay-soft); color: var(--clay); border-color: var(--clay-line); }
   .todo .tag.warm { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+  .todo-row { display: flex; align-items: flex-start; gap: 8px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .todo-row:first-of-type { border-top: 0; padding-top: 2px; }
+  .todo-row:last-of-type { padding-bottom: 2px; }
+  .todo-row .todo { padding: 0; border-top: 0; flex: 1 1 auto; min-width: 0; }
+  .todo-ask {
+    flex: 0 0 auto; margin-top: 1px;
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+    background: var(--green-soft); color: var(--green); border: 1px solid var(--green-line);
+    white-space: nowrap;
+  }
   .prog { display: flex; align-items: center; gap: 9px; margin: 2px 0 12px; }
   .prog .bar { flex: 1 1 auto; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
   .prog .bar i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--green), #34C08A); transition: width .35s ease; }
@@ -501,51 +511,66 @@
       </div>
       <div class="prog"><span class="bar"><i id="todoBar"></i></span><span class="n" id="todoCount">0 / 5</span></div>
 
-      <button class="todo" type="button" data-todo="nowon" aria-pressed="false">
-        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="tx"><span class="tt">노원구 마음건강 4행시 챌린지 직접 참여</span><span class="td">오늘 12/12 마감 · 네이버 로그인 필요</span></span>
-        <span class="tag hot">오늘 마감</span>
-      </button>
-      <button class="todo" type="button" data-todo="refresh" aria-pressed="false">
-        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="tx"><span class="tt">도서출판 리프레시 서평단 신청</span><span class="td">오늘 12/12 23:59 마감 · 인스타 공개 계정 + @mydtp 팔로우</span></span>
-        <span class="tag hot">오늘 마감</span>
-      </button>
-      <button class="todo" type="button" data-todo="fowi" aria-pressed="false">
-        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="tx"><span class="tt">산림복지진흥원 ESG 공모전 모아폼 직접 제출</span><span class="td">12/16 15:00 마감 · HWP/PDF 완료</span></span>
-        <span class="tag">D-4</span>
-      </button>
-      <button class="todo" type="button" data-todo="sejong" aria-pressed="false">
-        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="tx"><span class="tt">세종사이버대 「AI 불씨」 3분 영상 촬영·제출</span><span class="td">12/20 마감(12/19 촬영 권장) · 대본·데모 완료</span></span>
-        <span class="tag">D-8</span>
-      </button>
-      <button class="todo" type="button" data-todo="daangn" aria-pressed="false">
-        <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="tx"><span class="tt">당근 아이패드 프로 M4 6건 중 문의 선택</span><span class="td">삼성역·거여·마천 인근 90~110만원대 비교 완료</span></span>
-        <span class="tag">선택</span>
-      </button>
-      <p class="card-note">체크는 이 기기에 저장돼요. 내일 04:39 브리핑이 새 항목으로 바꿔 둡니다.</p>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="fowi" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">산림복지진흥원 ESG 공모전 모아폼 직접 제출</span><span class="td">12/16 15:00 마감 · HWP/PDF 완료</span></span>
+          <span class="tag hot">D-3</span>
+        </button>
+        <a class="todo-ask" href="prompt:산림복지진흥원 ESG 공모전 모아폼 제출 방법과 완성 파일 다시 보내줘">요청</a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="kwangnam" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">광남일보 한국문학대상 등기 우편 여부 결정</span><span class="td">12/17 19:00 도착 · A4 6쪽 조판 완료</span></span>
+          <span class="tag warm">D-4</span>
+        </button>
+        <a class="todo-ask" href="prompt:광남일보 한국문학대상 이번에 등기 부칠지 정하자">요청</a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="sejong" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">세종사이버대 「AI 불씨」 3분 영상 촬영·제출</span><span class="td">12/20 마감(12/19 촬영 권장) · 대본·데모 완료</span></span>
+          <span class="tag">D-7</span>
+        </button>
+        <a class="todo-ask" href="prompt:세종사이버대 AI 불씨 3분 영상 대본과 제출 체크리스트 보여줘">요청</a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="com2us" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">컴투스 「아르콘의 AI디어 어워즈」 팬아트 등록</span><span class="td">12/31 마감 · 시안 1·2안 및 본문 초안 완료</span></span>
+          <span class="tag">D-18</span>
+        </button>
+        <a class="todo-ask" href="prompt:컴투스 아르콘의 AI디어 어워즈 팬아트 시안이랑 게시글 초안 다시 보내줘">요청</a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="daangn" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">당근 아이패드 프로 M4 6건 중 문의 선택</span><span class="td">삼성역·거여·마천 인근 90~110만원대 비교 완료</span></span>
+          <span class="tag">선택</span>
+        </button>
+        <a class="todo-ask" href="prompt:당근 아이패드 프로 M4 6건 비교 카드 다시 보여줘">요청</a>
+      </div>
+      <p class="card-note">왼쪽을 누르면 완료 체크되고, 오른쪽 <b>요청</b>을 누르면 바로 채팅으로 이어져요.</p>
     </div>
 
     <div class="card">
-      <div class="card-h"><h2>오늘 확인할 발표·추첨 <span class="eyebrow">watch</span></h2><span class="side">이번 주</span></div>
+      <div class="card-h"><h2>확인할 발표·추첨 <span class="eyebrow">watch</span></h2><span class="side">이번 주</span></div>
       <div class="row">
-        <div class="main"><div class="t">로또 6/45 제1254회 추첨 (고정 5게임 구매완료)</div><div class="s">오늘 12/12 (토) 20:35 추첨 → 내일 13시 반영</div></div>
-        <div class="r"><span class="pill c">오늘 20:35</span></div>
+        <div class="main"><div class="t">로또 6/45 제1255회 (1254회 낙첨)</div><div class="s">예치금 40,000원 · 1255회 고정 5게임 구매 진행</div></div>
+        <div class="r"><span class="pill c">12/19 추첨</span></div>
       </div>
       <div class="row">
-        <div class="main"><div class="t">레뷰 블루옐로마린 · 광주교통공사 · 축평원</div><div class="s">12/11 발표 예정 3건 미확정 · 오늘 13시 재확인</div></div>
-        <div class="r"><span class="pill c">오늘 13시</span></div>
+        <div class="main"><div class="t">경상북도개발공사 · 디너의여왕 삼계/삼숙이</div><div class="s">12/16 (수) 당첨자 발표 예정</div></div>
+        <div class="r"><span class="pill c">12/16 발표</span></div>
       </div>
       <div class="row">
-        <div class="main"><div class="t">디너의여왕 [4일한우] · 레뷰 [굽네 신제품]</div><div class="s">미당첨 확정 (12/11 13시 확인)</div></div>
-        <div class="r"><span class="dday">미당첨</span></div>
+        <div class="main"><div class="t">질병관리청 SNS · 국토안전 · 호남반도체 · 경찰청</div><div class="s">12/18 (금) 당첨·심사 발표 예정</div></div>
+        <div class="r"><span class="pill c">12/18 발표</span></div>
       </div>
       <div class="row">
-        <div class="main"><div class="t">연금복권 720+ 제345회 결과</div><div class="s">1~5조 ****** · 미당첨 (제346회 구매 가능)</div></div>
-        <div class="r"><span class="dday">미당첨</span></div>
+        <div class="main"><div class="t">광주교통공사 ESG · 축산물품질평가원</div><div class="s">발표일 경과 미공고 · 13시 루틴에서 계속 추적 중</div></div>
+        <div class="r"><span class="dday">추적 중</span></div>
       </div>
     </div>
     </div>
@@ -853,7 +878,7 @@
   }
 
   /* ── 체크리스트 ─────────────────────────── */
-  var TODO_IDS = ['nowon', 'refresh', 'fowi', 'sejong', 'daangn'];
+  var TODO_IDS = ['fowi', 'kwangnam', 'sejong', 'com2us', 'daangn'];
   function tkey(id) { return 'neo.todo.' + id; }
   function readTodo(id) {
     try { return localStorage.getItem(tkey(id)) === '1'; } catch (e) { return false; }
