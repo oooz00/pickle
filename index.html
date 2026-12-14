@@ -515,7 +515,7 @@
         <button class="todo" type="button" data-todo="fowi" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><span class="tt">산림복지진흥원 ESG 공모전 모아폼 직접 제출</span><span class="td">12/16 15:00 마감 · HWP/PDF 완료</span></span>
-          <span class="tag hot">D-3</span>
+          <span class="tag hot" data-due="2026-12-16T15:00:00+09:00">D-2</span>
         </button>
         <a class="todo-ask" href="prompt:산림복지진흥원 ESG 공모전 모아폼 제출 방법과 완성 파일 다시 보내줘">요청</a>
       </div>
@@ -523,7 +523,7 @@
         <button class="todo" type="button" data-todo="kwangnam" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><span class="tt">광남일보 한국문학대상 등기 우편 여부 결정</span><span class="td">12/17 19:00 도착 · A4 6쪽 조판 완료</span></span>
-          <span class="tag warm">D-4</span>
+          <span class="tag warm" data-due="2026-12-17T19:00:00+09:00">D-3</span>
         </button>
         <a class="todo-ask" href="prompt:광남일보 한국문학대상 이번에 등기 부칠지 정하자">요청</a>
       </div>
@@ -531,7 +531,7 @@
         <button class="todo" type="button" data-todo="sejong" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><span class="tt">세종사이버대 「AI 불씨」 3분 영상 촬영·제출</span><span class="td">12/20 마감(12/19 촬영 권장) · 대본·데모 완료</span></span>
-          <span class="tag">D-7</span>
+          <span class="tag" data-due="2026-12-20T23:59:00+09:00">D-6</span>
         </button>
         <a class="todo-ask" href="prompt:세종사이버대 AI 불씨 3분 영상 대본과 제출 체크리스트 보여줘">요청</a>
       </div>
@@ -539,7 +539,7 @@
         <button class="todo" type="button" data-todo="com2us" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="tx"><span class="tt">컴투스 「아르콘의 AI디어 어워즈」 팬아트 등록</span><span class="td">12/31 마감 · 시안 1·2안 및 본문 초안 완료</span></span>
-          <span class="tag">D-18</span>
+          <span class="tag" data-due="2026-12-31T23:59:00+09:00">D-17</span>
         </button>
         <a class="todo-ask" href="prompt:컴투스 아르콘의 AI디어 어워즈 팬아트 시안이랑 게시글 초안 다시 보내줘">요청</a>
       </div>
@@ -581,7 +581,7 @@
       <div class="card">
         <div class="card-h"><h2>D-day 임박 Top 5 <span class="eyebrow">deadline</span></h2><span class="side" id="top5Side"></span></div>
         <div id="top5"></div>
-        <p class="card-note">공모전 31건과 해커톤 9건을 합쳐 마감이 가까운 순서예요. 전체 목록은 <b>해커톤 · 공모전 현황판</b> 탭에서 볼 수 있어요.</p>
+        <p class="card-note"><span id="top5Note">마감이 가까운 순서예요.</span> 전체 목록은 <b>해커톤 · 공모전 현황판</b> 탭에서 볼 수 있어요.</p>
       </div>
       <div class="card">
         <div class="card-h"><h2>접수 완료 <span class="eyebrow">submitted</span></h2><span class="side" id="doneSide"></span></div>
@@ -677,7 +677,7 @@
 (function () {
   'use strict';
 
-  var DATA = {"basis":"2026-12-10","contests":[{"t":"국가시범도시 AI 공모전","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"복권기금 아이디어","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"산림복지 ESG 아이디어","d":"2026-12-16T15:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"사랑의열매 배분사업","d":"2027-01-15T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"데이콘 HUMAN IN THE LOOP","d":"2027-01-03T20:00:00+09:00","s":"ready","p":"docs","c":"ai"},{"t":"국토안전관리원 AI 아이디어","d":"2026-12-10T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"호남권 반도체 산단 명칭","d":"2026-12-11T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"세종사이버대 AI 불씨","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"상주 대표축제 기획","d":"2027-01-15T18:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"울산항 벙커링 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"캠코 채무조정 명칭","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"단종문화제 슬로건","d":"2026-12-17T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"1004섬 분재정원 명칭","d":"2026-12-23T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"자원순환 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"뉴테이크 AI 영상","d":"2027-01-05T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"adobaRo AI 숏폼","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"NEXMUSE AI 뮤비","d":"2026-12-28T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"국민추천제 첫 문장","d":"2026-12-31T23:30:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"SBS문화재단 극본공모","d":"2027-01-18T16:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"오펜 스토리텔러","d":"2027-01-18T14:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"ALONA 웹소설","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"키위 웹소설","d":"2027-02-28T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"소소한설","d":"2027-01-01T00:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"한국벤처투자 AI 숏폼","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"RAYPLE AI 콘텐츠","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"리프레시 서평단","d":"2026-12-12T23:59:00+09:00","s":"candidate","p":"pick","c":"review"},{"t":"경찰청 인권 슬로건","d":"2026-12-11T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"가평군 무명공간 명칭","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"글링 크리스마스 시나리오","d":"2026-12-23T23:59:00+09:00","s":"ready","p":"self","c":"story"},{"t":"봄날엔 AI 디저트","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"기프트하다 슬로건","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주중앙여중 새 학교명","d":"2026-12-18T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주어 AI 음악","d":"2026-12-20T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"YBM 부스터 AI 영상","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"건전한 낚시문화 콘텐츠","d":"2026-12-14T23:59:00+09:00","s":"submitted","p":"submitted","c":"story"},{"t":"국가유산 재난안전","d":"2026-12-28T18:00:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"AI가 상상하는 중국","d":"2026-12-16T16:00:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"부산 미래 직업 AI 영상","d":"2026-12-23T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"칼로클립 AI 제품광고","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"종로구의회 캐릭터","d":"2026-12-29T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"AiM 크리스마스 캐롤","d":"2026-12-25T00:00:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"영상문학대상","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"신보 캐릭터","d":"2026-12-14T23:59:00+09:00","s":"candidate","p":"pick","c":"naming"}],"hackathons":[{"t":"QNX Global Hackathon","d":"2026-12-16T04:00:00+09:00","s":"candidate"},{"t":"제주 AX 해커톤 (호텔휘슬락)","d":"2026-12-16T23:59:00+09:00","s":"skipped"},{"t":"Fireworks Buildathon","d":"2026-12-21T16:59:00+09:00","s":"candidate"},{"t":"LangChain Personal Agent","d":"2026-12-21T20:00:00+09:00","s":"candidate"},{"t":"Dark Factory Hackathon","d":"2026-12-22T02:00:00+09:00","s":"candidate"},{"t":"Codegeist 2026","d":"2026-12-23T05:00:00+09:00","s":"candidate"},{"t":"Sentry Agent Tracing","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Presage SmartSpectra R2","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Zyrelyx Global AI","d":"2027-01-01T00:15:00+09:00","s":"candidate"},{"t":"HackTheFashion Global'26","d":"2027-01-01T07:00:00+09:00","s":"candidate"},{"t":"Open Agentic Web","d":"2027-01-12T01:00:00+09:00","s":"candidate"},{"t":"Cloud9 x JetBrains","d":"2027-01-13T04:00:00+09:00","s":"candidate"},{"t":"Twilio Voice AI","d":"2027-01-26T10:00:00+09:00","s":"candidate"}]};
+  var DATA = {"basis":"2026-12-15","contests":[{"t":"국가시범도시 AI 공모전","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"복권기금 아이디어","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"산림복지 ESG 아이디어","d":"2026-12-16T15:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"사랑의열매 배분사업","d":"2027-01-15T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"데이콘 HUMAN IN THE LOOP","d":"2027-01-03T20:00:00+09:00","s":"ready","p":"docs","c":"ai"},{"t":"국토안전관리원 AI 아이디어","d":"2026-12-10T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"호남권 반도체 산단 명칭","d":"2026-12-11T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"세종사이버대 AI 불씨","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"상주 대표축제 기획","d":"2027-01-15T18:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"울산항 벙커링 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"캠코 채무조정 명칭","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"단종문화제 슬로건","d":"2026-12-17T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"1004섬 분재정원 명칭","d":"2026-12-23T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"자원순환 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"뉴테이크 AI 영상","d":"2027-01-05T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"adobaRo AI 숏폼","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"NEXMUSE AI 뮤비","d":"2026-12-28T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"국민추천제 첫 문장","d":"2026-12-31T23:30:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"SBS문화재단 극본공모","d":"2027-01-18T16:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"오펜 스토리텔러","d":"2027-01-18T14:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"ALONA 웹소설","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"키위 웹소설","d":"2027-02-28T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"소소한설","d":"2027-01-01T00:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"한국벤처투자 AI 숏폼","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"RAYPLE AI 콘텐츠","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"리프레시 서평단","d":"2026-12-12T23:59:00+09:00","s":"expired","p":"pick","c":"review"},{"t":"경찰청 인권 슬로건","d":"2026-12-11T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"가평군 무명공간 명칭","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"글링 크리스마스 시나리오","d":"2026-12-23T23:59:00+09:00","s":"ready","p":"self","c":"story"},{"t":"봄날엔 AI 디저트","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"기프트하다 슬로건","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주중앙여중 새 학교명","d":"2026-12-18T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주어 AI 음악","d":"2026-12-20T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"YBM 부스터 AI 영상","d":"2026-12-20T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"건전한 낚시문화 콘텐츠","d":"2026-12-14T23:59:00+09:00","s":"submitted","p":"submitted","c":"story"},{"t":"국가유산 재난안전","d":"2026-12-28T18:00:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"AI가 상상하는 중국","d":"2026-12-16T16:00:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"부산 미래 직업 AI 영상","d":"2026-12-23T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"칼로클립 AI 제품광고","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"종로구의회 캐릭터","d":"2026-12-29T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"AiM 크리스마스 캐롤","d":"2026-12-25T00:00:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"영상문학대상","d":"2026-12-15T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"신보 캐릭터","d":"2026-12-14T23:59:00+09:00","s":"expired","p":"pick","c":"naming"}],"hackathons":[{"t":"QNX Global Hackathon","d":"2026-12-16T04:00:00+09:00","s":"candidate"},{"t":"제주 AX 해커톤 (호텔휘슬락)","d":"2026-12-16T23:59:00+09:00","s":"skipped"},{"t":"Fireworks Buildathon","d":"2026-12-21T16:59:00+09:00","s":"candidate"},{"t":"LangChain Personal Agent","d":"2026-12-21T20:00:00+09:00","s":"candidate"},{"t":"Dark Factory Hackathon","d":"2026-12-22T02:00:00+09:00","s":"candidate"},{"t":"Codegeist 2026","d":"2026-12-23T05:00:00+09:00","s":"candidate"},{"t":"Sentry Agent Tracing","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Presage SmartSpectra R2","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Zyrelyx Global AI","d":"2027-01-01T00:15:00+09:00","s":"candidate"},{"t":"HackTheFashion Global'26","d":"2027-01-01T07:00:00+09:00","s":"candidate"},{"t":"Open Agentic Web","d":"2027-01-12T01:00:00+09:00","s":"candidate"},{"t":"Cloud9 x JetBrains","d":"2027-01-13T04:00:00+09:00","s":"candidate"},{"t":"Twilio Voice AI","d":"2027-01-26T10:00:00+09:00","s":"candidate"}]};
 
   var PREP = {
     submitted: { label: '접수완료', cls: 'g' },
@@ -689,39 +689,12 @@
     idea: '아이디어·정책', naming: '네이밍·슬로건', story: '문학·극본', ai: 'AI영상·데이터', review: '서평·체험'
   };
 
+  /* 시간대별 이름·창밖·인사는 고정, 네오 한마디는 아래 neoLine()이 DATA에서 만든다. */
   var PHASES = {
-    morning: {
-      name: '아침', short: '아침', note: '창밖은 맑은 아침', greet: '좋은 아침이에요, 사장님', color: '#2F7A5C',
-      lines: [
-        '04:39 브리핑은 끝났어요. 오늘 24시 마감인 <b>국토안전관리원</b> 건은 PDF 3종이 이미 준비돼 있으니 업로드만 하면 끝나요.',
-        '아침이에요. 07:58 설문 출석부터 09시 블로그 원고까지 순서대로 돌고 있어요.',
-        '도서출판 리프레시 서평단은 12/12 마감이에요. 공개 계정이면 지금 신청해 둘 수 있어요.'
-      ]
-    },
-    day: {
-      name: '낮', short: '낮', note: '창밖은 환한 한낮', greet: '한낮이에요, 사장님', color: '#00704A',
-      lines: [
-        '10:03 공모전 탐색, 11:03 경품 응모까지 마쳤어요. 13:03에 발표와 마감을 한 번 더 확인해요.',
-        '한낮이에요. 14시 블로그 원고는 준비됐고, 7일 안에 마감인 공모전·해커톤을 따로 세어 뒀어요.',
-        '산림복지 ESG 제안서는 HWP까지 끝났어요. 모아폼 최종 제출만 사장님 손이 필요해요.'
-      ]
-    },
-    sunset: {
-      name: '노을', short: '노을', note: '창밖이 붉게 물들어요', greet: '노을 지는 시간이에요, 사장님', color: '#A8542F',
-      lines: [
-        '노을이에요. 18:30 설문 패널 출석은 지금 돌고 있고, 20시 블로그 마지막 원고를 준비 중이에요.',
-        '해가 지고 있어요. 오늘 체크리스트에 아직 안 끝난 일이 있는지 한 번만 봐 주세요.',
-        '저녁이에요. 21:03 경품·유튜브 2차 응모가 예약돼 있어요.'
-      ]
-    },
-    night: {
-      name: '밤', short: '밤', note: '창밖은 짙은 남색', greet: '늦은 밤이에요, 사장님', color: '#1E3932',
-      lines: [
-        '늦은 밤이에요. 04:39 브리핑 전까지는 조용히 돌아가요. 오늘 체크리스트만 한 번 봐 주세요.',
-        '불 끄기 전에 국토안전관리원 업로드만 확인해 주세요. 나머지는 내일 아침에 이어서 갈게요.',
-        '밤이에요. 연금복권 345회 결과는 내일 13시에 정리해 둘게요.'
-      ]
-    }
+    morning: { name: '아침', short: '아침', note: '창밖은 맑은 아침', greet: '좋은 아침이에요, 사장님', color: '#2F7A5C' },
+    day:     { name: '낮', short: '낮', note: '창밖은 환한 한낮', greet: '한낮이에요, 사장님', color: '#00704A' },
+    sunset:  { name: '노을', short: '노을', note: '창밖이 붉게 물들어요', greet: '노을 지는 시간이에요, 사장님', color: '#A8542F' },
+    night:   { name: '밤', short: '밤', note: '창밖은 짙은 남색', greet: '늦은 밤이에요, 사장님', color: '#1E3932' }
   };
 
   var ROUTINES = [
@@ -790,7 +763,7 @@
     if ($('phaseShort')) $('phaseShort').textContent = p.short;
     if ($('skyNote')) $('skyNote').textContent = p.note;
     if ($('greet')) $('greet').textContent = p.greet;
-    if ($('neoLine')) $('neoLine').innerHTML = p.lines[(now.h + Math.floor(now.m / 30)) % p.lines.length];
+    if ($('neoLine')) $('neoLine').innerHTML = neoLine(key, now);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', p.color);
     return key;
@@ -816,6 +789,80 @@
     return { text: 'D-' + n, cls: n <= 3 ? 'hot' : (n <= 7 ? 'warm' : '') };
   }
 
+  /* 지난·포기한 건은 마감 집계와 Top5에서 뺀다 */
+  var CLOSED = { submitted: 1, expired: 1, skipped: 1 };
+  function bold(t) { return '<b>' + esc(t) + '</b>'; }
+  function shortDate(iso) {
+    var t = Date.parse(iso || '');
+    if (isNaN(t)) return '';
+    var k = new Date(t + 9 * 3600000);
+    return (k.getUTCMonth() + 1) + '/' + k.getUTCDate();
+  }
+  function endsToday(iso) {
+    var t = Date.parse(iso || '');
+    if (isNaN(t)) return false;
+    return shortDate(iso) === shortDate(new Date(Date.now()).toISOString());
+  }
+  function dueText(iso) {
+    var d = dayDiff(iso);
+    if (d === null) return '마감 미정';
+    if (endsToday(iso)) return '오늘 마감';
+    return shortDate(iso) + ' 마감';
+  }
+
+  /* ── 네오 한마디 (DATA에서 만든다) ──────── */
+  function openRows() {
+    return allRows().filter(function (r) {
+      var d = dayDiff(r.d);
+      return !CLOSED[r.s] && d !== null && d > 0;
+    }).sort(function (a, b) { return Date.parse(a.d) - Date.parse(b.d); });
+  }
+  function todoLeft() {
+    var left = 0;
+    TODO_IDS.forEach(function (id) { if (!readTodo(id)) left++; });
+    return left;
+  }
+  function neoLine(key, now) {
+    var rows = allRows();
+    var open = openRows();
+    var today = open.filter(function (r) { return endsToday(r.d); });
+    var week = open.filter(function (r) { return dayDiff(r.d) <= 7; });
+    var self = open.filter(function (r) { return r.p === 'self'; });
+    var done = rows.filter(function (r) { return r.s === 'submitted'; }).length;
+    var next = open[0];
+    var left = todoLeft();
+
+    var todayLine = today.length
+      ? '오늘 안에 마감이 ' + today.length + '건 있어요. 제일 급한 건 ' + bold(today[0].t) + '예요.'
+      : '오늘 안에 마감은 없어요.';
+    var nextLine = next
+      ? (endsToday(next.d)
+          ? '제일 급한 건 ' + bold(next.t) + ', 오늘 마감이에요.'
+          : '다음 마감은 ' + bold(next.t) + ', ' + dueText(next.d) + '이에요.')
+      : '마감이 남은 건은 없어요.';
+    var weekLine = '이번 주 마감은 ' + week.length + '건이에요.';
+    var doneLine = '접수는 ' + done + '건 끝나 있어요.';
+    var todoLine = left ? '오늘 체크리스트는 ' + left + '개 남았어요.' : '오늘 체크리스트는 다 끝났어요.';
+    var selfLine = self.length
+      ? '사장님이 직접 내야 하는 게 ' + self.length + '건 있어요.'
+      : '사장님이 직접 낼 건은 없어요.';
+
+    var lines;
+    if (key === 'morning') {
+      lines = ['04:39 브리핑 마쳤어요. ' + todayLine, nextLine + ' ' + doneLine, selfLine + ' ' + todoLine];
+      /* 오늘 마감이 있으면 아침에는 그 줄을 먼저 보여 준다 */
+      if (today.length) return lines[0];
+      return lines[1 + (now.h % 2)];
+    } else if (key === 'day') {
+      lines = ['한낮이에요. ' + nextLine, weekLine + ' ' + doneLine, selfLine];
+    } else if (key === 'sunset') {
+      lines = ['노을이에요. ' + todoLine, weekLine + ' ' + nextLine, selfLine];
+    } else {
+      lines = ['늦은 밤이에요. ' + nextLine, todoLine, selfLine];
+    }
+    return lines[(now.h + Math.floor(now.m / 30)) % lines.length];
+  }
+
   /* ── 요약 숫자 · Top5 · 접수완료 ─────────── */
   function allRows() {
     var rows = [];
@@ -835,7 +882,7 @@
     var self = rows.filter(function (r) { return r.p === 'self'; });
     var week = rows.filter(function (r) {
       var d = dayDiff(r.d);
-      return r.s !== 'submitted' && d !== null && d > 0 && d <= 7;
+      return !CLOSED[r.s] && d !== null && d > 0 && d <= 7;
     });
 
     if ($('statTotal')) $('statTotal').innerHTML = (contests + hacks) + '<small>건</small>';
@@ -848,10 +895,7 @@
     if ($('statSelfSub')) $('statSelfSub').textContent = '사장님 손이 필요해요';
 
     /* Top 5 */
-    var top = rows.filter(function (r) {
-      var d = dayDiff(r.d);
-      return r.s !== 'submitted' && d !== null && d > 0;
-    }).sort(function (a, b) { return Date.parse(a.d) - Date.parse(b.d); }).slice(0, 5);
+    var top = openRows().slice(0, 5);
 
     if ($('top5')) {
       $('top5').innerHTML = top.map(function (r) {
@@ -866,6 +910,7 @@
       }).join('');
     }
     if ($('top5Side')) $('top5Side').textContent = top.length + '건';
+    if ($('top5Note')) $('top5Note').textContent = '공모전 ' + contests + '건과 해커톤 ' + hacks + '건을 합쳐 마감이 가까운 순서예요.';
 
     if ($('doneList')) {
       $('doneList').innerHTML = done.map(function (r) {
@@ -885,6 +930,15 @@
   }
   function writeTodo(id, on) {
     try { localStorage.setItem(tkey(id), on ? '1' : '0'); } catch (e) { /* 저장이 막혀도 화면은 동작 */ }
+  }
+  /* 체크리스트의 D-day 표시도 날짜에서 다시 계산한다 */
+  function paintDue() {
+    var els = document.querySelectorAll('[data-due]');
+    for (var i = 0; i < els.length; i++) {
+      var dd = ddayText(els[i].getAttribute('data-due'));
+      els[i].textContent = dd.text;
+      els[i].className = 'tag' + (dd.cls === 'hot' ? ' hot' : (dd.cls === 'warm' ? ' warm' : ''));
+    }
   }
   function paintTodo() {
     var done = 0;
@@ -995,6 +1049,7 @@
   renderStats(rows);
   renderTimeline(now);
   paintTodo();
+  paintDue();
   setTab(savedTab);
 
   if ($('basis') && DATA.basis) {
@@ -1007,6 +1062,7 @@
     applyClock(n);
     applyPhase(n);
     renderTimeline(n);
+    paintDue();
   }, 60000);
 
   /* 앱에서 돌아올 때(화면 복귀) 시각을 다시 맞춘다 */
