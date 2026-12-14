@@ -1,9 +1,0 @@
----
-id: arbiter-hacks-v1
-kind: exclusion_note
-source: https://arbiter-hacks-v1.devpost.com/
-fetched_at: 2026-12-10T22:40:00+09:00
----
-제목: Arbiter Hacks V1
-확인 결과: Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 직장인은 자격 없음.
-확인일: 2026-12-10

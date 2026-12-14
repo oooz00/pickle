@@ -1,5 +1,0 @@
-state/
-outbox/
-__pycache__/
-*.pyc
-.env

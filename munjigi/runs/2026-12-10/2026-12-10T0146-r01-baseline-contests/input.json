@@ -1,8 +1,0 @@
-{
- "id": "r01-baseline-contests",
- "kind": "feed_revision",
- "at": "2026-12-10T01:46:00+09:00",
- "feed": "contests",
- "snapshot": "data/snapshots/contests-2026-12-10T0145.json",
- "note": "공모전 현황판 첫 수집분. 이 기록은 기준선이 되어 알림을 내지 않는다."
-}
