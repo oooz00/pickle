@@ -1,0 +1,8 @@
+{
+ "id": "r06-hackathons-2240",
+ "kind": "feed_revision",
+ "at": "2026-12-10T22:50:00+09:00",
+ "feed": "hackathons",
+ "snapshot": "data/snapshots/hackathons-2026-12-10T2240.json",
+ "note": "22:40 재검증본. 학생 전용 2건이 meta.excluded로 빠지고 자격 문장이 채워졌다."
+}

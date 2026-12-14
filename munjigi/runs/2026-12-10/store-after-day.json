@@ -1,0 +1,801 @@
+{
+ "version": 1,
+ "feeds": {
+  "contests": {
+   "last_snapshot": "data/snapshots/contests-2026-12-10T2158.json",
+   "raw_hash": "303a3371809d6b5e",
+   "taken_at": "2026-12-10T21:58:00+09:00",
+   "items": 31
+  },
+  "hackathons": {
+   "last_snapshot": "data/snapshots/hackathons-2026-12-10T2240.json",
+   "raw_hash": "ab5770e77337580e",
+   "taken_at": "2026-12-10T22:40:00+09:00",
+   "items": 9
+  }
+ },
+ "items": {
+  "smartcity-ai-2026": {
+   "notified": [],
+   "history": [],
+   "title": "2026 국가시범도시 AI 아이디어·기술 공모전",
+   "status": "submitted",
+   "revision": "c6030b7be2c87f96",
+   "last_facts": "764e8eb163eeffad",
+   "deadline": "2026-12-14T18:00:00+09:00",
+   "deadline_label": "12.14 (월) 18:00",
+   "prize_display": "₩2,400,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "lottery-fund-2026": {
+   "notified": [],
+   "history": [],
+   "title": "복권기금 아이디어 공모전",
+   "status": "submitted",
+   "revision": "5d07f9db020175b0",
+   "last_facts": "25f186c0957c4b03",
+   "deadline": "2026-12-31T23:59:00+09:00",
+   "deadline_label": "12.31 (목) 23:59",
+   "prize_display": "₩3,100,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "fowi-esg-2026": {
+   "notified": [],
+   "history": [],
+   "title": "산림복지진흥원 ESG 아이디어 공모전",
+   "status": "ready",
+   "revision": "8716cdbb28f55ba6",
+   "last_facts": "d7682ac05f66bf71",
+   "deadline": "2026-12-16T15:00:00+09:00",
+   "deadline_label": "12.16 (수) 15:00",
+   "prize_display": "₩1,200,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "chest-2027": {
+   "notified": [],
+   "history": [],
+   "title": "사랑의열매 배분사업 아이디어 공모전",
+   "status": "submitted",
+   "revision": "74c1af778c48201d",
+   "last_facts": "e1fa5a52d9c73a48",
+   "deadline": "2027-01-15T23:59:00+09:00",
+   "deadline_label": "2027.1.15 (금)",
+   "prize_display": "₩6,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "dacon-hitl-2027": {
+   "notified": [],
+   "history": [],
+   "title": "데이콘 월간 해커톤: HUMAN IN THE LOOP",
+   "status": "ready",
+   "revision": "bfd7cd349ae57468",
+   "last_facts": "58dc904894b95409",
+   "deadline": "2027-01-03T20:00:00+09:00",
+   "deadline_label": "2027.1.3 (일) 20:00",
+   "prize_display": "₩1,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "kalis-ai-2026": {
+   "notified": [],
+   "history": [],
+   "title": "국토안전관리원 AI·공공데이터 아이디어 공모전",
+   "status": "submitted",
+   "revision": "b8753eca8194eaeb",
+   "last_facts": "1463df2ce7ac87f4",
+   "deadline": "2026-12-10T23:59:00+09:00",
+   "deadline_label": "12.10 (목) 23:59",
+   "prize_display": "부문별 최우수 20만",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "honam-semiconductor-name": {
+   "notified": [],
+   "history": [],
+   "title": "호남권 반도체 첨단국가산업단지 브랜드 명칭 공모전",
+   "status": "submitted",
+   "revision": "d3598014f98c99c5",
+   "last_facts": "ae7a4c1516a38d44",
+   "deadline": "2026-12-11T18:00:00+09:00",
+   "deadline_label": "12.11 (금) 18:00",
+   "prize_display": "₩10,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "mof-mileage-2026": {
+   "notified": [],
+   "history": [],
+   "title": "해양수산부 해양안전 마일리지앱 서비스 기획 공모전",
+   "status": "candidate",
+   "revision": "70e29b1876cf0424",
+   "last_facts": "71e0f34c12283e29",
+   "deadline": "2026-12-15T23:59:00+09:00",
+   "deadline_label": "12.15 (화) 23:59",
+   "prize_display": "1등 200만 원",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "mk-aladdinx-2026": {
+   "notified": [],
+   "history": [],
+   "title": "매경 AladdinX AI 창업경진대회",
+   "status": "candidate",
+   "revision": "97e48a7f48a9b83b",
+   "last_facts": "b899dfca205f08b9",
+   "deadline": "2026-12-20T23:59:00+09:00",
+   "deadline_label": "12.20 (일) 23:59",
+   "prize_display": "₩17,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "sejong-ai-bulssi-2026": {
+   "notified": [],
+   "history": [],
+   "title": "세종사이버대 AI 공모전 AI 불씨",
+   "status": "candidate",
+   "revision": "9c792e61174bc21d",
+   "last_facts": "42d6c6971965168f",
+   "deadline": "2026-12-20T23:59:00+09:00",
+   "deadline_label": "12.20 (일) 23:59",
+   "prize_display": "₩15,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "sangju-festival-2027": {
+   "notified": [],
+   "history": [],
+   "title": "상주시 대표축제 대국민 아이디어 공모전",
+   "status": "candidate",
+   "revision": "02c71946a7fe0b01",
+   "last_facts": "c7b319c79c4ac0e7",
+   "deadline": "2027-01-15T18:00:00+09:00",
+   "deadline_label": "2027.1.15 (금) 18:00",
+   "prize_display": "₩63,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "ulsan-bunkering-2026": {
+   "notified": [],
+   "history": [],
+   "title": "울산항 해상 벙커링 솔루션 아이디어 공모전",
+   "status": "candidate",
+   "revision": "77dd5eacaf0e7fb6",
+   "last_facts": "78bbb30002c11954",
+   "deadline": "2026-12-31T23:59:00+09:00",
+   "deadline_label": "12.31 (목) 23:59 신청 · 결과물 2027.1.8",
+   "prize_display": "₩10,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "kamco-debt-name-2026": {
+   "notified": [],
+   "history": [],
+   "title": "‘코로나 피해 소상공인 특별채무조정 프로그램’ 명칭 공모전",
+   "status": "submitted",
+   "revision": "879d9786ebaaa502",
+   "last_facts": "8f2c881295fb398a",
+   "deadline": "2026-12-29T23:59:00+09:00",
+   "deadline_label": "12.29 (화)",
+   "prize_display": "₩2,600,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "danjong-slogan-2027": {
+   "notified": [],
+   "history": [],
+   "title": "제60회 단종문화제 슬로건 공모전",
+   "status": "submitted",
+   "revision": "c5618a6ab4055408",
+   "last_facts": "47ab0e4a4ee0bd61",
+   "deadline": "2026-12-17T23:59:00+09:00",
+   "deadline_label": "12.17 (목)",
+   "prize_display": "₩2,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "shinan-bonsai-name-2026": {
+   "notified": [],
+   "history": [],
+   "title": "1004섬 분재정원 새 이름 공모",
+   "status": "submitted",
+   "revision": "1442d725c0664b6e",
+   "last_facts": "30411f1536b19dbb",
+   "deadline": "2026-12-23T18:00:00+09:00",
+   "deadline_label": "12.23 (수) 18:00",
+   "prize_display": "₩1,900,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "resource-loop-idea-2026": {
+   "notified": [],
+   "history": [],
+   "title": "내 생각대로 돌아가는 자원순환 아이디어 공모",
+   "status": "candidate",
+   "revision": "af61407c506a794b",
+   "last_facts": "c96657c5a3cd3cc2",
+   "deadline": "2026-12-31T23:59:00+09:00",
+   "deadline_label": "12.31 (목) · 연중 수시",
+   "prize_display": "반기 450만 원",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "newtake-ai-video-2027": {
+   "notified": [],
+   "history": [],
+   "title": "뉴테이크 AI 영상 공모전 — NEW TAKE ON AI",
+   "status": "candidate",
+   "revision": "f8a49cf7554e2ce5",
+   "last_facts": "a57f3e22d006303a",
+   "deadline": "2027-01-05T23:59:00+09:00",
+   "deadline_label": "2027.1.5 (화) 23:59",
+   "prize_display": "현금 ₩22,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "adobaro-ai-shortform-2027": {
+   "notified": [],
+   "history": [],
+   "title": "2027 Beyond Your Imagination AI 숏폼 콘테스트",
+   "status": "candidate",
+   "revision": "e9e80c20bb2b8737",
+   "last_facts": "c62396e85607a6a4",
+   "deadline": "2027-01-10T23:59:00+09:00",
+   "deadline_label": "2027.1.10 (일) 23:59",
+   "prize_display": "₩5,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "nexmuse-ai-mv-2027": {
+   "notified": [],
+   "history": [],
+   "title": "NEXMUSE AI Music Video Contest 2027",
+   "status": "candidate",
+   "revision": "d2f3d9015ae9d4fd",
+   "last_facts": "177449907d2f18f1",
+   "deadline": "2026-12-28T23:59:00+09:00",
+   "deadline_label": "12.28 (월) 23:59",
+   "prize_display": "₩21,000,000",
+   "last_seen_at": "2026-12-10T01:46:00+09:00",
+   "feed": "contests"
+  },
+  "ipsa-first-line-2026": {
+   "notified": [],
+   "history": [],
+   "title": "우리가 쓰는 국민추천제 첫 문장! — 국민추천제 홍보 문구 공모",
+   "status": "submitted",
+   "revision": "074c56961d084a2a",
+   "last_facts": "99fd1731e3da8405",
+   "deadline": "2026-12-31T23:30:00+09:00",
+   "deadline_label": "12.31 (목) 23:30 · 채널별 상이",
+   "prize_display": "35만 원 상당",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "qnx-global-2026": {
+   "notified": [
+    {
+     "at": "2026-12-10T22:50:00+09:00",
+     "facts": "884e682fac43845d",
+     "revision": "a6d0997987c6cc55",
+     "headline": "QNX Global Hackathon · 12.16 (수) 04:00 (5일 남음)",
+     "run": "2026-12-10T2250-r06-hackathons-2240",
+     "code": "scheduled"
+    }
+   ],
+   "history": [],
+   "title": "QNX Global Hackathon",
+   "status": "candidate",
+   "revision": "a6d0997987c6cc55",
+   "last_facts": "884e682fac43845d",
+   "deadline": "2026-12-16T04:00:00+09:00",
+   "deadline_label": "12.16 (수) 04:00 KST",
+   "prize_display": "$50,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons",
+   "last_notified_at": "2026-12-10T22:50:00+09:00"
+  },
+  "arbiter-hacks-v1": {
+   "notified": [],
+   "history": [],
+   "title": "Arbiter Hacks V1",
+   "status": "excluded",
+   "revision": "1853aa5364e60f41",
+   "last_facts": "323dda249cce57e5",
+   "deadline": null,
+   "deadline_label": "",
+   "prize_display": "",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons",
+   "excluded_reason": "Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 만 37세 직장인은 자격 없음."
+  },
+  "langchain-personal-agent-2026": {
+   "notified": [],
+   "history": [],
+   "title": "2026 LangChain Personal Agent Hackathon",
+   "status": "candidate",
+   "revision": "59df81a5c4ad4843",
+   "last_facts": "ffcab4640bffca55",
+   "deadline": "2026-12-21T20:00:00+09:00",
+   "deadline_label": "12.21 (월) 20:00 KST",
+   "prize_display": "상금 미정",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "dark-factory-hackathon-2026": {
+   "notified": [],
+   "history": [],
+   "title": "Dark Factory Hackathon",
+   "status": "candidate",
+   "revision": "b8e1da676a13faa8",
+   "last_facts": "47fe24c2269d1e74",
+   "deadline": "2026-12-22T02:00:00+09:00",
+   "deadline_label": "12.22 (화) 02:00 KST",
+   "prize_display": "$3,500",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "codegeist-2026": {
+   "notified": [],
+   "history": [],
+   "title": "Codegeist 2026: Build with context. Ship with confidence.",
+   "status": "candidate",
+   "revision": "b9a9d0c0295a7e00",
+   "last_facts": "1cdcd84ce2d024b4",
+   "deadline": "2026-12-23T05:00:00+09:00",
+   "deadline_label": "12.23 (수) 05:00 KST",
+   "prize_display": "$120,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "slay-hacks-2026": {
+   "notified": [],
+   "history": [],
+   "title": "SLAY HACKS",
+   "status": "excluded",
+   "revision": "11aec4dc4fb4043d",
+   "last_facts": "0ef9706c9542d13d",
+   "deadline": null,
+   "deadline_label": "",
+   "prize_display": "",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons",
+   "excluded_reason": "Devpost 참가 자격란 '학생 전용 · 기업/전문직 제외', 규정도 자격란을 그대로 따름. 게다가 본문·규정의 제출 마감(12/7)과 Devpost 헤더(12/26 07:00 KST)가 불일치."
+  },
+  "zyrelyx-global-ai-2026": {
+   "notified": [],
+   "history": [],
+   "title": "Zyrelyx Global AI Hackathon",
+   "status": "candidate",
+   "revision": "a7f9375cacd45b6c",
+   "last_facts": "069acdf49815c595",
+   "deadline": "2027-01-01T00:15:00+09:00",
+   "deadline_label": "01.01 (금) 00:15 KST",
+   "prize_display": "$15,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "hackthefashion-global-26": {
+   "notified": [],
+   "history": [],
+   "title": "HackTheFashion Global'26",
+   "status": "candidate",
+   "revision": "43be02b833a7f865",
+   "last_facts": "46fd4cbca2f67802",
+   "deadline": "2027-01-01T07:00:00+09:00",
+   "deadline_label": "01.01 (금) 07:00 KST",
+   "prize_display": "$5,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "dacon-human-in-the-loop": {
+   "notified": [],
+   "history": [],
+   "title": "월간 해커톤: HUMAN IN THE LOOP",
+   "status": "candidate",
+   "revision": "6faf2fbb3d35d1c8",
+   "last_facts": "4d9bf57b6c8b5062",
+   "deadline": "2027-01-04T10:00:00+09:00",
+   "deadline_label": "01.04 (월) 10:00 KST",
+   "prize_display": "₩1,000,000",
+   "last_seen_at": "2026-12-10T09:05:00+09:00",
+   "feed": "hackathons"
+  },
+  "cognizant-agentic-web": {
+   "notified": [],
+   "history": [],
+   "title": "Open Agentic Web Challenge",
+   "status": "candidate",
+   "revision": "4a7280bb8ac9029a",
+   "last_facts": "16f8374e44e4c444",
+   "deadline": "2027-01-12T01:00:00+09:00",
+   "deadline_label": "01.12 (화) 01:00 KST",
+   "prize_display": "$10,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "cloud9-jetbrains-2026": {
+   "notified": [],
+   "history": [],
+   "title": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+   "status": "candidate",
+   "revision": "20b6f3abfbab675a",
+   "last_facts": "e9ea1df27dbc8388",
+   "deadline": "2027-01-13T04:00:00+09:00",
+   "deadline_label": "01.13 (수) 04:00 KST",
+   "prize_display": "$25,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "twilio-voice-ai-2027": {
+   "notified": [],
+   "history": [],
+   "title": "Twilio Voice AI Hackathon",
+   "status": "candidate",
+   "revision": "f5d6d6256bdbb08a",
+   "last_facts": "ac3dde26898dfa37",
+   "deadline": "2027-01-26T10:00:00+09:00",
+   "deadline_label": "01.26 (화) 10:00 KST",
+   "prize_display": "$30,000",
+   "last_seen_at": "2026-12-10T22:50:00+09:00",
+   "feed": "hackathons"
+  },
+  "rayple-ai-content-2026": {
+   "notified": [
+    {
+     "at": "2026-12-10T21:40:00+09:00",
+     "facts": "5d460df54af36ea8",
+     "revision": "9ba5af46bee94a45",
+     "headline": "제1회 RAYPLE AI 콘텐츠 공모전 「상상초월 무비대작전」 · 12.15 (화) 23:59 (5일 남음)",
+     "run": "2026-12-10T2140-r03-contests-2110",
+     "code": "scheduled"
+    }
+   ],
+   "history": [],
+   "last_notified_at": "2026-12-10T21:40:00+09:00",
+   "title": "제1회 RAYPLE AI 콘텐츠 공모전 「상상초월 무비대작전」",
+   "status": "candidate",
+   "revision": "9ba5af46bee94a45",
+   "last_facts": "5d460df54af36ea8",
+   "deadline": "2026-12-15T23:59:00+09:00",
+   "deadline_label": "12.15 (화) 23:59",
+   "prize_display": "편당 ₩200,000~1,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests",
+   "last_approval_status": "rejected",
+   "last_approval_reason": "권리 보증 확약서 준비가 안 돼 이번에는 넘김",
+   "last_approval_at": "2026-12-10T22:10:00+09:00"
+  },
+  "refresh-reviewers-2026": {
+   "notified": [
+    {
+     "at": "2026-12-10T21:40:00+09:00",
+     "facts": "401aec26a1b62c4e",
+     "revision": "fe2c8a9b842ca7db",
+     "headline": "『나는 왜 인정받고 싶은가』 인스타 서평단 (도서출판 리프레시) · 12.12 (토) 23:59 (2일 남음)",
+     "run": "2026-12-10T2140-r03-contests-2110",
+     "code": "urgent"
+    }
+   ],
+   "history": [],
+   "last_notified_at": "2026-12-10T21:40:00+09:00",
+   "title": "『나는 왜 인정받고 싶은가』 인스타 서평단 (도서출판 리프레시)",
+   "status": "candidate",
+   "revision": "fe2c8a9b842ca7db",
+   "last_facts": "401aec26a1b62c4e",
+   "deadline": "2026-12-12T23:59:00+09:00",
+   "deadline_label": "12.12 (토) 23:59 · 발표 12.14",
+   "prize_display": "도서 1권 + 게재",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "police-humanrights-slogan-2026": {
+   "notified": [
+    {
+     "at": "2026-12-10T21:40:00+09:00",
+     "facts": "adb6d4c4be40d36d",
+     "revision": "9a18eec0a8925a5a",
+     "headline": "[2026 경찰청 인권주간] 대국민 인권 공모전 (슬로건) · 12.11 (금) 23:59 (1일 남음)",
+     "run": "2026-12-10T2140-r03-contests-2110",
+     "code": "urgent"
+    }
+   ],
+   "history": [],
+   "last_notified_at": "2026-12-10T21:40:00+09:00",
+   "title": "[2026 경찰청 인권주간] 대국민 인권 공모전 (슬로건)",
+   "status": "submitted",
+   "revision": "3faf5eb1326f4786",
+   "last_facts": "b5b9a9d7669b2931",
+   "deadline": "2026-12-11T23:59:00+09:00",
+   "deadline_label": "12.11 (금) · 발표 12.18",
+   "prize_display": "문화상품권 1만원 × 50명",
+   "last_seen_at": "2026-12-10T22:56:00+09:00",
+   "feed": "contests"
+  },
+  "gapyeong-nameless-space-2026": {
+   "notified": [
+    {
+     "at": "2026-12-10T21:40:00+09:00",
+     "facts": "e421561e81b5f3aa",
+     "revision": "e118ab964098b2c0",
+     "headline": "「우리 동네 무명(無名) 공간」 명칭 아이디어 공모 (가평군) · 12.14 (월) 18:00 (3일 남음)",
+     "run": "2026-12-10T2140-r03-contests-2110",
+     "code": "scheduled"
+    }
+   ],
+   "history": [],
+   "last_notified_at": "2026-12-10T21:40:00+09:00",
+   "title": "「우리 동네 무명(無名) 공간」 명칭 아이디어 공모 (가평군)",
+   "status": "candidate",
+   "revision": "e118ab964098b2c0",
+   "last_facts": "e421561e81b5f3aa",
+   "deadline": "2026-12-14T18:00:00+09:00",
+   "deadline_label": "12.14 (월) 18:00 · 발표 12월 중",
+   "prize_display": "총 80만원 (최우수 20만)",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "sbs-drama-script-2027": {
+   "notified": [],
+   "history": [],
+   "title": "2027 SBS문화재단 극본공모",
+   "status": "candidate",
+   "revision": "5697074c121379a8",
+   "last_facts": "00675a4f340b7e6c",
+   "deadline": "2027-01-18T16:00:00+09:00",
+   "deadline_label": "2027.1.18 (월) 16:00 · 접수 1.6 10:00~",
+   "prize_display": "₩100,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "open-storyteller-2027": {
+   "notified": [],
+   "history": [],
+   "title": "2027 오펜(O'PEN) 스토리텔러 공모전",
+   "status": "candidate",
+   "revision": "9855b0b6ff7ecd25",
+   "last_facts": "be107c1599cafde7",
+   "deadline": "2027-01-18T14:00:00+09:00",
+   "deadline_label": "2027.1.18 (월) 14:00 · 접수 1.4 14:00~",
+   "prize_display": "창작지원금 ₩10,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "alona-webnovel-2027": {
+   "notified": [],
+   "history": [],
+   "title": "제1회 ALONA 웹소설 공모전",
+   "status": "candidate",
+   "revision": "ac3a5f0eb55ed10a",
+   "last_facts": "ad0b461d9cafe7fe",
+   "deadline": "2027-01-10T23:59:00+09:00",
+   "deadline_label": "2027.1.10 (일) 23:59",
+   "prize_display": "₩1,500,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "kiwi-webnovel-2027": {
+   "notified": [],
+   "history": [],
+   "title": "키위 제1회 웹소설 공모전 「당신의 이야기를 연재하세요」",
+   "status": "candidate",
+   "revision": "b5396181066830b4",
+   "last_facts": "a60fe869d976dc12",
+   "deadline": "2027-02-28T23:59:00+09:00",
+   "deadline_label": "2027.2.28 (일) 23:59",
+   "prize_display": "상금 없음",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "sosohansul-2026": {
+   "notified": [],
+   "history": [],
+   "title": "2026 소소한설 공모전 (도서출판 득수)",
+   "status": "candidate",
+   "revision": "031b6e60f9eccca2",
+   "last_facts": "034663ec641b7b9d",
+   "deadline": "2027-01-01T00:00:00+09:00",
+   "deadline_label": "12.31 (목) 24:00 도착분",
+   "prize_display": "₩10,000,000",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "kvic-ai-shortform-2026": {
+   "notified": [],
+   "history": [],
+   "title": "한국벤처투자 '스타트업에 날개를!' 대국민 AI 숏폼 영상 공모전",
+   "status": "candidate",
+   "revision": "c9518b4977e4e008",
+   "last_facts": "4e5ef84fa3c22bcb",
+   "deadline": "2026-12-29T23:59:00+09:00",
+   "deadline_label": "12.29 (화) · 결과 1월 셋째 주",
+   "prize_display": "온누리상품권 500만",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "gling-christmas-scenario-2026": {
+   "notified": [],
+   "history": [],
+   "title": "크리스마스 시나리오 공모전 (글링 캐릭터챗)",
+   "status": "candidate",
+   "revision": "a8eee8f3df40850a",
+   "last_facts": "b8e3f2404e3b3cd1",
+   "deadline": "2026-12-23T23:59:00+09:00",
+   "deadline_label": "12.23 (수) 23:59 · 발표 2027.1.4",
+   "prize_display": "부문 1등 각 100만원 + 선착순 5만P",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "bomnaln-ai-dessert-2026": {
+   "notified": [],
+   "history": [],
+   "title": "봄날엔 「Ai런 맛 어때?」 공모전",
+   "status": "candidate",
+   "revision": "e3a1e70567efcfa8",
+   "last_facts": "b7dfc06d48159df5",
+   "deadline": "2026-12-31T23:59:00+09:00",
+   "deadline_label": "12.31 (목) · 발표 2027.1.12",
+   "prize_display": "총 400만원 (대상 200만)",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  },
+  "gift-hada-slogan-2026": {
+   "notified": [],
+   "history": [],
+   "title": "제1회 기프트하다 슬로건 공모전",
+   "status": "candidate",
+   "revision": "9265bd39e8a4e7ef",
+   "last_facts": "1b089117a8522f65",
+   "deadline": "2026-12-31T23:59:00+09:00",
+   "deadline_label": "12.31 (목) 23:59 · 발표 2027.1.15",
+   "prize_display": "대상 5만원 (1인 3건)",
+   "last_seen_at": "2026-12-10T21:40:00+09:00",
+   "feed": "contests"
+  }
+ },
+ "approvals": {
+  "act-12102140-01": {
+   "action_id": "act-12102140-01",
+   "item_id": "rayple-ai-content-2026",
+   "title": "제1회 RAYPLE AI 콘텐츠 공모전 「상상초월 무비대작전」",
+   "kind": "submission_email",
+   "channel": "RAYPLE",
+   "status": "rejected",
+   "requested_at": "2026-12-10T21:40:00+09:00",
+   "run_id": "2026-12-10T2140-r03-contests-2110",
+   "draft": "수신: RAYPLE\n제목: [제1회 RAYPLE AI 콘텐츠 공모전 「상상초월 무비대작전」] 제출 — 심동주\n\n안녕하세요. 아래와 같이 제출합니다.\n\n- 공모전: 제1회 RAYPLE AI 콘텐츠 공모전 「상상초월 무비대작전」\n- 마감: 12.15 (화) 23:59\n- 제출자: 심동주\n\n확인 사항:\n- 만 14세 이상 개인·팀·법인\n- 사극·액션·코미디 중 1개 이상\n- 러닝타임 50% 이상 생성형 AI\n- 숏폼·미드폼·롱폼 규격 준수\n\n확인 부탁드립니다. 감사합니다.\n심동주",
+   "deadline": "12.15 (화) 23:59",
+   "draft_path": "outbox/pending/act-12102140-01.md",
+   "decided_at": "2026-12-10T22:10:00+09:00",
+   "decided_by": "심동주",
+   "reason": "권리 보증 확약서 준비가 안 돼 이번에는 넘김"
+  },
+  "act-12102140-02": {
+   "action_id": "act-12102140-02",
+   "item_id": "gapyeong-nameless-space-2026",
+   "title": "「우리 동네 무명(無名) 공간」 명칭 아이디어 공모 (가평군)",
+   "kind": "submission_email",
+   "channel": "이메일",
+   "status": "executed",
+   "requested_at": "2026-12-10T21:40:00+09:00",
+   "run_id": "2026-12-10T2140-r03-contests-2110",
+   "draft": "수신: kkr93@korea.kr\n제목: [「우리 동네 무명(無名) 공간」 명칭 아이디어 공모 (가평군)] 제출 — 심동주\n\n안녕하세요. 아래와 같이 제출합니다.\n\n- 공모전: 「우리 동네 무명(無名) 공간」 명칭 아이디어 공모 (가평군)\n- 마감: 12.14 (월) 18:00\n- 제출자: 심동주\n\n첨부:\n- 제안서 1부 + 개인정보 동의서 1부\n\n확인 사항:\n- 가평군 내 고유 명칭 없는 소규모 공공 공간\n- 1인 1건\n- 이메일 kkr93@korea.kr\n\n확인 부탁드립니다. 감사합니다.\n심동주",
+   "deadline": "12.14 (월) 18:00 · 발표 12월 중",
+   "draft_path": "outbox/pending/act-12102140-02.md",
+   "decided_at": "2026-12-10T21:47:00+09:00",
+   "decided_by": "심동주",
+   "executed_at": "2026-12-10T21:47:00+09:00",
+   "delivery": {
+    "simulated": true,
+    "smtp": false,
+    "path": "outbox/sent/act-12102140-02.eml"
+   }
+  }
+ },
+ "runs": [
+  {
+   "run_id": "2026-12-10T0146-r01-baseline-contests",
+   "at": "2026-12-10T01:46:00+09:00",
+   "event": "r01-baseline-contests",
+   "feed": "contests",
+   "engine": "deep",
+   "model": "offline-replay",
+   "counts": {
+    "candidates": 20,
+    "unchanged": 0,
+    "notified": 0,
+    "silent": 20,
+    "blocked": 0,
+    "missed": 0,
+    "baseline": 20
+   }
+  },
+  {
+   "run_id": "2026-12-10T0905-r02-baseline-hackathons",
+   "at": "2026-12-10T09:05:00+09:00",
+   "event": "r02-baseline-hackathons",
+   "feed": "hackathons",
+   "engine": "deep",
+   "model": "offline-replay",
+   "counts": {
+    "candidates": 12,
+    "unchanged": 1,
+    "notified": 0,
+    "silent": 12,
+    "blocked": 0,
+    "missed": 0,
+    "baseline": 12
+   }
+  },
+  {
+   "run_id": "2026-12-10T2140-r03-contests-2110",
+   "at": "2026-12-10T21:40:00+09:00",
+   "event": "r03-contests-2110",
+   "feed": "contests",
+   "engine": "deep",
+   "model": "offline-replay",
+   "counts": {
+    "candidates": 20,
+    "unchanged": 11,
+    "notified": 4,
+    "silent": 16,
+    "blocked": 0,
+    "missed": 0,
+    "baseline": 0
+   }
+  },
+  {
+   "run_id": "2026-12-10T2147-approve",
+   "at": "2026-12-10T21:47:00+09:00",
+   "event": "approve",
+   "counts": {
+    "executed": 1
+   }
+  },
+  {
+   "run_id": "2026-12-10T2210-reject",
+   "at": "2026-12-10T22:10:00+09:00",
+   "event": "reject",
+   "counts": {
+    "rejected": 1
+   }
+  },
+  {
+   "run_id": "2026-12-10T2250-r06-hackathons-2240",
+   "at": "2026-12-10T22:50:00+09:00",
+   "event": "r06-hackathons-2240",
+   "feed": "hackathons",
+   "engine": "deep",
+   "model": "offline-replay",
+   "counts": {
+    "candidates": 11,
+    "unchanged": 0,
+    "notified": 1,
+    "silent": 10,
+    "blocked": 0,
+    "missed": 0,
+    "baseline": 2
+   }
+  },
+  {
+   "run_id": "2026-12-10T2256-r07-contests-2158",
+   "at": "2026-12-10T22:56:00+09:00",
+   "event": "r07-contests-2158",
+   "feed": "contests",
+   "engine": "deep",
+   "model": "offline-replay",
+   "counts": {
+    "candidates": 1,
+    "unchanged": 30,
+    "notified": 0,
+    "silent": 1,
+    "blocked": 0,
+    "missed": 0,
+    "baseline": 0
+   }
+  }
+ ]
+}

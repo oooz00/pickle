@@ -1,0 +1,9 @@
+{
+  "id": "r03-contests-2110",
+  "kind": "feed_revision",
+  "at": "2026-12-10T21:40:00+09:00",
+  "feed": "contests",
+  "snapshot": "data/snapshots/contests-2026-12-10T2110.json",
+  "prepare_draft_for": ["gapyeong-nameless-space-2026", "rayple-ai-content-2026"],
+  "note": "21:10 갱신본. 새로 들어온 13건과 상태가 바뀐 11건이 들어 있다."
+}

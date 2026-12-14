@@ -1,0 +1,18 @@
+---
+id: cognizant-agentic-web
+kind: record_snapshot
+source: https://cognizant-agenticweb.devpost.com/
+fetched_at: 2026-12-10T22:40:00+09:00
+---
+제목: Open Agentic Web Challenge
+주최: Cognizant
+접수처: Devpost
+마감 표기: 01.12 (화) 01:00 KST
+마감: 2027-01-12T01:00:00+09:00
+상금: $10,000
+요약: 오픈 에이전틱 웹 스펙을 따르는 에이전트 웹사이트를 만드는 대회. 공개 JSON·브라우저 런타임·인터페이스를 갖추면 되고, 웹과 에이전트를 함께 다루는 작업이라 미니앱을 직접 만들어 본 경험이 그대로 이어집니다.
+제출물: 에이전틱 웹 스펙 / 공개 JSON / 2분 영상 / 1인·팀
+확인 메모: 1/12 01:00 KST 마감(1/11 16:00 UTC). 오픈소스 브라우저 에이전트·빌딩블록을 만드는 대회로 $10,000.
+원문: https://cognizant-agenticweb.devpost.com/
+참가 자격: 성년 이상 개인·팀, 전 세계(표준 제외국만). 학생 제한 없음.
+자격 위험도: none

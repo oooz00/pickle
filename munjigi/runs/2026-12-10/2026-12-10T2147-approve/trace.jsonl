@@ -1,0 +1,2 @@
+{"ts": "2026-12-10T22:40:26+09:00", "run": "2026-12-10T2147-approve", "type": "approval", "action": "act-12102140-02", "decision": "approve", "by": "심동주"}
+{"ts": "2026-12-10T22:40:26+09:00", "run": "2026-12-10T2147-approve", "type": "execution", "action": "act-12102140-02", "status": "executed", "simulated": true, "path": "outbox/sent/act-12102140-02.eml"}

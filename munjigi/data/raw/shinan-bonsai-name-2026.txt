@@ -1,0 +1,16 @@
+---
+id: shinan-bonsai-name-2026
+kind: record_snapshot
+source: https://www.shinan.go.kr/home/www/openinfo/participation_07/participation_07_04/show/40385
+fetched_at: 2026-12-10T21:10:00+09:00
+---
+제목: 1004섬 분재정원 새 이름 공모
+주최: 신안군 동부정원관리사업소
+접수처: 신안군
+마감 표기: 12.23 (수) 18:00
+마감: 2026-12-23T18:00:00+09:00
+상금: ₩1,900,000
+요약: 신안 1004섬 분재정원을 복합문화공간으로 다시 세우며 새 이름을 공모합니다. 분재원·유리온실·저녁노을미술관·황해교류박물관까지 묶은 정체성을 담아야 합니다.
+제출물: 전 국민 만 18세 이상 / 1인 1건 / 제안서 1부 (신안군 누리집 서식) / 이메일 접수 (jinsb0319@korea.kr)
+확인 메모: 2026-12-10 이메일 발송 완료('신안 레드가든 / Shinan Red Garden / SRG'). 상금은 현금이 아니라 1004섬신안 상품권.
+원문: https://www.shinan.go.kr/home/www/openinfo/participation_07/participation_07_04/show/40385

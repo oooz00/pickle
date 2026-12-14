@@ -1,0 +1,9 @@
+---
+id: slay-hacks-2026
+kind: exclusion_note
+source: https://slayy-hacks.devpost.com/rules
+fetched_at: 2026-12-10T22:40:00+09:00
+---
+제목: SLAY HACKS
+확인 결과: Devpost 참가 자격란 '학생 전용 · 기업/전문직 제외', 규정도 자격란을 그대로 따름. 게다가 본문·규정의 제출 마감(12/7)과 Devpost 헤더(12/26 07:00 KST)가 불일치.
+확인일: 2026-12-10

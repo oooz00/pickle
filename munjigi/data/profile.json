@@ -1,0 +1,50 @@
+{
+  "user": {
+    "name": "심동주",
+    "team_name": "1인 팀 (심동주)",
+    "residence": "대한민국 서울",
+    "residence_aliases": [
+      "서울",
+      "서울특별시",
+      "대한민국",
+      "전국",
+      "국내"
+    ],
+    "occupation": "재무기획·경영기획 직장인 (화장품 업종)",
+    "student": false,
+    "team_size": 1
+  },
+  "goal": "한 달에 한 번 이상, 실제로 낼 수 있는 공모전·해커톤에 제출해서 상금과 이력을 남긴다.",
+  "preferences": {
+    "free_only": true,
+    "solo_only": true,
+    "no_ai_proxy_submission": true,
+    "max_prep_hours": 12,
+    "notify_lead_days": 7,
+    "urgent_lead_days": 3,
+    "quiet_hours": [
+      "23:30",
+      "08:00"
+    ],
+    "digest_time": "10:00",
+    "interests": [
+      "AI 에이전트",
+      "업무 자동화",
+      "재무·경영기획",
+      "글쓰기",
+      "공공데이터",
+      "지속가능성",
+      "소설",
+      "웹소설",
+      "시나리오",
+      "극본",
+      "대본",
+      "이름·슬로건"
+    ],
+    "channel": "morning_brief"
+  },
+  "history": {
+    "note": "넘긴 건은 여기에 쌓인다. store의 승인 거절 기록과 함께 중복 권유를 막는 데 쓴다.",
+    "declined": []
+  }
+}

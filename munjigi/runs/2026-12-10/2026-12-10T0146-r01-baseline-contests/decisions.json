@@ -1,0 +1,117 @@
+{
+ "notifications": [],
+ "silences": [
+  {
+   "item_id": "smartcity-ai-2026",
+   "code": "already_handled",
+   "reason": "이미 접수된 건이라 알리지 않습니다."
+  },
+  {
+   "item_id": "lottery-fund-2026",
+   "code": "already_handled",
+   "reason": "이미 접수된 건이라 알리지 않습니다."
+  },
+  {
+   "item_id": "fowi-esg-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "chest-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "dacon-hitl-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "kalis-ai-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "honam-semiconductor-name",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "mof-mileage-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "mk-aladdinx-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "sejong-ai-bulssi-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "sangju-festival-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "ulsan-bunkering-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "kamco-debt-name-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "danjong-slogan-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "shinan-bonsai-name-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "resource-loop-idea-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "newtake-ai-video-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "adobaro-ai-shortform-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "nexmuse-ai-mv-2027",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  },
+  {
+   "item_id": "ipsa-first-line-2026",
+   "code": "baseline",
+   "reason": "처음 가져온 기록이라 알리지 않습니다."
+  }
+ ],
+ "blocked": [],
+ "missed": [],
+ "actions": [],
+ "counts": {
+  "candidates": 20,
+  "unchanged": 0,
+  "notified": 0,
+  "silent": 20,
+  "blocked": 0,
+  "missed": 0,
+  "baseline": 20
+ }
+}
