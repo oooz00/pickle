@@ -310,7 +310,7 @@
    "prize_display": "",
    "last_seen_at": "2026-12-10T22:50:00+09:00",
    "feed": "hackathons",
-   "excluded_reason": "Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 만 37세 직장인은 자격 없음."
+   "excluded_reason": "Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 직장인은 자격 없음."
   },
   "langchain-personal-agent-2026": {
    "notified": [],

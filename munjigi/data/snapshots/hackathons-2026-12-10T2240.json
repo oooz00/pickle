@@ -17,7 +17,7 @@
       {
         "id": "arbiter-hacks-v1",
         "title": "Arbiter Hacks V1",
-        "reason": "Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 만 37세 직장인은 자격 없음.",
+        "reason": "Devpost 참가 자격란 '만 13세 이상 · 학생 전용 · 기업/전문직 제외'. 직장인은 자격 없음.",
         "checked_at": "2026-12-10",
         "source": "https://arbiter-hacks-v1.devpost.com/"
       },
