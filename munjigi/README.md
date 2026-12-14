@@ -4,7 +4,7 @@
 
 공모전·해커톤을 대신 찾아 주는 사람은 많습니다. 문지기는 그 앞에서 한 가지를 더 합니다. **자격이 맞지 않으면 마감이 임박해도 말하지 않습니다.** 말할 때는 근거 문장과 다음에 할 일을 함께 내놓고, 밖으로 나가는 행동은 승인을 받은 뒤에만 합니다.
 
-심동주(대한민국 거주, 만 37세 직장인, 1인 참가)의 실제 공모전·해커톤 현황판을 재료로 2026-12-10 하루 동안 돌린 기록이 `runs/2026-12-10/`에 그대로 들어 있습니다.
+심동주(대한민국 거주, 1인 참가)의 실제 공모전·해커톤 현황판을 재료로 2026-12-10 하루 동안 돌린 기록이 `runs/2026-12-10/`에 그대로 들어 있습니다.
 
 ## 사용 전과 후
 
@@ -40,7 +40,7 @@ git clone https://github.com/oooz00/pickle.git && cd pickle/munjigi
 python -m scout run --event data/events/r03-contests-2110.json
 ```
 
-`pip install` 없이도 돌아갑니다. 이때 LangGraph·Deep Agents가 설치되어 있으면 그래프가 그대로 실행되고, 모델 자리에 기록된 궤적을 재생하는 `offline-replay`가 들어갑니다. Deep Agents까지 쓰려면 `pip install -r requirements.txt`. 실제 모델을 붙이려면:
+`pip install` 없이도 돌아갑니다. Deep Agents가 없으면 같은 도구를 순서대로 부르는 `direct` 엔진이 규칙으로 판정하고(`offline-rules`), 설치되어 있으면 실제 그래프가 돌면서 모델 자리에 기록된 궤적을 재생하는 `offline-replay`가 들어갑니다. Deep Agents까지 쓰려면 `pip install -r requirements.txt`. 실제 모델을 붙이려면:
 
 ```bash
 export OPENAI_API_KEY=...
@@ -50,6 +50,8 @@ python -m scout run --event data/events/r03-contests-2110.json --model openai:gp
 ### `offline-replay` 데모 (키·네트워크 없이)
 
 API 키가 없으면 모델 호출 자리에 `offline-replay`가 들어갑니다. 2026-12-10에 실제로 돈 도구 호출 궤적을 그대로 재생하므로, 네트워크·과금 없이 같은 판정과 같은 브리핑이 나옵니다. 재생 결과는 아래처럼 따로 쌓여 저장된 기록을 덮지 않습니다.
+
+의존성을 설치하지 않은 상태에서도 이 데모는 돌아가며, 그때는 `direct` 엔진의 규칙 엔진 재생(`offline-rules · direct`)이 판정을 맡습니다. Deep Agents 그래프 연동은 별도 테스트(`tests/test_deep_agent.py`)와 API 키를 넣은 실행으로 검증합니다.
 
 ```bash
 export SCOUT_STATE=state-replay SCOUT_RUNS=runs-replay SCOUT_OUTBOX=outbox-replay
@@ -103,8 +105,10 @@ runs/          실행별 brief.md, trace.jsonl, decisions.json, input.json
 ## 테스트
 
 ```bash
-python -m unittest discover -s tests     # 32개, 네트워크·키 없이 실행
+python -m unittest discover -s tests
 ```
+
+의존성을 설치하지 않으면 31개가 통과하고 1개가 스킵됩니다(`deepagents` 미설치 시 그래프 테스트 스킵). `pip install -r requirements.txt`로 설치하면 Deep Agents 그래프 테스트를 포함해 32개가 모두 통과합니다. 어느 쪽이든 네트워크와 API 키는 필요하지 않습니다.
 
 규칙 23개(자격·침묵·근거 검증), 도구 7개(모델이 근거를 지어내면 막히는지), 하루 재현 1개, Deep Agents 그래프 1개입니다.
 
