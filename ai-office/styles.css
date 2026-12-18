@@ -18,6 +18,8 @@
   --pickle-soft: rgba(62, 207, 155, 0.12);
   --muse: #b79cff;
   --muse-soft: rgba(183, 156, 255, 0.12);
+  --claude: #e08a6a;
+  --claude-soft: rgba(224, 138, 106, 0.12);
   --amber: #f0c169;
   --radius: 18px;
 }
@@ -267,6 +269,7 @@ button, textarea, input { font: inherit; color: inherit; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot-pickle { background: var(--pickle); }
 .dot-muse { background: var(--muse); }
+.dot-claude { background: var(--claude); }
 
 /* ---------- 입력 ---------- */
 .composer {
@@ -370,6 +373,7 @@ button, textarea, input { font: inherit; color: inherit; }
 }
 .chip-pickle { background: var(--pickle-soft); color: var(--pickle); }
 .chip-muse { background: var(--muse-soft); color: var(--muse); }
+.chip-claude { background: var(--claude-soft); color: var(--claude); }
 .chip-wait { background: rgba(240, 193, 105, 0.14); color: var(--amber); }
 .chip-done { background: rgba(124, 140, 255, 0.14); color: var(--accent); }
 
@@ -453,6 +457,7 @@ button, textarea, input { font: inherit; color: inherit; }
 .avatar.me { background: var(--me); border-color: var(--me-line); }
 .avatar.pickle { background: var(--pickle-soft); border-color: rgba(62, 207, 155, 0.3); }
 .avatar.muse { background: var(--muse-soft); border-color: rgba(183, 156, 255, 0.3); }
+.avatar.claude { background: var(--claude-soft); border-color: rgba(224, 138, 106, 0.3); }
 
 .bubble-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 78%; }
 .msg.me .bubble-wrap { align-items: flex-end; }
@@ -488,6 +493,13 @@ button, textarea, input { font: inherit; color: inherit; }
 }
 
 .bubble.muse {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-top-left-radius: 6px;
+}
+
+.bubble.claude {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);

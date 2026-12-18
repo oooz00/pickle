@@ -1,7 +1,7 @@
 /* AI 비서실 대시보드
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
- * - 에이전트 채팅방: 28초마다 피드 동기화, 3인 말풍선, 회의 n/N 배지
+ * - 에이전트 채팅방: 28초마다 피드 동기화, 4인 말풍선(나·피클AI·메타 뮤즈·Claude), 회의 n/N 배지
  */
 (function () {
   "use strict";
@@ -237,10 +237,7 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-checked", String(active));
     });
-    els.officeInput.placeholder =
-      target === "pickle"
-        ? "피클AI에게 한 번만 물어볼 내용을 적어 주세요."
-        : "메타 뮤즈에게 한 번만 물어볼 내용을 적어 주세요.";
+    els.officeInput.placeholder = nameOf(target) + "에게 한 번만 물어볼 내용을 적어 주세요.";
   }
 
   function updateComposer() {
@@ -344,8 +341,8 @@
       var top = document.createElement("div");
       top.className = "card-top";
       var chip = document.createElement("span");
-      chip.className = "chip " + (entry.source === "pickle" ? "chip-pickle" : "chip-muse");
-      chip.textContent = entry.source === "pickle" ? "피클AI" : "메타 뮤즈";
+      chip.className = "chip chip-" + sideOf(entry.source);
+      chip.textContent = nameOf(entry.source);
       top.appendChild(chip);
       var stateChip = document.createElement("span");
       stateChip.className = "chip " + (reply ? "chip-done" : "chip-wait");
@@ -422,9 +419,19 @@
       .trim();
   }
 
-  function sideOf(source) { return source === "pickle" ? "pickle" : "muse"; }
-  function nameOf(source) { return source === "pickle" ? "피클AI" : "메타 뮤즈"; }
-  function faceOf(source) { return source === "pickle" ? "🥒" : "🎼"; }
+  var PEOPLE = {
+    pickle: { side: "pickle", name: "피클AI", face: "🥒" },
+    muse: { side: "muse", name: "메타 뮤즈", face: "🎼" },
+    claude: { side: "claude", name: "Claude", face: "✳️" },
+  };
+  function personOf(source) {
+    if (source === "pickle") return PEOPLE.pickle;
+    if (source === "claude") return PEOPLE.claude;
+    return PEOPLE.muse;
+  }
+  function sideOf(source) { return personOf(source).side; }
+  function nameOf(source) { return personOf(source).name; }
+  function faceOf(source) { return personOf(source).face; }
 
   function messageEl(options) {
     var wrap = document.createElement("div");
@@ -493,11 +500,13 @@
         els.roomFeed.appendChild(relay);
       } else {
         var body = stripHeader(item.message) || item.topic || item.message;
+        // Claude가 저장소 inbox로 보낸 말은 "나"가 아니라 Claude 말풍선으로 보입니다.
+        var author = item.author === "claude" ? PEOPLE.claude : null;
         els.roomFeed.appendChild(
           messageEl({
-            who: "me",
-            name: "나",
-            face: "🙂",
+            who: author ? author.side : "me",
+            name: author ? author.name : "나",
+            face: author ? author.face : "🙂",
             text: body,
             meta: true,
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
@@ -518,7 +527,7 @@
             time: timeLabel(item.replied_at),
           })
         );
-      } else if (!relayTurn) {
+      } else if (!relayTurn && item.status === "pending") {
         var typing = document.createElement("div");
         typing.className = "msg";
         var avatar = document.createElement("div");
