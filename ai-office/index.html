@@ -88,12 +88,15 @@
         </div>
       </div>
 
+      <div id="room-presence" class="presence" aria-live="polite"></div>
+
       <div id="room-feed" class="feed"></div>
 
       <form id="room-form" class="composer composer-room">
         <div class="mode-row" role="radiogroup" aria-label="질문 방식">
           <button class="mode" type="button" data-mode="once" role="radio" aria-checked="false">💬 1회 질문</button>
           <button class="mode is-active" type="button" data-mode="meeting" role="radio" aria-checked="true">🤝 자동 회의</button>
+          <button class="mode" type="button" data-mode="all" role="radio" aria-checked="false">👥 모두에게</button>
         </div>
         <div id="turn-pills" class="turn-pills" role="radiogroup" aria-label="회의 턴 수">
           <button class="pill" type="button" data-turns="4" role="radio" aria-checked="true">4턴</button>
