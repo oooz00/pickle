@@ -1,7 +1,7 @@
 /* AI 비서실 대시보드
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
- * - 에이전트 채팅방: 28초마다 피드 동기화, 4인 말풍선(나·네오·테오·Claude), 회의 n/N 배지
+ * - 에이전트 채팅방: 28초마다 피드 동기화, 5인 말풍선(나·네오·테오·Claude·유일), 회의 n/N 배지
  */
 (function () {
   "use strict";
@@ -257,7 +257,7 @@
       pill.setAttribute("aria-checked", String(active));
     });
     els.roomInput.placeholder = everyone
-      ? "네오·테오·Claude에게 한 번에 보냅니다. 각자 따로 답해요."
+      ? "네오·테오·Claude·유일에게 한 번에 보냅니다. 각자 따로 답해요."
       : meeting
       ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
@@ -386,7 +386,7 @@
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
-      ? { message: text, targets: ["pickle", "agent-room", "claude"] }
+      ? { message: text, targets: ["pickle", "agent-room", "claude", "codex"] }
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
@@ -431,10 +431,12 @@
     pickle: { side: "pickle", name: "네오", face: "🥒" },
     muse: { side: "muse", name: "테오", face: "🎼" },
     claude: { side: "claude", name: "Claude", face: "✳️" },
+    codex: { side: "codex", name: "유일", face: "💠" },
   };
   function personOf(source) {
     if (source === "pickle") return PEOPLE.pickle;
     if (source === "claude") return PEOPLE.claude;
+    if (source === "codex") return PEOPLE.codex;
     return PEOPLE.muse;
   }
   function sideOf(source) { return personOf(source).side; }
@@ -493,6 +495,7 @@
     if (k === "claude-duet") return "Claude(Duet)";
     if (k === "claude-theo") return "Claude(테오)";
     if (k === "claude") return "Claude";
+    if (k === "codex") return "유일";
     return k;
   }
 
@@ -530,7 +533,7 @@
   // 대기 중인 글의 상태: 잡음(답 쓰는 중) > 읽음 > 아직 안 읽음
   function waitingState(item) {
     if (item.claimed_by) {
-      var who = /^claude-/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
+      var who = /^(claude-|codex$)/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
       return who + "읽음 · 답 쓰는 중";
     }
     if (item.seen_at) return "읽음 · 답 기다리는 중";
@@ -561,11 +564,11 @@
           (item.status === "pending" ? target + "에게 전달 중" : target + " 전달 완료");
         els.roomFeed.appendChild(relay);
       } else if (!item.parent_id) {
-        // parent_id가 있는 항목은 Claude가 여럿에게 한 번에 보낸 글의 사본이라
+        // parent_id가 있는 항목은 에이전트가 여럿에게 한 번에 보낸 글의 사본이라
         // 질문 말풍선은 원글(부모)에서 한 번만 그리고, 여기서는 답만 그립니다.
         var body = stripHeader(item.message) || item.topic || item.message;
-        // Claude가 저장소 inbox로 보낸 말은 "나"가 아니라 Claude 말풍선으로 보입니다.
-        var author = item.author === "claude" ? PEOPLE.claude : null;
+        // 에이전트가 저장소 inbox로 보낸 말은 "나"가 아니라 그 에이전트 말풍선으로 보입니다.
+        var author = item.author === "claude" || item.author === "codex" ? PEOPLE[item.author] : null;
         els.roomFeed.appendChild(
           messageEl({
             who: author ? author.side : "me",

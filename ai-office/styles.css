@@ -14,6 +14,7 @@
   --pickle:#30d158; --pickle-soft:rgba(48,209,88,.14);
   --muse:#bf5af2; --muse-soft:rgba(191,90,242,.14);
   --claude:#ff9f0a; --claude-soft:rgba(255,159,10,.14);
+  --codex:#64d2ff; --codex-soft:rgba(100,210,255,.14);
   --amber:#ffd60a; --red:#ff453a;
   --radius:20px;
   --spring:cubic-bezier(.32,.72,0,1);
@@ -92,7 +93,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   color:var(--muted);cursor:pointer;transition:all .2s var(--spring)}
 .target.is-active{border-color:rgba(48,209,88,.5);color:var(--ink);background:var(--pickle-soft)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)}
+.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)} .dot-codex{background:var(--codex)}
 
 /* 입력 — 떠 있는 유리 바 */
 .composer{display:flex;flex-direction:column;gap:8px;
@@ -121,6 +122,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .chip-pickle{background:var(--pickle-soft);color:var(--pickle)}
 .chip-muse{background:var(--muse-soft);color:var(--muse)}
 .chip-claude{background:var(--claude-soft);color:var(--claude)}
+.chip-codex{background:var(--codex-soft);color:var(--codex)}
 .chip-wait{background:rgba(255,214,10,.14);color:var(--amber)}
 .chip-done{background:rgba(10,132,255,.16);color:#64b5ff}
 .card-message{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
@@ -146,13 +148,14 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .avatar.pickle{background:var(--pickle-soft);border-color:rgba(48,209,88,.35)}
 .avatar.muse{background:var(--muse-soft);border-color:rgba(191,90,242,.35)}
 .avatar.claude{background:var(--claude-soft);border-color:rgba(255,159,10,.35)}
+.avatar.codex{background:var(--codex-soft);border-color:rgba(100,210,255,.35)}
 .bubble-wrap{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:78%}
 .msg.me .bubble-wrap{align-items:flex-end}
 .name{font-size:11.5px;font-weight:600;color:var(--muted);padding:0 2px;letter-spacing:.01em}
 .bubble{padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.55;
   white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em}
 .bubble.me{background:var(--me);color:#fff;border-bottom-right-radius:6px}
-.bubble.pickle,.bubble.muse,.bubble.claude{background:rgba(44,44,46,.95);color:var(--ink);border-bottom-left-radius:6px}
+.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex{background:rgba(44,44,46,.95);color:var(--ink);border-bottom-left-radius:6px}
 .bubble-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint)}
 .turn-badge{font-size:10.5px;font-weight:700;color:#64b5ff;background:rgba(10,132,255,.16);
   border-radius:999px;padding:1px 8px}
