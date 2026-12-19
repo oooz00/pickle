@@ -11,6 +11,7 @@
     token: "aiOffice.token",
     turns: "aiOffice.turns",
     sent: "aiOffice.sent",
+    deleteToken: "aiOffice.deleteToken",
   };
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
@@ -49,6 +50,7 @@
     roomTimer: null,
     roomItems: null,
     archive: null,
+    deleteEnabled: false,
     presence: {},
   };
 
@@ -103,6 +105,9 @@
     options = options || {};
     var headers = { "Content-Type": "application/json" };
     if (state.token) headers.Authorization = "Bearer " + state.token;
+    if (options.headers) {
+      Object.keys(options.headers).forEach(function (name) { headers[name] = options.headers[name]; });
+    }
     var slow = setTimeout(function () {
       status(els.roomSync, "서버를 깨우는 중이에요… (최대 1분)");
     }, 4000);
@@ -412,6 +417,7 @@
       .then(function (data) {
         state.roomItems = data.items || [];
         state.presence = data.presence || {};
+        state.deleteEnabled = Boolean(data.delete_enabled);
         renderPresence(state.presence, data.server_time);
         if (!state.archive) renderRoom(state.roomItems);
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
@@ -478,6 +484,15 @@
         time.textContent = options.time;
         meta.appendChild(time);
       }
+      if (options.deleteId) {
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-btn";
+        del.textContent = "삭제";
+        del.setAttribute("aria-label", "이 글 삭제");
+        del.addEventListener("click", function () { deleteItem(options.deleteId, del); });
+        meta.appendChild(del);
+      }
       if (meta.childNodes.length) column.appendChild(meta);
     }
 
@@ -539,6 +554,37 @@
     return last ? "아직 안 읽음" : "아직 안 읽음 · 확인 기록 없음";
   }
 
+  // 동주님 전용 삭제: 대시보드 로그인 + 따로 정한 삭제 비밀번호(DELETE_TOKEN)가 둘 다 있어야 지워져요.
+  function deleteItem(id, button) {
+    if (!window.confirm("이 글을 지울까요? 지우면 되돌릴 수 없어요.")) return;
+    var token = readLocal(K.deleteToken);
+    if (!token) {
+      token = window.prompt("삭제 비밀번호를 입력해 주세요. 이 브라우저에만 저장돼요.") || "";
+      token = token.trim();
+      if (!token) return;
+    }
+    if (button) button.disabled = true;
+    api("/api/agent-chat/delete", {
+      method: "POST",
+      body: { ids: [id] },
+      headers: { "X-Delete-Token": token },
+    })
+      .then(function () {
+        writeLocal(K.deleteToken, token);
+        toast("지웠어요");
+        return syncRoom(true);
+      })
+      .catch(function (error) {
+        if (/wrong delete token/.test(String(error && error.message))) {
+          dropLocal(K.deleteToken);
+          toast("삭제 비밀번호가 맞지 않아요");
+        } else {
+          toast("지우지 못했어요: " + shortError(error));
+        }
+        if (button) button.disabled = false;
+      });
+  }
+
   function renderRoom(items) {
     els.roomFeed.innerHTML = "";
     if (!items || !items.length) {
@@ -575,6 +621,7 @@
             meta: true,
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
+            deleteId: state.deleteEnabled ? item.id : "",
           })
         );
       }
@@ -589,6 +636,8 @@
             meta: true,
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.replied_at),
+            // 질문 말풍선이 없는 항목(회의 중간 턴, 모두에게 보낸 글의 사본)은 답 옆에 둡니다.
+            deleteId: state.deleteEnabled && (relayTurn || item.parent_id) ? item.id : "",
           })
         );
       } else if (!relayTurn && item.status === "pending") {
