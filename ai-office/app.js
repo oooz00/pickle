@@ -49,6 +49,7 @@
     roomTimer: null,
     roomItems: null,
     archive: null,
+    presence: {},
   };
 
   function $(id) { return document.getElementById(id); }
@@ -73,6 +74,7 @@
     officeList: $("office-list"),
     officeEmpty: $("office-empty"),
     roomFeed: $("room-feed"),
+    roomPresence: $("room-presence"),
     roomSync: $("room-sync"),
     roomClear: $("room-clear"),
     roomRestore: $("room-restore"),
@@ -242,6 +244,7 @@
 
   function updateComposer() {
     var meeting = state.mode === "meeting";
+    var everyone = state.mode === "all";
     Array.prototype.forEach.call(document.querySelectorAll(".mode"), function (button) {
       var active = button.dataset.mode === state.mode;
       button.classList.toggle("is-active", active);
@@ -253,10 +256,14 @@
       pill.classList.toggle("is-active", active);
       pill.setAttribute("aria-checked", String(active));
     });
-    els.roomInput.placeholder = meeting
+    els.roomInput.placeholder = everyone
+      ? "네오·테오·Claude에게 한 번에 보냅니다. 각자 따로 답해요."
+      : meeting
       ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
-    if (meeting) {
+    if (everyone) {
+      status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
+    } else if (meeting) {
       status(els.roomStatus, "🤝 " + state.turns + "턴 자동 회의 · 메시지마다 n/" + state.turns + " 배지가 붙어요");
     } else {
       status(els.roomStatus, "💬 1회 질문 · 테오가 한 번 답하고 끝나요");
@@ -375,21 +382,20 @@
     var text = els.roomInput.value.trim();
     if (!text) { els.roomInput.focus(); return; }
     var meeting = state.mode === "meeting";
+    var everyone = state.mode === "all";
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
-    api("/api/muse-chat/send", {
-      method: "POST",
-      body: {
-        message: text,
-        source: "agent-room",
-        meeting_turns: meeting ? state.turns : 1,
-      },
-    })
+    var body = everyone
+      ? { message: text, targets: ["pickle", "agent-room", "claude"] }
+      : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
+    api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
         els.roomInput.value = "";
         status(
           els.roomStatus,
-          meeting ? "🤝 " + state.turns + "턴 회의를 시작했어요" : "💬 질문을 보냈어요"
+          everyone
+            ? "👥 모두에게 보냈어요"
+            : meeting ? "🤝 " + state.turns + "턴 회의를 시작했어요" : "💬 질문을 보냈어요"
         );
         return syncRoom(true);
       })
@@ -405,6 +411,8 @@
     return api("/api/agent-chat/feed?limit=200")
       .then(function (data) {
         state.roomItems = data.items || [];
+        state.presence = data.presence || {};
+        renderPresence(state.presence, data.server_time);
         if (!state.archive) renderRoom(state.roomItems);
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
@@ -477,6 +485,60 @@
     return wrap;
   }
 
+  // 릴레이가 기록한 에이전트 이름 → 화면 이름
+  function agentLabel(key) {
+    var k = String(key || "");
+    if (k === "pickle") return "네오";
+    if (k === "agent-room" || k === "web" || k === "muse") return "테오";
+    if (k === "claude-duet") return "Claude(Duet)";
+    if (k === "claude-theo") return "Claude(테오)";
+    if (k === "claude") return "Claude";
+    return k;
+  }
+
+  function agoLabel(iso, nowIso) {
+    var then = Date.parse(iso);
+    var now = nowIso ? Date.parse(nowIso) : Date.now();
+    if (isNaN(then) || isNaN(now)) return "";
+    var sec = Math.max(0, Math.round((now - then) / 1000));
+    if (sec < 60) return sec + "초 전";
+    if (sec < 3600) return Math.round(sec / 60) + "분 전";
+    return Math.round(sec / 3600) + "시간 전";
+  }
+
+  function renderPresence(presence, nowIso) {
+    if (!els.roomPresence) return;
+    els.roomPresence.innerHTML = "";
+    var keys = Object.keys(presence || {}).sort();
+    if (!keys.length) return;
+    var head = document.createElement("span");
+    head.textContent = "마지막 확인";
+    els.roomPresence.appendChild(head);
+    keys.forEach(function (key) {
+      var chip = document.createElement("span");
+      var who = document.createElement("span");
+      who.className = "who";
+      who.textContent = agentLabel(key);
+      chip.appendChild(who);
+      var age = agoLabel(presence[key], nowIso);
+      chip.appendChild(document.createTextNode(" " + age));
+      if (/시간 전$/.test(age)) chip.className = "stale";
+      els.roomPresence.appendChild(chip);
+    });
+  }
+
+  // 대기 중인 글의 상태: 잡음(답 쓰는 중) > 읽음 > 아직 안 읽음
+  function waitingState(item) {
+    if (item.claimed_by) {
+      var who = /^claude-/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
+      return who + "읽음 · 답 쓰는 중";
+    }
+    if (item.seen_at) return "읽음 · 답 기다리는 중";
+    var last = state.presence && (state.presence[item.source] ||
+      (item.source === "pickle" ? null : state.presence.muse));
+    return last ? "아직 안 읽음" : "아직 안 읽음 · 확인 기록 없음";
+  }
+
   function renderRoom(items) {
     els.roomFeed.innerHTML = "";
     if (!items || !items.length) {
@@ -546,6 +608,10 @@
         bubble.className = "bubble " + sideOf(item.source) + " typing";
         bubble.textContent = "생각 중…";
         wrap.appendChild(bubble);
+        var stateLine = document.createElement("span");
+        stateLine.className = "typing-state";
+        stateLine.textContent = waitingState(item);
+        wrap.appendChild(stateLine);
         typing.appendChild(wrap);
         els.roomFeed.appendChild(typing);
       }

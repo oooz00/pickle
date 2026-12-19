@@ -170,6 +170,12 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s var(--spring)}
 .mode.is-active{border-color:rgba(10,132,255,.55);background:rgba(10,132,255,.16);color:var(--ink)}
 .turn-pills{display:flex;gap:6px}
+/* 마지막 확인 줄 — AI마다 언제 대기함을 봤는지 */
+.presence{display:flex;flex-wrap:wrap;gap:6px 12px;padding:6px 4px 2px;font-size:11.5px;color:var(--muted)}
+.presence:empty{display:none}
+.presence .who{font-weight:600;color:var(--ink)}
+.presence .stale{color:var(--faint,#888)}
+.typing-state{font-size:11.5px;color:var(--muted);margin-top:2px}
 .pill{border:1px solid var(--line-strong);background:var(--fill-2);border-radius:999px;
   padding:5px 13px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s var(--spring)}
 .pill.is-active{background:var(--accent);border-color:var(--accent);color:#fff}
