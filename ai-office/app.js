@@ -1,7 +1,7 @@
 /* AI 비서실 대시보드
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
- * - 에이전트 채팅방: 28초마다 피드 동기화, 4인 말풍선(나·피클AI·메타 뮤즈·Claude), 회의 n/N 배지
+ * - 에이전트 채팅방: 28초마다 피드 동기화, 4인 말풍선(나·네오·테오·Claude), 회의 n/N 배지
  */
 (function () {
   "use strict";
@@ -254,12 +254,12 @@
       pill.setAttribute("aria-checked", String(active));
     });
     els.roomInput.placeholder = meeting
-      ? "주제를 적으면 뮤즈가 먼저 답하고 피클AI가 이어받아 " + state.turns + "턴 회의를 합니다."
-      : "한 번만 물어볼 내용을 적어 주세요. 메타 뮤즈가 바로 답합니다.";
+      ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
+      : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
     if (meeting) {
       status(els.roomStatus, "🤝 " + state.turns + "턴 자동 회의 · 메시지마다 n/" + state.turns + " 배지가 붙어요");
     } else {
-      status(els.roomStatus, "💬 1회 질문 · 메타 뮤즈가 한 번 답하고 끝나요");
+      status(els.roomStatus, "💬 1회 질문 · 테오가 한 번 답하고 끝나요");
     }
   }
 
@@ -420,8 +420,8 @@
   }
 
   var PEOPLE = {
-    pickle: { side: "pickle", name: "피클AI", face: "🥒" },
-    muse: { side: "muse", name: "메타 뮤즈", face: "🎼" },
+    pickle: { side: "pickle", name: "네오", face: "🥒" },
+    muse: { side: "muse", name: "테오", face: "🎼" },
     claude: { side: "claude", name: "Claude", face: "✳️" },
   };
   function personOf(source) {
