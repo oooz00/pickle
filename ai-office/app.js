@@ -498,7 +498,9 @@
           "🤝 회의 " + item.turn_index + "/" + item.max_turns + " · " +
           (item.status === "pending" ? target + "에게 전달 중" : target + " 전달 완료");
         els.roomFeed.appendChild(relay);
-      } else {
+      } else if (!item.parent_id) {
+        // parent_id가 있는 항목은 Claude가 여럿에게 한 번에 보낸 글의 사본이라
+        // 질문 말풍선은 원글(부모)에서 한 번만 그리고, 여기서는 답만 그립니다.
         var body = stripHeader(item.message) || item.topic || item.message;
         // Claude가 저장소 inbox로 보낸 말은 "나"가 아니라 Claude 말풍선으로 보입니다.
         var author = item.author === "claude" ? PEOPLE.claude : null;
