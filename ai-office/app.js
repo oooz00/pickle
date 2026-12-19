@@ -15,6 +15,7 @@
   };
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
+  var PENDING_POLL_MS = 15000;
 
   function readLocal(key) {
     try { return localStorage.getItem(key) || ""; } catch (error) { return ""; }
@@ -48,6 +49,8 @@
     shown: {},
     officeTimer: null,
     roomTimer: null,
+    pendingTimer: null,
+    pendingSignal: null,
     roomItems: null,
     archive: null,
     deleteEnabled: false,
@@ -77,6 +80,7 @@
     officeEmpty: $("office-empty"),
     roomFeed: $("room-feed"),
     roomPresence: $("room-presence"),
+    pendingBar: $("pending-bar"),
     roomSync: $("room-sync"),
     roomClear: $("room-clear"),
     roomRestore: $("room-restore"),
@@ -419,6 +423,7 @@
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
         renderPresence(state.presence, data.server_time);
+        renderPendingBar();
         if (!state.archive) renderRoom(state.roomItems);
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
@@ -671,6 +676,60 @@
     els.roomFeed.scrollTop = els.roomFeed.scrollHeight;
   }
 
+  // -------------------------------------------------- 상단 대기 표시
+  // 공개 신호(인증 없음)로 대기 건수를, 피드의 claimed_by로 답 쓰는 사람을 표시해요.
+  function syncPending() {
+    if (!state.token || !baseUrl()) return;
+    fetch(baseUrl() + "/api/muse-chat/public-signal", { cache: "no-store" })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (data && data.pending) {
+          state.pendingSignal = data.pending;
+          renderPendingBar();
+        }
+      })
+      .catch(function () {});
+  }
+
+  function renderPendingBar() {
+    if (!els.pendingBar) return;
+    var pending = state.pendingSignal || {};
+    var counts = [
+      ["네오", Number(pending.pickle) || 0],
+      ["테오", (Number(pending.web) || 0) + (Number(pending["agent-room"]) || 0)],
+      ["Claude", Number(pending.claude) || 0],
+      ["유일", Number(pending.codex) || 0],
+    ];
+    var total = counts.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
+    var writing = [];
+    (state.roomItems || []).forEach(function (item) {
+      if (item.status === "pending" && item.claimed_by) {
+        var name = agentLabel(item.claimed_by);
+        if (writing.indexOf(name) === -1) writing.push(name);
+      }
+    });
+    if (!total && !writing.length) {
+      els.pendingBar.classList.add("hidden");
+      els.pendingBar.textContent = "";
+      return;
+    }
+    var parts = [];
+    if (total) {
+      parts.push("대기 " + total + "건");
+      counts.forEach(function (pair) {
+        if (pair[1]) parts.push(pair[0] + " " + pair[1]);
+      });
+    }
+    if (writing.length) parts.push(writing.join("·") + " 답 쓰는 중");
+    els.pendingBar.innerHTML = "";
+    var dot = document.createElement("span");
+    dot.className = "pending-dot";
+    dot.setAttribute("aria-hidden", "true");
+    els.pendingBar.appendChild(dot);
+    els.pendingBar.appendChild(document.createTextNode(parts.join(" · ")));
+    els.pendingBar.classList.remove("hidden");
+  }
+
   // ------------------------------------------------------------- 타이머
   function startTimers() {
     stopTimers();
@@ -680,13 +739,19 @@
     state.roomTimer = setInterval(function () {
       if (state.tab === "room") syncRoom(false);
     }, ROOM_POLL_MS);
+    syncPending();
+    state.pendingTimer = setInterval(syncPending, PENDING_POLL_MS);
   }
 
   function stopTimers() {
     clearInterval(state.officeTimer);
     clearInterval(state.roomTimer);
+    clearInterval(state.pendingTimer);
     state.officeTimer = null;
     state.roomTimer = null;
+    state.pendingTimer = null;
+    state.pendingSignal = null;
+    renderPendingBar();
   }
 
   // -------------------------------------------------------------- 이벤트
