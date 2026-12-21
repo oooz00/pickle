@@ -508,6 +508,30 @@
   function nameOf(source) { return personOf(source).name; }
   function faceOf(source) { return personOf(source).face; }
 
+  // 말풍선 주인: 에이전트가 직접 올린 글(sender·author)은 그 에이전트 말풍선,
+  // 그 외(동주님이 보낸 질문·모두에게)는 동주님("나") 말풍선입니다.
+  // 릴레이의 "모두에게" 부모 글(source "room")은 발신자 대신 recipients만 남깁니다.
+  // 대시보드의 "모두에게"는 네오까지 넷 모두에게 보내고, 네오(피클AI)가 다른 멤버들에게
+  // 보낸 브로드캐스트는 자기 자신(pickle)을 뺀 나머지에게 가므로,
+  // recipients에 pickle이 없으면 네오가 보낸 글로 봅니다. (릴레이가 sender를 남기면 그 값을 먼저 씁니다.)
+  function speakerOf(item) {
+    if (!item) return null;
+    var who = String(item.sender || item.author || "").toLowerCase();
+    if (who === "pickle") return PEOPLE.pickle;
+    if (who === "claude") return PEOPLE.claude;
+    if (who === "codex") return PEOPLE.codex;
+    if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
+    if (
+      item.source === "room" &&
+      Array.isArray(item.recipients) &&
+      item.recipients.length &&
+      item.recipients.indexOf("pickle") === -1
+    ) {
+      return PEOPLE.pickle;
+    }
+    return null;
+  }
+
   function messageEl(options) {
     var wrap = document.createElement("div");
     wrap.className = "msg" + (options.who === "me" ? " me" : "");
@@ -672,8 +696,8 @@
         // parent_id가 있는 항목은 에이전트가 여럿에게 한 번에 보낸 글의 사본이라
         // 질문 말풍선은 원글(부모)에서 한 번만 그리고, 여기서는 답만 그립니다.
         var body = stripHeader(item.message) || item.topic || item.message;
-        // 에이전트가 저장소 inbox로 보낸 말은 "나"가 아니라 그 에이전트 말풍선으로 보입니다.
-        var author = item.author === "claude" || item.author === "codex" ? PEOPLE[item.author] : null;
+        // 에이전트가 직접 올린 말(저장소 inbox · 네오 브로드캐스트)은 "나"가 아니라 그 에이전트 말풍선으로 보입니다.
+        var author = speakerOf(item);
         els.roomFeed.appendChild(
           messageEl({
             who: author ? author.side : "me",
