@@ -443,7 +443,7 @@
   var MENTIONS = [
     [/@(네오|피클|pickle)/i, "pickle"],
     [/@(테오|뮤즈|muse)/i, "agent-room"],
-    [/@(서린|클로드|claude)/i, "claude"],
+    [/@(서린|하이브|듀엣|클로드|claude)/i, "claude"],
     [/@(유일|코덱스|codex)/i, "codex"],
   ];
   var MENTION_ALL = /@(모두|전체|all)/i;
