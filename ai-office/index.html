@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
 <title>AI 비서실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="styles.css">
@@ -47,12 +48,35 @@
 
   <div id="pending-bar" class="pending-bar hidden" aria-live="polite"></div>
 
+  <!-- 진행 현황: 최신 회의/작업의 단계·진행률·멤버 상태 (피드 기준 계산, 수동 새로고침) -->
+  <section id="progress-board" class="progress-board" aria-label="진행 현황">
+    <div class="board-head">
+      <div class="board-title-row">
+        <span class="board-title">진행 현황</span>
+        <span id="board-kind" class="board-kind hidden"></span>
+        <span id="board-basis" class="board-basis"></span>
+      </div>
+      <button id="board-refresh" class="link-button" type="button">새로고침</button>
+    </div>
+    <div id="board-stages" class="board-stages" role="list" aria-label="진행 단계"></div>
+    <div class="board-bar-row">
+      <div id="board-bar" class="board-bar" role="progressbar" aria-label="전체 진행률"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="board-bar-fill" class="board-bar-fill"></span>
+      </div>
+      <span id="board-percent" class="board-percent">0%</span>
+    </div>
+    <p id="board-topic" class="board-topic is-empty">아직 작업이 없어요. 발주서로 지시를 시작해 보세요.</p>
+    <div id="member-grid" class="member-grid" aria-live="polite"></div>
+  </section>
+
   <main class="stage">
     <!-- 비서실 지시 -->
     <section id="tab-office" class="panel" role="tabpanel">
       <div class="panel-head">
         <h2 class="panel-title">누구에게 한 번만 물어볼까요</h2>
         <p class="panel-sub">답변이 오면 이 화면에 카드로 쌓입니다. 25초마다 확인해요.</p>
+        <button id="office-order" class="order-open panel-order" type="button">📋 표준 발주서로 지시하기</button>
       </div>
 
       <div class="target-row" role="radiogroup" aria-label="대상 선택">
@@ -98,6 +122,9 @@
       <div id="room-feed" class="feed"></div>
 
       <form id="room-form" class="composer composer-room">
+        <div class="order-row">
+          <button id="order-open" class="order-open" type="button">📋 표준 발주서</button>
+        </div>
         <div class="mode-row" role="radiogroup" aria-label="질문 방식">
           <button class="mode" type="button" data-mode="once" role="radio" aria-checked="false">💬 1회 질문</button>
           <button class="mode is-active" type="button" data-mode="meeting" role="radio" aria-checked="true">🤝 자동 회의</button>
@@ -117,6 +144,53 @@
       </form>
     </section>
   </main>
+
+  <!-- 표준 발주서 양식 (한 장) -->
+  <div id="order-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="order-sheet-title">
+    <form id="order-form" class="sheet-card" novalidate>
+      <div class="sheet-head">
+        <h3 id="order-sheet-title" class="sheet-title">📋 표준 발주서</h3>
+        <button id="order-close" class="link-button" type="button">닫기</button>
+      </div>
+      <p class="sheet-sub">칸을 채우고 <b>입력창에 넣기</b>를 누르면 🤝 자동 회의로 맞춰지고 회의방 입력창에 발주서가 채워져요. 보내기 전에 한 번 더 보고 보내세요.</p>
+
+      <label class="field-label" for="order-topic">주제</label>
+      <input id="order-topic" class="order-input" type="text" maxlength="120" autocomplete="off"
+        placeholder="예: 12월 넷째 주 남은 일 점검">
+
+      <label class="field-label" for="order-target">타깃</label>
+      <input id="order-target" class="order-input" type="text" maxlength="120" autocomplete="off"
+        placeholder="예: 동주님(직장인) · 협업할 테오">
+
+      <label class="field-label" for="order-due">기한</label>
+      <input id="order-due" class="order-input" type="text" maxlength="80" autocomplete="off"
+        placeholder="예: 2026-12-23 18:00">
+
+      <label class="field-label" for="order-decide">동주님 결정 지점</label>
+      <input id="order-decide" class="order-input" type="text" maxlength="160" autocomplete="off"
+        placeholder="예: 외부 게시·결제 직전 승인">
+
+      <label class="field-label" for="order-roles">진행 순서 (1인 1역 · 역할 지정)</label>
+      <textarea id="order-roles" class="order-input" rows="4"></textarea>
+
+      <label class="field-label" for="order-delivery">납품 경로</label>
+      <input id="order-delivery" class="order-input" type="text" maxlength="160" autocomplete="off">
+
+      <label class="field-label" for="order-rules">금지 규칙</label>
+      <textarea id="order-rules" class="order-input" rows="4"></textarea>
+
+      <div class="sheet-actions">
+        <button id="order-copy" class="sheet-copy" type="button">📋 빈 양식 복사</button>
+        <button id="order-fill" class="send" type="submit">입력창에 넣기</button>
+      </div>
+      <p id="order-note" class="order-note" aria-live="polite"></p>
+
+      <details class="order-preview">
+        <summary>빈 양식 미리보기</summary>
+        <pre id="order-blank" class="order-blank"></pre>
+      </details>
+    </form>
+  </div>
 </div>
 
 <div id="toast" class="toast hidden" role="status"></div>

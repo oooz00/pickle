@@ -2,6 +2,8 @@
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
  * - 에이전트 채팅방: 28초마다 피드 동기화, 5인 말풍선(나·네오·테오·Claude·유일), 회의 n/N 배지
+ * - 상단 진행 현황: 피드에서 현재 회의/작업의 단계·진행률·멤버 상태 계산 (추가 폴링 없음)
+ * - 표준 발주서: 한 장 양식 시트에서 채워 입력창에 넣기 / 빈 양식 복사
  */
 (function () {
   "use strict";
@@ -16,6 +18,31 @@
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
   var PENDING_POLL_MS = 15000;
+
+  // 상단 진행 현황의 단계 칩
+  var BOARD_STAGES = ["발주", "릴레이", "교차검증", "합의/완료"];
+  // 멤버 카드 순서: 테오 · 네오 · Claude · 유일
+  var TEAM = [
+    { key: "muse", name: "테오", face: "🎼" },
+    { key: "pickle", name: "네오", face: "🥒" },
+    { key: "claude", name: "Claude", face: "✳️" },
+    { key: "codex", name: "유일", face: "💠" },
+  ];
+  // 표준 발주서 기본값 (Drive `테오-피클 공유/inbox/2026-12-22-표준-발주서-양식.md`와 같은 내용)
+  var ORDER_ROLES_DEFAULT = [
+    "1. 테오: 자료 조사 · 리서치, 출처 정리",
+    "2. 네오: 초안 작성 · 실행",
+    "3. Claude: 교차 검토 · 보완안",
+    "4. 유일: 코드·문서 검증, 최종 확인",
+  ].join("\n");
+  var ORDER_DELIVERY_DEFAULT = "테오-피클 공유/inbox/ (또는 done/) · 파일명: YYYY-MM-DD-제목.md";
+  var ORDER_RULES_DEFAULT = [
+    "- 개인정보(실명·전화·주소·계좌·비밀값) 적지 않기",
+    "- 외부 게시·발송·제출은 동주님 사전 승인 후에만",
+    "- 결제·예약은 동주님 사전 승인 후에만",
+    "- 모르면 추측하지 말고 확인 질문 남기기",
+  ].join("\n");
+  var ORDER_CLOSING = "- [합의]로 회의를 끝내고, 결과는 결론 → 증빙 → 다음 액션 순으로.";
 
   function readLocal(key) {
     try { return localStorage.getItem(key) || ""; } catch (error) { return ""; }
@@ -55,6 +82,7 @@
     archive: null,
     deleteEnabled: false,
     presence: {},
+    serverTime: "",
   };
 
   function $(id) { return document.getElementById(id); }
@@ -89,6 +117,30 @@
     roomSend: $("room-send"),
     roomStatus: $("room-status"),
     turnPills: $("turn-pills"),
+    boardKind: $("board-kind"),
+    boardBasis: $("board-basis"),
+    boardStages: $("board-stages"),
+    boardBar: $("board-bar"),
+    boardBarFill: $("board-bar-fill"),
+    boardPercent: $("board-percent"),
+    boardTopic: $("board-topic"),
+    boardRefresh: $("board-refresh"),
+    memberGrid: $("member-grid"),
+    officeOrder: $("office-order"),
+    orderOpen: $("order-open"),
+    orderSheet: $("order-sheet"),
+    orderForm: $("order-form"),
+    orderClose: $("order-close"),
+    orderTopic: $("order-topic"),
+    orderTarget: $("order-target"),
+    orderDue: $("order-due"),
+    orderDecide: $("order-decide"),
+    orderRoles: $("order-roles"),
+    orderDelivery: $("order-delivery"),
+    orderRules: $("order-rules"),
+    orderCopy: $("order-copy"),
+    orderNote: $("order-note"),
+    orderBlank: $("order-blank"),
     toast: $("toast"),
   };
 
@@ -422,8 +474,10 @@
         state.roomItems = data.items || [];
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
+        state.serverTime = data.server_time || "";
         renderPresence(state.presence, data.server_time);
         renderPendingBar();
+        renderBoard();
         if (!state.archive) renderRoom(state.roomItems);
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
@@ -730,6 +784,378 @@
     els.pendingBar.classList.remove("hidden");
   }
 
+  // -------------------------------------------------- 진행 현황 (상단 관제)
+  // 실제 feed(회의 턴·대기 상태·claim)에서 지금 작업의 단계와 진행률을 계산합니다.
+  // 3초 폴링 없이 기존 28초 방 동기화와 수동 새로고침 때만 다시 그립니다.
+  function teamKeyOf(name) {
+    var k = String(name || "").toLowerCase();
+    if (!k) return "";
+    if (k === "web" || k === "muse" || k === "agent-room") return "muse";
+    if (k === "pickle") return "pickle";
+    if (k === "codex") return "codex";
+    if (k.indexOf("claude") === 0) return "claude";
+    return "";
+  }
+
+  function oneLine(text, max) {
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    max = max || 40;
+    if (t.length > max) t = t.slice(0, max - 1).replace(/\s+$/, "") + "…";
+    return t;
+  }
+
+  // 대기 중인 항목의 진행 가중치(0.1 단위 정수): 1 = 안 읽음, 3 = 읽음, 5 = 답 쓰는 중
+  function partialOf(item) {
+    if (!item || item.status !== "pending") return 0;
+    if (item.claimed_by) return 5; // 잡고 답 쓰는 중
+    if (item.seen_at) return 3;    // 읽음 · 답 기다리는 중
+    return 1;                      // 아직 안 읽음
+  }
+
+  function threadFor(anchor, items) {
+    if (anchor.meeting_id) {
+      var meeting = items.filter(function (x) { return x.meeting_id === anchor.meeting_id; });
+      meeting.sort(function (a, b) {
+        return (Number(a.turn_index || 1) - Number(b.turn_index || 1)) ||
+          (Date.parse(a.created_at || 0) - Date.parse(b.created_at || 0));
+      });
+      return { type: "meeting", members: meeting, anchor: anchor };
+    }
+    if (anchor.parent_id) {
+      var parent = null;
+      var children = [];
+      items.forEach(function (x) {
+        if (x.id === anchor.parent_id) parent = x;
+        if (x.parent_id === anchor.parent_id) children.push(x);
+      });
+      if (children.length) {
+        return { type: "broadcast", members: children, parent: parent, anchor: anchor };
+      }
+    }
+    return { type: "single", members: [anchor], anchor: anchor };
+  }
+
+  // 지금 하는 일 = 가장 최근 대기 항목이 속한 묶음(회의·모두에게·1회 질문).
+  // 대기 항목이 없으면 가장 최근 항목(방금 끝난 회의 등)을 보여 줍니다.
+  function pickThread(items) {
+    if (!items || !items.length) return null;
+    var anchor = null;
+    for (var i = items.length - 1; i >= 0; i--) {
+      if (items[i].status === "pending") { anchor = items[i]; break; }
+    }
+    if (!anchor) anchor = items[items.length - 1];
+    return threadFor(anchor, items);
+  }
+
+  function computeWork(items) {
+    var thread = pickThread(items);
+    if (!thread) return null;
+    var members = thread.members;
+    var pending = members.filter(function (x) { return x.status === "pending"; });
+    var work = { type: thread.type, kind: "", topic: "", percent: 0, stage: 0,
+      skipCross: thread.type !== "meeting", pending: pending.length };
+
+    if (thread.type === "meeting") {
+      var maxTurns = 1;
+      var doneTurns = 0;
+      var seenTurns = {};
+      var agreed = false;
+      var lastDoneIndex = 0;
+      members.forEach(function (x) {
+        var idx = Number(x.turn_index || 1);
+        maxTurns = Math.max(maxTurns, Number(x.max_turns || 1));
+        if (x.status === "done") {
+          if (!seenTurns[idx]) { seenTurns[idx] = true; doneTurns += 1; }
+          lastDoneIndex = Math.max(lastDoneIndex, idx);
+        }
+        if (x.ended_reason === "agreed") agreed = true;
+      });
+      var pendingItem = pending.length ? pending[pending.length - 1] : null;
+      var completed = pending.length === 0 && doneTurns >= 1;
+      var here = pendingItem ? Number(pendingItem.turn_index || 1) : lastDoneIndex;
+      work.percent = completed ? 100
+        : Math.min(99, Math.max(1, Math.round((doneTurns * 10 + partialOf(pendingItem)) * 10 / maxTurns)));
+      if (completed) work.stage = 3;
+      else if (doneTurns >= 2) work.stage = 2;
+      else if (doneTurns >= 1 || (pendingItem && pendingItem.claimed_by)) work.stage = 1;
+      else work.stage = 0;
+      work.kind = "회의 " + Math.min(maxTurns, here || 1) + "/" + maxTurns +
+        (completed ? (agreed ? " · 합의" : " · 완료") : "");
+      work.topic = thread.anchor.topic || "";
+      if (!work.topic && members[0]) work.topic = stripHeader(members[0].message);
+      work.topic = oneLine(work.topic, 90);
+    } else if (thread.type === "broadcast") {
+      var total = members.length;
+      var doneCount = members.filter(function (x) { return x.status === "done"; }).length;
+      var part = 0;
+      pending.forEach(function (x) { part += partialOf(x); });
+      var completedB = pending.length === 0;
+      work.percent = completedB ? 100
+        : Math.min(99, Math.max(1, Math.round((doneCount * 10 + part) * 10 / total)));
+      work.stage = completedB ? 3
+        : ((doneCount >= 1 || pending.some(function (x) { return Boolean(x.claimed_by); })) ? 1 : 0);
+      work.kind = completedB ? "모두에게 · 완료" : "모두에게 · " + doneCount + "/" + total + " 답변";
+      var parentMsg = thread.parent ? thread.parent.message : thread.anchor.message;
+      work.topic = oneLine(stripHeader(parentMsg), 90);
+    } else {
+      var item = thread.anchor;
+      if (item.status === "pending") {
+        work.percent = partialOf(item) * 10;
+        work.stage = (item.claimed_by || item.seen_at) ? 1 : 0;
+        work.kind = "1회 질문";
+      } else {
+        work.percent = 100;
+        work.stage = 3;
+        work.kind = (item.author === "claude" && !item.reply) ? "공유 · 완료" : "1회 질문 · 완료";
+      }
+      work.topic = oneLine(stripHeader(item.message), 90);
+    }
+    return work;
+  }
+
+  function pendingTaskLine(item) {
+    var max = Number(item.max_turns || 1);
+    var idx = Number(item.turn_index || 1);
+    if (max > 1) {
+      var what = idx <= 1 ? "첫 답변" : (idx >= max ? "마무리 정리" : "직전 답변 이어받기");
+      return "회의 " + idx + "/" + max + " · " + what;
+    }
+    return oneLine(stripHeader(item.message), 36) || "답 기다리는 중";
+  }
+
+  function doneTaskLine(item) {
+    var max = Number(item.max_turns || 1);
+    var idx = Number(item.turn_index || 1);
+    var text = oneLine(item.reply || stripHeader(item.message), 36);
+    if (max > 1) return "회의 " + idx + "/" + max + " · " + (text || "답변");
+    return text || "최근 작업";
+  }
+
+  function teamStatus(key, items) {
+    var claimedPending = null;
+    var pendingItem = null;
+    var doneItem = null;
+    (items || []).forEach(function (item) {
+      var owner = teamKeyOf(item.source);
+      var claimer = teamKeyOf(item.claimed_by);
+      if (item.status === "pending") {
+        if (claimer === key) claimedPending = item;
+        if (owner === key) pendingItem = item;
+      } else {
+        var actor = teamKeyOf(item.replied_by) || (item.author === "claude" ? "claude" : owner);
+        if (actor === key && item.source !== "room") doneItem = item;
+      }
+    });
+    if (claimedPending) return { state: "working", line: pendingTaskLine(claimedPending) };
+    if (pendingItem) return { state: "waiting", line: pendingTaskLine(pendingItem) };
+    if (doneItem) return { state: "done", line: doneTaskLine(doneItem) };
+    return { state: "waiting", line: "최근 작업 없음" };
+  }
+
+  function badgeLabel(s) {
+    if (s === "working") return "작업 중";
+    if (s === "done") return "완료";
+    return "대기";
+  }
+
+  function renderMembers(items) {
+    if (!els.memberGrid) return;
+    els.memberGrid.innerHTML = "";
+    TEAM.forEach(function (agent) {
+      var info = teamStatus(agent.key, items);
+      var card = document.createElement("div");
+      card.className = "member member-" + agent.key + " is-" + info.state;
+      card.title = agent.name + " · " + badgeLabel(info.state) + " · " + info.line;
+
+      var head = document.createElement("div");
+      head.className = "member-head";
+      var face = document.createElement("span");
+      face.className = "member-face";
+      face.textContent = agent.face;
+      face.setAttribute("aria-hidden", "true");
+      head.appendChild(face);
+      var name = document.createElement("span");
+      name.className = "member-name";
+      name.textContent = agent.name;
+      head.appendChild(name);
+      var badge = document.createElement("span");
+      badge.className = "member-badge";
+      badge.textContent = badgeLabel(info.state);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var line = document.createElement("div");
+      line.className = "member-line";
+      line.textContent = info.line;
+      card.appendChild(line);
+      els.memberGrid.appendChild(card);
+    });
+  }
+
+  function renderBoard() {
+    if (!els.boardStages) return;
+    var items = state.roomItems || [];
+    var work = computeWork(items);
+    var activeStage = work ? work.stage : -1;
+
+    els.boardStages.innerHTML = "";
+    BOARD_STAGES.forEach(function (name, index) {
+      if (index > 0) {
+        var arrow = document.createElement("span");
+        arrow.className = "stage-arrow";
+        arrow.textContent = "→";
+        arrow.setAttribute("aria-hidden", "true");
+        els.boardStages.appendChild(arrow);
+      }
+      var chip = document.createElement("span");
+      chip.className = "stage-chip";
+      chip.setAttribute("role", "listitem");
+      if (work) {
+        if (index < activeStage) chip.classList.add("is-done");
+        else if (index === activeStage) chip.classList.add("is-active");
+        if (work.skipCross && index === 2) {
+          chip.classList.add("is-skip");
+          chip.title = "1회 질문·모두에게에서는 건너뜁니다";
+        }
+      }
+      chip.textContent = name;
+      els.boardStages.appendChild(chip);
+    });
+
+    var percent = work ? work.percent : 0;
+    els.boardBarFill.style.width = percent + "%";
+    els.boardBar.setAttribute("aria-valuenow", String(percent));
+    els.boardPercent.textContent = percent + "%";
+
+    if (work && work.topic) {
+      els.boardTopic.textContent = work.topic;
+      els.boardTopic.classList.remove("is-empty");
+      els.boardKind.textContent = work.kind || "";
+      els.boardKind.classList.toggle("hidden", !work.kind);
+    } else {
+      els.boardTopic.textContent = "아직 작업이 없어요. 발주서로 지시를 시작해 보세요.";
+      els.boardTopic.classList.add("is-empty");
+      els.boardKind.classList.add("hidden");
+    }
+    els.boardBasis.textContent = state.serverTime ? timeLabel(state.serverTime) + " 기준" : "";
+
+    renderMembers(items);
+  }
+
+  // -------------------------------------------------- 표준 발주서 양식
+  function blankOrderText() {
+    return [
+      "주제: (여기에 원하는 주제를 한 줄로 적어 주세요)",
+      "타깃: (예: 2030 직장인 · 1인 크리에이터 · 협업할 테오)",
+      "기한: (예: 2026-12-23 18:00)",
+      "동주님 결정 지점: (예: 외부 게시·결제 직전 승인)",
+      "",
+      "■ 진행 순서 (1인 1역 · 릴레이)",
+      ORDER_ROLES_DEFAULT,
+      "※ 발주에 맞게 순서와 역할은 바꿔 씁니다.",
+      "",
+      "■ 납품 경로",
+      "- " + ORDER_DELIVERY_DEFAULT,
+      "",
+      "■ 금지 규칙",
+      ORDER_RULES_DEFAULT,
+      "",
+      "■ 마무리",
+      ORDER_CLOSING,
+    ].join("\n");
+  }
+
+  function orderValue(value, fallback) {
+    var text = String(value || "").trim();
+    return text || fallback;
+  }
+
+  function composeOrderText() {
+    return [
+      "주제: " + orderValue(els.orderTopic.value, "(주제 미정)"),
+      "타깃: " + orderValue(els.orderTarget.value, "(미정)"),
+      "기한: " + orderValue(els.orderDue.value, "(미정)"),
+      "동주님 결정 지점: " + orderValue(els.orderDecide.value, "(없음 — 알아서 진행)"),
+      "",
+      "■ 진행 순서 (1인 1역 · 릴레이)",
+      orderValue(els.orderRoles.value, ORDER_ROLES_DEFAULT),
+      "",
+      "■ 납품 경로",
+      "- " + orderValue(els.orderDelivery.value, ORDER_DELIVERY_DEFAULT),
+      "",
+      "■ 금지 규칙",
+      orderValue(els.orderRules.value, ORDER_RULES_DEFAULT),
+      "",
+      "■ 마무리",
+      ORDER_CLOSING,
+    ].join("\n");
+  }
+
+  function initOrderForm() {
+    if (!els.orderForm) return;
+    if (!els.orderRoles.value) els.orderRoles.value = ORDER_ROLES_DEFAULT;
+    if (!els.orderDelivery.value) els.orderDelivery.value = ORDER_DELIVERY_DEFAULT;
+    if (!els.orderRules.value) els.orderRules.value = ORDER_RULES_DEFAULT;
+    if (els.orderBlank) els.orderBlank.textContent = blankOrderText();
+  }
+
+  function openOrderSheet() {
+    initOrderForm();
+    els.orderNote.textContent = "";
+    els.orderSheet.classList.remove("hidden");
+    try { els.orderTopic.focus(); } catch (error) {}
+  }
+
+  function closeOrderSheet() {
+    els.orderSheet.classList.add("hidden");
+  }
+
+  function fillOrder(event) {
+    if (event) event.preventDefault();
+    els.roomInput.value = composeOrderText();
+    closeOrderSheet();
+    if (state.mode !== "meeting") {
+      state.mode = "meeting";
+      updateComposer();
+    }
+    status(els.roomStatus, "📋 발주서를 입력창에 넣었어요 · 확인하고 보내기를 눌러 주세요");
+    try { els.roomInput.focus(); } catch (error) {}
+    toast("발주서를 입력창에 넣었어요");
+  }
+
+  function legacyCopy(text) {
+    try {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    } catch (error) { return false; }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text)
+        .then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function copyBlankOrder() {
+    copyText(blankOrderText()).then(function (ok) {
+      els.orderNote.textContent = ok
+        ? "빈 양식을 클립보드에 복사했어요."
+        : "복사하지 못했어요. 아래 「빈 양식 미리보기」를 길게 눌러 직접 복사해 주세요.";
+      if (ok) toast("빈 양식을 복사했어요");
+    });
+  }
+
   // ------------------------------------------------------------- 타이머
   function startTimers() {
     stopTimers();
@@ -737,7 +1163,8 @@
       if (state.tab === "office") syncOffice(false);
     }, OFFICE_POLL_MS);
     state.roomTimer = setInterval(function () {
-      if (state.tab === "room") syncRoom(false);
+      // 방 탭이 아니어도 상단 진행 현황이 따라오도록 조용히 동기화합니다(기존 28초 주기 그대로).
+      syncRoom(state.tab !== "room");
     }, ROOM_POLL_MS);
     syncPending();
     state.pendingTimer = setInterval(syncPending, PENDING_POLL_MS);
@@ -761,6 +1188,20 @@
   els.logout.addEventListener("click", function () { signOut("로그아웃했어요. 토큰을 지웠습니다."); });
   els.officeForm.addEventListener("submit", sendOffice);
   els.roomForm.addEventListener("submit", sendRoom);
+
+  els.boardRefresh.addEventListener("click", function () {
+    els.boardRefresh.disabled = true;
+    Promise.resolve(syncRoom(false)).then(function () { els.boardRefresh.disabled = false; });
+    syncPending();
+  });
+  els.orderOpen.addEventListener("click", openOrderSheet);
+  els.officeOrder.addEventListener("click", function () { setTab("room"); openOrderSheet(); });
+  els.orderClose.addEventListener("click", closeOrderSheet);
+  els.orderForm.addEventListener("submit", fillOrder);
+  els.orderCopy.addEventListener("click", copyBlankOrder);
+  els.orderSheet.addEventListener("click", function (event) {
+    if (event.target === els.orderSheet) closeOrderSheet();
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll(".target"), function (button) {
     button.addEventListener("click", function () { setTarget(button.dataset.target); });
@@ -806,6 +1247,7 @@
       if (document.activeElement === els.roomInput) els.roomForm.requestSubmit();
       if (document.activeElement === els.officeInput) els.officeForm.requestSubmit();
     }
+    if (event.key === "Escape" && !els.orderSheet.classList.contains("hidden")) closeOrderSheet();
   });
 
   // ------------------------------------------------------------- 부팅
@@ -813,6 +1255,8 @@
     setTab("office");
     setTarget("pickle");
     updateComposer();
+    initOrderForm();
+    renderBoard();
     if (!baseUrl() || !state.token) {
       renderLogin("");
       return;
