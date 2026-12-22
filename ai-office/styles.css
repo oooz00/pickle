@@ -342,3 +342,17 @@ textarea.order-input{font-family:inherit}
 @media (prefers-contrast:more){
   :root{--line:rgba(255,255,255,.28);--muted:rgba(235,235,245,.85)}
 }
+
+/* 주제별 채팅방 */
+.room-rooms{display:flex;gap:6px;padding:4px 18px 6px;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.room-rooms::-webkit-scrollbar{display:none}
+.room-rooms:empty{display:none}
+.room-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;
+  border-radius:999px;border:1px solid var(--line-strong);background:var(--fill-2);color:var(--muted);
+  font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.room-chip.is-active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.room-chip:active{transform:scale(.97)}
+.room-add{border-style:dashed;color:var(--accent);background:transparent}
+.room-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;
+  font-size:11px;line-height:18px;text-align:center}

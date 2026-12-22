@@ -14,6 +14,7 @@
     turns: "aiOffice.turns",
     sent: "aiOffice.sent",
     deleteToken: "aiOffice.deleteToken",
+    room: "aiOffice.room",
   };
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
@@ -80,6 +81,9 @@
     pendingSignal: null,
     roomItems: null,
     archive: null,
+    // 주제별 채팅방: 지금 보는 방(기기에 기억)과 서버의 방 목록
+    room: readLocal(K.room) || "일반",
+    rooms: [],
     deleteEnabled: false,
     presence: {},
     serverTime: "",
@@ -116,6 +120,7 @@
     roomInput: $("room-input"),
     roomSend: $("room-send"),
     roomStatus: $("room-status"),
+    roomRooms: $("room-rooms"),
     turnPills: $("turn-pills"),
     boardKind: $("board-kind"),
     boardBasis: $("board-basis"),
@@ -323,6 +328,7 @@
       ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
     if (!everyone) els.roomInput.placeholder += " @서린·@유일·@네오로 콕 집어 보낼 수도 있어요.";
+    if (state.room && state.room !== "일반") els.roomInput.placeholder = "# " + state.room + " · " + els.roomInput.placeholder;
     if (everyone) {
       status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
     } else if (meeting) {
@@ -456,6 +462,75 @@
     return found;
   }
 
+  // ------------------------------------------------------ 주제별 채팅방
+  // 새 주제는 새 방에서. 예전 글과 방 없이 보낸 글은 "일반" 방에 있습니다.
+  var DEFAULT_ROOM = "일반";
+  function roomName(value) {
+    var text = String(value || "").replace(/\s+/g, " ").trim().slice(0, 30);
+    return text || DEFAULT_ROOM;
+  }
+  function roomOf(item) { return roomName(item && item.room); }
+  function inRoom(items) {
+    return (items || []).filter(function (item) { return roomOf(item) === state.room; });
+  }
+
+  function renderRooms() {
+    if (!els.roomRooms) return;
+    var list = (state.rooms || []).slice();
+    var known = list.map(function (room) { return room.name; });
+    if (known.indexOf(DEFAULT_ROOM) === -1) list.unshift({ name: DEFAULT_ROOM, pending: 0 });
+    if (known.indexOf(state.room) === -1 && state.room !== DEFAULT_ROOM) {
+      list.push({ name: state.room, pending: 0 });
+    }
+    els.roomRooms.innerHTML = "";
+    list.forEach(function (room) {
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "room-chip" + (room.name === state.room ? " is-active" : "");
+      chip.setAttribute("role", "tab");
+      chip.setAttribute("aria-selected", room.name === state.room ? "true" : "false");
+      chip.textContent = "# " + room.name;
+      if (room.pending) {
+        var badge = document.createElement("span");
+        badge.className = "room-badge";
+        badge.textContent = String(room.pending);
+        badge.setAttribute("aria-label", "대기 " + room.pending + "개");
+        chip.appendChild(badge);
+      }
+      chip.addEventListener("click", function () { selectRoom(room.name); });
+      els.roomRooms.appendChild(chip);
+    });
+    var add = document.createElement("button");
+    add.type = "button";
+    add.className = "room-chip room-add";
+    add.textContent = "+ 새 방";
+    add.addEventListener("click", newRoom);
+    els.roomRooms.appendChild(add);
+  }
+
+  function selectRoom(name) {
+    state.room = roomName(name);
+    writeLocal(K.room, state.room);
+    state.archive = null;
+    els.roomRestore.disabled = true;
+    renderRooms();
+    renderRoom(inRoom(state.roomItems));
+    renderBoard();
+    updateComposer();
+  }
+
+  function newRoom() {
+    var name = roomName(window.prompt("새 방 이름 (주제)", "") || "");
+    if (name === DEFAULT_ROOM) return;
+    api("/api/agent-chat/rooms", { method: "POST", body: { name: name } })
+      .then(function (data) {
+        state.rooms = data.rooms || state.rooms;
+        selectRoom(name);
+        toast("# " + name + " 방을 열었어요");
+      })
+      .catch(function (error) { toast("방을 열지 못했어요: " + shortError(error)); });
+  }
+
   function sendRoom(event) {
     event.preventDefault();
     var text = els.roomInput.value.trim();
@@ -475,6 +550,7 @@
       : direct
       ? { message: text, source: mentioned[0] }
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
+    body.room = state.room;
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
         els.roomInput.value = "";
@@ -497,16 +573,18 @@
   function syncRoom(silent) {
     if (!state.token) return Promise.resolve();
     if (!silent) status(els.roomSync, "동기화 중…");
-    return api("/api/agent-chat/feed?limit=200")
+    return api("/api/agent-chat/feed?limit=500")
       .then(function (data) {
         state.roomItems = data.items || [];
+        state.rooms = data.rooms || [];
+        renderRooms();
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
         state.serverTime = data.server_time || "";
         renderPresence(state.presence, data.server_time);
         renderPendingBar();
         renderBoard();
-        if (!state.archive) renderRoom(state.roomItems);
+        if (!state.archive) renderRoom(inRoom(state.roomItems));
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
       .catch(function (error) {
@@ -525,6 +603,7 @@
     muse: { side: "muse", name: "테오", face: "🎼" },
     claude: { side: "claude", name: "Claude", face: "✳️" },
     codex: { side: "codex", name: "유일", face: "💠" },
+    unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "🤖" },
   };
   function personOf(source) {
     if (source === "pickle") return PEOPLE.pickle;
@@ -549,6 +628,8 @@
     if (who === "claude") return PEOPLE.claude;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
+    // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
+    if (item.via === "agent") return PEOPLE.unknownAgent;
     if (
       item.source === "room" &&
       Array.isArray(item.recipients) &&
@@ -1046,7 +1127,7 @@
 
   function renderBoard() {
     if (!els.boardStages) return;
-    var items = state.roomItems || [];
+    var items = inRoom(state.roomItems || []);
     var work = computeWork(items);
     var activeStage = work ? work.stage : -1;
 
@@ -1275,8 +1356,8 @@
   });
 
   els.roomClear.addEventListener("click", function () {
-    if (!state.roomItems || !state.roomItems.length) return;
-    state.archive = state.roomItems;
+    if (!inRoom(state.roomItems || []).length) return;
+    state.archive = inRoom(state.roomItems);
     els.roomFeed.innerHTML = "";
     var note = document.createElement("p");
     note.className = "empty";
