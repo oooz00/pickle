@@ -21,6 +21,13 @@
   var PENDING_POLL_MS = 15000;
   // 방을 보고 있을 때만 8초마다 가볍게 확인(방 목록·글 수만 받음)하고, 바뀌었을 때만 전체를 다시 받습니다.
   var QUICK_POLL_MS = 8000;
+  // 방 화면은 지금 방의 최근 글만 먼저 받고(첫 화면이 가볍게), 위쪽 "이전 글 더 보기"로 늘립니다.
+  var ROOM_PAGE = 60;
+  var ROOM_PAGE_STEP = 100;
+  var ROOM_PAGE_MAX = 500;
+  // 이보다 긴 말풍선은 앞부분만 보이고 "더 보기"로 펼칩니다.
+  var LONG_TEXT = 700;
+  var LONG_PREVIEW = 480;
 
   // 상단 진행 현황의 단계 칩
   var BOARD_STAGES = ["발주", "릴레이", "교차검증", "합의/완료"];
@@ -81,6 +88,9 @@
     roomTimer: null,
     quickTimer: null,
     roomStamp: "",
+    roomLimit: 60,
+    roomHasMore: false,
+    roomItemsFor: "",
     pendingTimer: null,
     pendingSignal: null,
     roomItems: null,
@@ -517,10 +527,21 @@
     writeLocal(K.room, state.room);
     state.archive = null;
     els.roomRestore.disabled = true;
+    state.roomLimit = ROOM_PAGE;
+    state.roomHasMore = false;
     renderRooms();
-    renderRoom(inRoom(state.roomItems));
+    // 받아 둔 글이 다른 방 것이면 비워 두고 바로 그 방 글을 받습니다.
+    if (state.roomItemsFor === state.room) renderRoom(inRoom(state.roomItems));
+    else els.roomFeed.innerHTML = '<p class="empty">불러오는 중…</p>';
     renderBoard();
     updateComposer();
+    if (state.roomItemsFor !== state.room) syncRoom(false);
+  }
+
+  function loadOlder(button) {
+    if (button) button.disabled = true;
+    state.roomLimit = Math.min(ROOM_PAGE_MAX, state.roomLimit + ROOM_PAGE_STEP);
+    syncRoom(true, { keepScroll: true });
   }
 
   function newRoom() {
@@ -595,12 +616,19 @@
       .then(function () { quickBusy = false; });
   }
 
-  function syncRoom(silent) {
+  function syncRoom(silent, options) {
     if (!state.token) return Promise.resolve();
     if (!silent) status(els.roomSync, "동기화 중…");
-    return api("/api/agent-chat/feed?limit=500")
+    var forRoom = state.room;
+    var keepBottom = options && options.keepScroll ? els.roomFeed.scrollHeight - els.roomFeed.scrollTop : null;
+    return api("/api/agent-chat/feed?room=" + encodeURIComponent(forRoom) + "&limit=" + state.roomLimit)
       .then(function (data) {
+        if (forRoom !== state.room) return;   // 받는 사이 다른 방으로 옮겼으면 버립니다.
         state.roomItems = data.items || [];
+        state.roomItemsFor = forRoom;
+        var here = (data.rooms || []).filter(function (room) { return roomName(room.name) === forRoom; })[0];
+        state.roomHasMore = state.roomLimit < ROOM_PAGE_MAX &&
+          (here ? Number(here.count) > state.roomItems.length : state.roomItems.length >= state.roomLimit);
         state.rooms = data.rooms || [];
         state.roomStamp = roomStamp(state.rooms);
         renderRooms();
@@ -610,7 +638,10 @@
         renderPresence(state.presence, data.server_time);
         renderPendingBar();
         renderBoard();
-        if (!state.archive) renderRoom(inRoom(state.roomItems));
+        if (!state.archive) {
+          renderRoom(inRoom(state.roomItems));
+          if (keepBottom !== null) els.roomFeed.scrollTop = els.roomFeed.scrollHeight - keepBottom;
+        }
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
       .catch(function (error) {
@@ -687,7 +718,25 @@
 
     var bubble = document.createElement("div");
     bubble.className = "bubble " + options.who;
-    bubble.textContent = options.text;
+    var full = String(options.text == null ? "" : options.text);
+    if (full.length > LONG_TEXT) {
+      // 긴 글은 접어 둡니다. 내용은 그대로 두고 보이는 길이만 줄여요.
+      var shown = document.createElement("span");
+      shown.textContent = full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+      bubble.appendChild(shown);
+      var toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "more-btn";
+      toggle.textContent = "더 보기";
+      toggle.addEventListener("click", function () {
+        var open = toggle.textContent === "더 보기";
+        shown.textContent = open ? full : full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+        toggle.textContent = open ? "접기" : "더 보기";
+      });
+      bubble.appendChild(toggle);
+    } else {
+      bubble.textContent = full;
+    }
     column.appendChild(bubble);
 
     if (options.meta) {
@@ -832,6 +881,14 @@
 
   function renderRoom(items) {
     els.roomFeed.innerHTML = "";
+    if (state.roomHasMore && items && items.length && !state.archive) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "load-older";
+      more.textContent = "이전 글 더 보기";
+      more.addEventListener("click", function () { loadOlder(more); });
+      els.roomFeed.appendChild(more);
+    }
     if (!items || !items.length) {
       var empty = document.createElement("p");
       empty.className = "empty";
