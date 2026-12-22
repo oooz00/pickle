@@ -358,3 +358,10 @@ textarea.order-input{font-family:inherit}
 .room-add{border-style:dashed;color:var(--accent);background:transparent}
 .room-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;
   font-size:11px;line-height:18px;text-align:center}
+
+/* 이전 글 더 보기 · 긴 글 접기 */
+.load-older{align-self:center;font:inherit;font-size:12px;color:var(--muted);background:none;
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 14px;cursor:pointer;margin:4px 0 8px}
+.load-older:disabled{opacity:.5;cursor:default}
+.more-btn{display:block;margin-top:6px;font:inherit;font-size:12px;font-weight:600;color:#64b5ff;
+  background:none;border:0;padding:0;cursor:pointer}
