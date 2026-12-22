@@ -322,6 +322,7 @@
       : meeting
       ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
+    if (!everyone) els.roomInput.placeholder += " @서린·@유일·@네오로 콕 집어 보낼 수도 있어요.";
     if (everyone) {
       status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
     } else if (meeting) {
@@ -438,16 +439,41 @@
   }
 
   // ------------------------------------------------------ 에이전트 채팅방
+  // 글 안의 @이름 → 받는 자리. "@서린 야"는 Claude 자리로, "@유일 야"는 codex 자리로 갑니다.
+  var MENTIONS = [
+    [/@(네오|피클|pickle)/i, "pickle"],
+    [/@(테오|뮤즈|muse)/i, "agent-room"],
+    [/@(서린|하이브|듀엣|클로드|claude)/i, "claude"],
+    [/@(유일|코덱스|codex)/i, "codex"],
+  ];
+  var MENTION_ALL = /@(모두|전체|all)/i;
+  function mentionTargets(text) {
+    if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex"];
+    var found = [];
+    MENTIONS.forEach(function (entry) {
+      if (entry[0].test(text)) found.push(entry[1]);
+    });
+    return found;
+  }
+
   function sendRoom(event) {
     event.preventDefault();
     var text = els.roomInput.value.trim();
     if (!text) { els.roomInput.focus(); return; }
     var meeting = state.mode === "meeting";
     var everyone = state.mode === "all";
+    // @이름이 있으면 모드보다 먼저: 그 사람(들)에게 한 번만 보냅니다.
+    // "@테오"만 있으면 원래대로(테오가 첫 차례) 둡니다.
+    var mentioned = everyone ? [] : mentionTargets(text);
+    var direct = mentioned.length > 1 || (mentioned.length === 1 && mentioned[0] !== "agent-room");
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
       ? { message: text, targets: ["pickle", "agent-room", "claude", "codex"] }
+      : direct && mentioned.length > 1
+      ? { message: text, targets: mentioned }
+      : direct
+      ? { message: text, source: mentioned[0] }
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
@@ -456,6 +482,8 @@
           els.roomStatus,
           everyone
             ? "👥 모두에게 보냈어요"
+            : direct
+            ? "💬 " + mentioned.map(nameOf).join("·") + "에게 보냈어요"
             : meeting ? "🤝 " + state.turns + "턴 회의를 시작했어요" : "💬 질문을 보냈어요"
         );
         return syncRoom(true);
