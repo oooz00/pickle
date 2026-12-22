@@ -19,6 +19,8 @@
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
   var PENDING_POLL_MS = 15000;
+  // 방을 보고 있을 때만 8초마다 가볍게 확인(방 목록·글 수만 받음)하고, 바뀌었을 때만 전체를 다시 받습니다.
+  var QUICK_POLL_MS = 8000;
 
   // 상단 진행 현황의 단계 칩
   var BOARD_STAGES = ["발주", "릴레이", "교차검증", "합의/완료"];
@@ -77,6 +79,8 @@
     shown: {},
     officeTimer: null,
     roomTimer: null,
+    quickTimer: null,
+    roomStamp: "",
     pendingTimer: null,
     pendingSignal: null,
     roomItems: null,
@@ -570,6 +574,27 @@
       .then(function () { els.roomSend.disabled = false; });
   }
 
+  // 방 목록의 글 수·답 대기 수·마지막 활동 시각을 이어 붙인 지문. 새 글이나 답이 오면 달라집니다.
+  function roomStamp(rooms) {
+    return (rooms || []).map(function (room) {
+      return [room.name, room.count, room.pending, room.last_at].join("|");
+    }).join("\n");
+  }
+
+  var quickBusy = false;
+  function quickCheck() {
+    if (!state.token || quickBusy || document.hidden || state.tab !== "room") return;
+    quickBusy = true;
+    api("/api/agent-chat/rooms")
+      .then(function (data) {
+        var rooms = (data && (data.rooms || data)) || [];
+        if (!Array.isArray(rooms)) return;
+        if (roomStamp(rooms) !== state.roomStamp) return syncRoom(true);
+      })
+      .catch(function () { /* 다음 전체 동기화(28초)가 다시 시도합니다. */ })
+      .then(function () { quickBusy = false; });
+  }
+
   function syncRoom(silent) {
     if (!state.token) return Promise.resolve();
     if (!silent) status(els.roomSync, "동기화 중…");
@@ -577,6 +602,7 @@
       .then(function (data) {
         state.roomItems = data.items || [];
         state.rooms = data.rooms || [];
+        state.roomStamp = roomStamp(state.rooms);
         renderRooms();
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
@@ -667,6 +693,13 @@
     if (options.meta) {
       var meta = document.createElement("div");
       meta.className = "bubble-meta";
+      if (options.owner) {
+        var owner = document.createElement("span");
+        owner.className = "owner-badge";
+        owner.title = "동주님이 대시보드에서 직접 쓴 글";
+        owner.textContent = "동주 직접";
+        meta.appendChild(owner);
+      }
       if (options.turn) {
         var badge = document.createElement("span");
         badge.className = "turn-badge";
@@ -738,7 +771,24 @@
   }
 
   // 대기 중인 글의 상태: 잡음(답 쓰는 중) > 읽음 > 아직 안 읽음
+  // 부른 뒤 몇 분째인지: 서버 시각 기준(기기 시계가 틀려도 맞게), 1분 미만이면 비움
+  function waitedLabel(item) {
+    var start = Date.parse(item.created_at || "");
+    var now = Date.parse(state.serverTime || "") || Date.now();
+    if (!start || !now || now <= start) return "";
+    var minutes = Math.floor((now - start) / 60000);
+    if (minutes < 1) return "";
+    if (minutes < 60) return " · " + minutes + "분째";
+    var hours = Math.floor(minutes / 60);
+    if (hours < 24) return " · " + hours + "시간 " + (minutes % 60) + "분째";
+    return " · " + Math.floor(hours / 24) + "일째";
+  }
+
   function waitingState(item) {
+    return waitingBase(item) + waitedLabel(item);
+  }
+
+  function waitingBase(item) {
     if (item.claimed_by) {
       var who = /^(claude-|codex$)/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
       return who + "읽음 · 답 쓰는 중";
@@ -814,6 +864,8 @@
             face: author ? author.face : "🙂",
             text: body,
             meta: true,
+            // 릴레이가 "대시보드에서 보냄"으로 기록한 글에만 붙습니다. 에이전트가 옮겨 쓴 "승인" 글과 구분돼요.
+            owner: item.via === "dashboard",
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
             deleteId: state.deleteEnabled ? item.id : "",
@@ -1299,6 +1351,7 @@
       // 방 탭이 아니어도 상단 진행 현황이 따라오도록 조용히 동기화합니다(기존 28초 주기 그대로).
       syncRoom(state.tab !== "room");
     }, ROOM_POLL_MS);
+    state.quickTimer = setInterval(quickCheck, QUICK_POLL_MS);
     syncPending();
     state.pendingTimer = setInterval(syncPending, PENDING_POLL_MS);
   }
@@ -1307,6 +1360,8 @@
     clearInterval(state.officeTimer);
     clearInterval(state.roomTimer);
     clearInterval(state.pendingTimer);
+    clearInterval(state.quickTimer);
+    state.quickTimer = null;
     state.officeTimer = null;
     state.roomTimer = null;
     state.pendingTimer = null;
@@ -1315,6 +1370,10 @@
   }
 
   // -------------------------------------------------------------- 이벤트
+  // 다른 앱·탭에 있다가 돌아오면 기다리지 않고 바로 새 글을 받습니다.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.token && state.roomTimer) syncRoom(state.tab !== "room");
+  });
   els.loginForm.addEventListener("submit", submitToken);
   els.officeButton.addEventListener("click", function () { setTab("office"); });
   els.roomButton.addEventListener("click", function () { setTab("room"); });
