@@ -603,6 +603,7 @@
     muse: { side: "muse", name: "테오", face: "🎼" },
     claude: { side: "claude", name: "Claude", face: "✳️" },
     codex: { side: "codex", name: "유일", face: "💠" },
+    unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "🤖" },
   };
   function personOf(source) {
     if (source === "pickle") return PEOPLE.pickle;
@@ -627,6 +628,8 @@
     if (who === "claude") return PEOPLE.claude;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
+    // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
+    if (item.via === "agent") return PEOPLE.unknownAgent;
     if (
       item.source === "room" &&
       Array.isArray(item.recipients) &&
