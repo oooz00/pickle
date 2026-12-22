@@ -1,0 +1,27 @@
+# AI 오피스 릴레이(Render 무료) 깨워 두기
+# Render 무료 서버는 15분 동안 요청이 없으면 잠들고, 다시 깨는 데 최대 1분 걸립니다.
+# 10분마다 /healthz를 한 번 불러 잠들지 않게 합니다. 공개 저장소라 Actions 사용료가 없습니다.
+# 주의: Render 무료 시간은 계정당 월 750시간이라, 이 서버 하나를 계속 켜 두면(약 744시간) 다른 무료 서버를 함께 켜 둘 여유가 거의 없습니다.
+name: relay-keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping relay health check
+        run: |
+          for i in 1 2 3; do
+            if curl -fsS --max-time 70 https://ai-office-relay-vad9.onrender.com/healthz; then
+              echo; exit 0
+            fi
+            sleep 10
+          done
+          echo "relay did not answer; next run tries again"

@@ -224,6 +224,8 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   cursor:pointer;opacity:.55}
 .delete-btn:hover,.delete-btn:focus-visible{opacity:1;color:#ff6961;text-decoration:underline}
 .delete-btn:disabled{opacity:.3;cursor:default}
+.owner-badge{font-size:10.5px;font-weight:700;color:#ffd60a;background:rgba(255,214,10,.15);
+  border-radius:999px;padding:1px 8px}
 .turn-badge{font-size:10.5px;font-weight:700;color:#64b5ff;background:rgba(10,132,255,.16);
   border-radius:999px;padding:1px 8px}
 .typing{color:var(--muted);font-size:13px}
