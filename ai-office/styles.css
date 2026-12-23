@@ -365,3 +365,8 @@ textarea.order-input{font-family:inherit}
 .load-older:disabled{opacity:.5;cursor:default}
 .more-btn{display:block;margin-top:6px;font:inherit;font-size:12px;font-weight:600;color:#64b5ff;
   background:none;border:0;padding:0;cursor:pointer}
+
+/* 결정·승인 상태 칩 */
+.decision-chip{font-size:10.5px;font-weight:700;color:#ff9f0a;background:rgba(255,159,10,.16);
+  padding:1px 7px;border-radius:999px}
+.decision-chip.is-done{color:#30d158;background:rgba(48,209,88,.16)}
