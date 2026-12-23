@@ -916,8 +916,8 @@
     var flat = squash(text);
     if (!flat) return null;
     for (var i = 0; i < approvals.length; i += 1) {
-      var at = flat.indexOf(approvals[i].start);
-      if (at >= 0 && at <= 20) return { done: true, at: approvals[i].at };
+      var idx = flat.indexOf(approvals[i].start);
+      if (idx >= 0 && idx <= 20) return { done: true, at: approvals[i].at };
     }
     if (String(at || "") <= String(approvals.lastOwnerAt || "")) return null;
     return DECISION_ASK.test(flat) ? { done: false } : null;
