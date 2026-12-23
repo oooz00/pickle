@@ -896,9 +896,18 @@
       els.roomFeed.appendChild(empty);
       return;
     }
+    // 릴레이 보관 상한(100개)에 걸리면 브로드캐스트 원본(done·acked)이
+    // 복사본보다 먼저 잘려 나갑니다. 원본이 없는 복사본은 첫 번째 것만
+    // 원글 말풍선으로 그려야 하이브·네오 글이 방에서 사라지지 않습니다.
+    var presentIds = {};
+    items.forEach(function (item) { presentIds[item.id] = true; });
+    var shownOrphanParents = {};
     items.forEach(function (item) {
       var isMeeting = Boolean(item.meeting_id) && Number(item.max_turns || 1) > 1;
       var relayTurn = isMeeting && Number(item.turn_index || 1) >= 2;
+      var orphanFirst = !relayTurn && Boolean(item.parent_id) &&
+        !presentIds[item.parent_id] && !shownOrphanParents[item.parent_id];
+      if (orphanFirst) shownOrphanParents[item.parent_id] = true;
 
       if (relayTurn) {
         var relay = document.createElement("div");
@@ -908,9 +917,10 @@
           "🤝 회의 " + item.turn_index + "/" + item.max_turns + " · " +
           (item.status === "pending" ? target + "에게 전달 중" : target + " 전달 완료");
         els.roomFeed.appendChild(relay);
-      } else if (!item.parent_id) {
+      } else if (!item.parent_id || orphanFirst) {
         // parent_id가 있는 항목은 에이전트가 여럿에게 한 번에 보낸 글의 사본이라
         // 질문 말풍선은 원글(부모)에서 한 번만 그리고, 여기서는 답만 그립니다.
+        // 원글이 보관 상한에 잘려 없으면 첫 사본이 원글 말풍선을 대신 그립니다.
         var body = stripHeader(item.message) || item.topic || item.message;
         // 에이전트가 직접 올린 말(저장소 inbox · 네오 브로드캐스트)은 "나"가 아니라 그 에이전트 말풍선으로 보입니다.
         var author = speakerOf(item);
