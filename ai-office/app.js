@@ -776,6 +776,15 @@
         time.textContent = options.time;
         meta.appendChild(time);
       }
+      if (options.moveId) {
+        var mv = document.createElement("button");
+        mv.type = "button";
+        mv.className = "delete-btn move-btn";
+        mv.textContent = "옮기기";
+        mv.setAttribute("aria-label", "이 글을 다른 방으로 옮기기");
+        mv.addEventListener("click", function () { moveItem(options.moveId, mv); });
+        meta.appendChild(mv);
+      }
       if (options.deleteId) {
         var del = document.createElement("button");
         del.type = "button";
@@ -862,6 +871,27 @@
     var last = state.presence && (state.presence[item.source] ||
       (item.source === "pickle" ? null : state.presence.muse));
     return last ? "아직 안 읽음" : "아직 안 읽음 · 확인 기록 없음";
+  }
+
+  // 동주님 전용 옮기기: 글의 방만 바꿔요. 복사·삭제는 없고, 답·사본·같은 회의 차례도 함께 가요.
+  function moveItem(id, button) {
+    var names = (state.rooms || []).map(function (room) { return room.name; })
+      .filter(function (name) { return name && name !== state.room; });
+    var hint = names.length ? "있는 방: " + names.join(", ") + "\n" : "";
+    var room = window.prompt(hint + "어느 방으로 옮길까요? 방 이름을 적어 주세요(없으면 새로 만들어요).", names[0] || "");
+    room = roomName(room || "");
+    if (!room || room === state.room) return;
+    if (button) button.disabled = true;
+    api("/api/agent-chat/move", { method: "POST", body: { ids: [id], room: room } })
+      .then(function (data) {
+        var count = (data && data.moved && data.moved.length) || 1;
+        toast("#" + room + " 방으로 " + count + "개 옮겼어요");
+        return syncRoom(true);
+      })
+      .catch(function (error) {
+        toast("옮기지 못했어요: " + shortError(error));
+        if (button) button.disabled = false;
+      });
   }
 
   // 동주님 전용 삭제: 대시보드 로그인 + 따로 정한 삭제 비밀번호(DELETE_TOKEN)가 둘 다 있어야 지워져요.
@@ -987,6 +1017,7 @@
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
             deleteId: state.deleteEnabled ? item.id : "",
+            moveId: state.token && !state.archive ? item.id : "",
           })
         );
       }
