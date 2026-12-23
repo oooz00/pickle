@@ -1526,5 +1526,48 @@
       .catch(function () { renderLogin(""); });
   }
 
+  // ------------------------------------------------------- 새 버전 알림
+  // 대시보드를 오래 열어 두면 업데이트가 배포돼도 예전 화면이 계속 돌아요.
+  // 5분마다(그리고 화면으로 돌아올 때) app.js를 다시 받아 처음 받은 것과 다르면 새로고침 띠를 띄웁니다.
+  var VERSION_CHECK_MS = 5 * 60 * 1000;
+  var loadedBuild = null;
+  function textHash(text) {
+    var hash = 0;
+    for (var i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    return text.length + ":" + hash;
+  }
+  function fetchBuild() {
+    return fetch("app.js?check=" + Date.now(), { cache: "no-store" })
+      .then(function (response) { return response.ok ? response.text() : null; })
+      .then(function (text) { return text ? textHash(text) : null; })
+      .catch(function () { return null; });
+  }
+  function showUpdateBar() {
+    if (document.getElementById("update-bar")) return;
+    var bar = document.createElement("div");
+    bar.id = "update-bar";
+    bar.className = "update-bar";
+    bar.setAttribute("role", "status");
+    var label = document.createElement("span");
+    label.textContent = "대시보드가 업데이트됐어요.";
+    bar.appendChild(label);
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "새로고침";
+    button.addEventListener("click", function () { window.location.reload(); });
+    bar.appendChild(button);
+    document.body.appendChild(bar);
+  }
+  function checkVersion() {
+    fetchBuild().then(function (build) {
+      if (!build) return;
+      if (loadedBuild === null) loadedBuild = build;
+      else if (build !== loadedBuild) showUpdateBar();
+    });
+  }
+  checkVersion();
+  setInterval(checkVersion, VERSION_CHECK_MS);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVersion(); });
+
   boot();
 })();
