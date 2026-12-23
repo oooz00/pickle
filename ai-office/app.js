@@ -339,9 +339,9 @@
     els.roomInput.placeholder = everyone
       ? "네오·테오·Claude·유일에게 한 번에 보냅니다. 각자 따로 답해요."
       : meeting
-      ? "주제를 적으면 테오가 먼저 답하고 네오가 이어받아 " + state.turns + "턴 회의를 합니다."
+      ? "주제를 적으면 테오→네오→하이브→유일 차례로 " + state.turns + "턴 회의를 합니다. @이름을 둘 이상 쓰면 그 사람들끼리만 해요."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
-    if (!everyone) els.roomInput.placeholder += " @서린·@유일·@네오로 콕 집어 보낼 수도 있어요.";
+    if (!everyone && !meeting) els.roomInput.placeholder += " @하이브·@유일·@네오로 콕 집어 보낼 수도 있어요.";
     if (state.room && state.room !== "일반") els.roomInput.placeholder = "# " + state.room + " · " + els.roomInput.placeholder;
     if (everyone) {
       status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
@@ -565,7 +565,9 @@
     // @이름이 있으면 모드보다 먼저: 그 사람(들)에게 한 번만 보냅니다.
     // "@테오"만 있으면 원래대로(테오가 첫 차례) 둡니다.
     var mentioned = everyone ? [] : mentionTargets(text);
-    var direct = mentioned.length > 1 || (mentioned.length === 1 && mentioned[0] !== "agent-room");
+    // 회의 모드에서 @이름을 둘 이상 쓰면 그 사람들끼리만 회의합니다(안 쓰면 넷 다).
+    var seats = meeting && mentioned.length > 1 ? mentioned : [];
+    var direct = !meeting && (mentioned.length > 1 || (mentioned.length === 1 && mentioned[0] !== "agent-room"));
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
@@ -575,6 +577,7 @@
       : direct
       ? { message: text, source: mentioned[0] }
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
+    if (seats.length) body.meeting_seats = seats;
     body.room = state.room;
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
@@ -585,7 +588,9 @@
             ? "👥 모두에게 보냈어요"
             : direct
             ? "💬 " + mentioned.map(nameOf).join("·") + "에게 보냈어요"
-            : meeting ? "🤝 " + state.turns + "턴 회의를 시작했어요" : "💬 질문을 보냈어요"
+            : meeting
+            ? "🤝 " + state.turns + "턴 회의를 시작했어요" + (seats.length ? " (" + seats.map(nameOf).join("·") + ")" : "")
+            : "💬 질문을 보냈어요"
         );
         return syncRoom(true);
       })
