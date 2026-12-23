@@ -372,3 +372,9 @@ textarea.order-input{font-family:inherit}
   padding:8px 8px 8px 16px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .update-bar button{font:inherit;font-weight:700;color:#000;background:#ffd60a;border:0;border-radius:999px;
   padding:6px 14px;cursor:pointer}
+
+
+/* 결정·승인 상태 칩 */
+.decision-chip{font-size:10.5px;font-weight:700;color:#ff9f0a;background:rgba(255,159,10,.16);
+  padding:1px 7px;border-radius:999px}
+.decision-chip.is-done{color:#30d158;background:rgba(48,209,88,.16)}

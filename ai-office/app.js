@@ -749,6 +749,17 @@
         owner.textContent = "동주 직접";
         meta.appendChild(owner);
       }
+      if (options.decision) {
+        var chip = document.createElement("span");
+        chip.className = "decision-chip" + (options.decision.done ? " is-done" : "");
+        chip.textContent = options.decision.done
+          ? "✅ 승인됨" + (options.decision.at ? " · " + timeLabel(options.decision.at) : "")
+          : "⏳ 결정 대기";
+        chip.title = options.decision.done
+          ? "동주님이 이 글을 인용해 승인했어요"
+          : "동주님 결정을 기다리는 글이에요";
+        meta.appendChild(chip);
+      }
       if (options.turn) {
         var badge = document.createElement("span");
         badge.className = "turn-badge";
@@ -879,6 +890,39 @@
       });
   }
 
+  // -------------------------------------------------- 결정·승인 상태 칩
+  // 에이전트 글이 동주님 결정을 묻고 있으면 "결정 대기", 동주님이 그 글을
+  // 인용해 "승인"이라고 쓴 글이 방에 있으면 "승인됨"을 말풍선 아래에 붙입니다.
+  var DECISION_ASK = /(1안[\s\S]{0,400}2안|동주님\s*(결정|확정|선택)|결정해\s*주세요|골라\s*주세요|승인\s*(해\s*주세요|부탁|요청|필요))/;
+  function squash(text) { return String(text || "").replace(/\s+/g, " ").trim(); }
+  function approvalsOf(items) {
+    var found = [];
+    found.lastOwnerAt = "";
+    (items || []).forEach(function (item) {
+      if (item.via !== "dashboard") return;
+      if (String(item.created_at || "") > found.lastOwnerAt) found.lastOwnerAt = String(item.created_at || "");
+      var text = String(item.message || "");
+      if (!/승인/.test(text)) return;
+      var quote = /^>\s*[^:\n]{1,20}:\s*["“]([\s\S]+?)(?:…|["”])/.exec(text);
+      if (!quote) return;
+      var start = squash(quote[1]).slice(0, 30);
+      if (start.length >= 8) found.push({ start: start, at: item.created_at });
+    });
+    return found;
+  }
+  // "결정 대기"는 동주님이 그 뒤로 아무 글도 안 쓴 물음에만 붙입니다.
+  // 말로 이미 답한 옛 물음까지 대기로 보이면 오히려 헷갈려서요.
+  function decisionOf(text, approvals, at) {
+    var flat = squash(text);
+    if (!flat) return null;
+    for (var i = 0; i < approvals.length; i += 1) {
+      var idx = flat.indexOf(approvals[i].start);
+      if (idx >= 0 && idx <= 20) return { done: true, at: approvals[i].at };
+    }
+    if (String(at || "") <= String(approvals.lastOwnerAt || "")) return null;
+    return DECISION_ASK.test(flat) ? { done: false } : null;
+  }
+
   function renderRoom(items) {
     els.roomFeed.innerHTML = "";
     if (state.roomHasMore && items && items.length && !state.archive) {
@@ -899,6 +943,7 @@
     // 릴레이 보관 상한(100개)에 걸리면 브로드캐스트 원본(done·acked)이
     // 복사본보다 먼저 잘려 나갑니다. 원본이 없는 복사본은 첫 번째 것만
     // 원글 말풍선으로 그려야 하이브·네오 글이 방에서 사라지지 않습니다.
+    var approvals = approvalsOf(items);
     var presentIds = {};
     items.forEach(function (item) { presentIds[item.id] = true; });
     var shownOrphanParents = {};
@@ -933,6 +978,7 @@
             meta: true,
             // 릴레이가 "대시보드에서 보냄"으로 기록한 글에만 붙습니다. 에이전트가 옮겨 쓴 "승인" 글과 구분돼요.
             owner: item.via === "dashboard",
+            decision: author ? decisionOf(body, approvals, item.created_at) : null,
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
             deleteId: state.deleteEnabled ? item.id : "",
@@ -948,6 +994,7 @@
             face: faceOf(item.source),
             text: item.reply,
             meta: true,
+            decision: decisionOf(item.reply, approvals, item.replied_at || item.created_at),
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.replied_at),
             // 질문 말풍선이 없는 항목(회의 중간 턴, 모두에게 보낸 글의 사본)은 답 옆에 둡니다.
