@@ -422,7 +422,7 @@
       : meeting
       ? "주제를 적으면 테오→네오→듀엣→유일 차례로 " + state.turns + "턴 회의를 합니다. @이름을 둘 이상 쓰면 그 사람들끼리만, 한 명만 쓰면 그 사람에게 바로 물어봐요."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
-    if (!everyone && !meeting) els.roomInput.placeholder += " @듀엣·@유일·@네오·@희재로 콕 집어 보낼 수도 있어요. @하이브는 노트북을 켜면 읽어요.";
+    if (!everyone && !meeting) els.roomInput.placeholder += " @듀엣·@유일·@네오·@희재로 콕 집어 보낼 수도 있어요. @하이브는 노트북이 먼저 받고, 5분 동안 답이 없으면 클로드 앱이 대신 답해요.";
     renderOptions();
     if (state.room && state.room !== "일반") els.roomInput.placeholder = "# " + state.room + " · " + els.roomInput.placeholder;
     if (everyone) {
@@ -1924,7 +1924,11 @@
       return who + "읽음 · 답 쓰는 중";
     }
     if (item.seen_at) return "읽음 · 답 기다리는 중";
-    if (item.source === "hive") return "노트북을 켜면 하이브가 읽어요";
+    if (item.source === "hive") {
+      // 릴레이는 노트북이 5분 조용하면 클로드 앱에 알립니다(HIVE_AWAY_SECONDS).
+      var asked = (Date.parse(state.serverTime || "") || Date.now()) - Date.parse(item.created_at || "");
+      return asked < 5 * 60000 ? "노트북을 먼저 기다려요 · 5분 뒤엔 클로드 앱 차례" : "노트북이 조용하면 클로드 앱이 대신 답해요";
+    }
     var last = state.presence && (state.presence[item.source] ||
       (item.source === "pickle" ? null : state.presence.muse));
     return last ? "아직 안 읽음" : "아직 안 읽음 · 확인 기록 없음";
@@ -2441,7 +2445,7 @@
         wrap.appendChild(name);
         var bubble = document.createElement("div");
         bubble.className = "bubble " + sideOf(item.source) + " typing";
-        bubble.textContent = item.source === "hive" && !item.claimed_by ? "노트북을 켜면 답해요" : "생각 중…";
+        bubble.textContent = item.source === "hive" && !item.claimed_by ? "답을 기다리는 중…" : "생각 중…";
         wrap.appendChild(bubble);
         var stateLine = document.createElement("span");
         stateLine.className = "typing-state";
