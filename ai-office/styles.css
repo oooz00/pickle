@@ -453,3 +453,17 @@ textarea.order-input{font-family:inherit}
   .plan-btn{min-height:42px}
   .plan-note-input{font-size:16px}
 }
+
+/* 2026-12-25 신기능: 합의안 배너·주간 점검/작업판·검색·참가자 칩·방 글 수 */
+.plan-banner{display:block;width:calc(100% - 24px);margin:8px 12px;padding:12px;border:0;border-radius:14px;background:#fff3e0;color:#8a4b00;font-weight:700;text-align:left;box-sizing:border-box}
+.board-extra{padding:8px 2px 2px}.board-extra-line{margin:4px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.room-count{display:block;font-size:11px;opacity:.75;font-weight:400}
+.room-fresh{background:#ff9500;color:#fff}
+.room-search-row{display:flex;gap:8px;margin:8px 0;box-sizing:border-box}
+.room-search{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.15);box-sizing:border-box}
+.room-search-results{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.search-hit{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);overflow-wrap:anywhere}
+.seat-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.seat-label,.seat-note{font-size:12px;opacity:.75}
+.seat-chip{padding:7px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.15);background:transparent}
+.seat-chip.is-on{background:#007aff;color:#fff;border-color:#007aff}
