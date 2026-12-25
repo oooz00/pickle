@@ -128,6 +128,7 @@
     roomFeed: $("room-feed"),
     roomPresence: $("room-presence"),
     pendingBar: $("pending-bar"),
+    stalledBar: $("stalled-bar"),
     roomSync: $("room-sync"),
     roomClear: $("room-clear"),
     roomRestore: $("room-restore"),
@@ -1405,9 +1406,66 @@
         if (data && data.pending) {
           state.pendingSignal = data.pending;
           renderPendingBar();
+          checkStalled();
         }
       })
       .catch(function () {});
+  }
+
+  // -------------------------------------------------- 멈춘 AI 알림
+  // 스스로 글을 확인하러 오는 AI가 20분 넘게 안 읽으면 띄웁니다. 앱이 꺼졌거나 토큰이 떨어졌을 때예요.
+  // 하이브(노트북을 켤 때만 읽음)와 듀엣(읽음 기록을 남기지 않음)은 보지 않습니다.
+  var STALLED_AFTER_MS = 20 * 60 * 1000;
+  var STALLED_CHECK_MS = 3 * 60 * 1000;
+  var STALLED_SEATS = [
+    { sources: ["codex"], name: "유일" },
+    { sources: ["agent-room", "web"], name: "테오" },
+    { sources: ["pickle"], name: "네오" },
+  ];
+  var stalledCheckedAt = 0;
+
+  function stalledSeats(items, presence, serverTime) {
+    var now = Date.parse(serverTime || "");
+    if (isNaN(now)) return [];
+    return STALLED_SEATS.map(function (seat) {
+      var unread = (items || []).filter(function (item) {
+        return item.status === "pending" && seat.sources.indexOf(item.source) !== -1 &&
+          !item.seen_at && !item.claimed_by && !isNaN(Date.parse(item.created_at));
+      });
+      var oldest = Math.min.apply(null, unread.map(function (item) { return Date.parse(item.created_at); }));
+      // 그 사이 확인하러 온 적이 있으면 멈춘 것이 아닙니다.
+      var awake = seat.sources.some(function (source) {
+        return now - Date.parse((presence || {})[source] || "") < STALLED_AFTER_MS;
+      });
+      if (!unread.length || awake || now - oldest < STALLED_AFTER_MS) return null;
+      return { name: seat.name, count: unread.length, minutes: Math.floor((now - oldest) / 60000) };
+    }).filter(Boolean);
+  }
+
+  // 방마다 따로 받으면 다른 방에 밀린 글을 놓치므로 전체를 봅니다. 대기 글이 있을 때만, 3분에 한 번 받습니다.
+  function checkStalled() {
+    var pending = state.pendingSignal || {};
+    var waiting = STALLED_SEATS.some(function (seat) {
+      return seat.sources.some(function (source) { return Number(pending[source]) > 0; });
+    });
+    if (!waiting) { stalledCheckedAt = 0; renderStalled([]); return; }
+    if (Date.now() - stalledCheckedAt < STALLED_CHECK_MS) return;
+    stalledCheckedAt = Date.now();
+    api("/api/agent-chat/feed?limit=500")
+      .then(function (data) { renderStalled(stalledSeats(data.items, data.presence, data.server_time)); })
+      .catch(function () { stalledCheckedAt = 0; });
+  }
+
+  function renderStalled(list) {
+    if (!els.stalledBar) return;
+    var text = list.map(function (seat) {
+      var hours = Math.floor(seat.minutes / 60);
+      return seat.name + " " + (hours ? hours + "시간째" : seat.minutes + "분째");
+    }).join(" · ");
+    // 휴대폰에서 대화를 가리지 않게 한 줄로 둡니다.
+    text = text ? "⚠️ " + text + " 글을 안 읽어요. 앱 확인" : "";
+    if (els.stalledBar.textContent !== text) els.stalledBar.textContent = text;
+    els.stalledBar.classList.toggle("hidden", !text);
   }
 
   function renderPendingBar() {
