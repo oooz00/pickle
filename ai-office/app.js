@@ -1,7 +1,7 @@
 /* AI 비서실 대시보드
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
  * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
- * - 에이전트 채팅방: 28초마다 피드 동기화, 5인 말풍선(나·네오·테오·Claude·유일), 회의 n/N 배지
+ * - 에이전트 채팅방: 28초마다 피드 동기화, 말풍선(나·네오·테오·듀엣·유일·하이브), 회의 n/N 배지
  * - 상단 진행 현황: 피드에서 현재 회의/작업의 단계·진행률·멤버 상태 계산 (추가 폴링 없음)
  * - 표준 발주서: 한 장 양식 시트에서 채워 입력창에 넣기 / 빈 양식 복사
  */
@@ -31,18 +31,19 @@
 
   // 상단 진행 현황의 단계 칩
   var BOARD_STAGES = ["발주", "릴레이", "교차검증", "합의/완료"];
-  // 멤버 카드 순서: 테오 · 네오 · Claude · 유일
+  // 멤버 카드 순서: 테오 · 네오 · 듀엣 · 유일 · 하이브
   var TEAM = [
     { key: "muse", name: "테오", face: "🎼" },
     { key: "pickle", name: "네오", face: "🥒" },
-    { key: "claude", name: "Claude", face: "✳️" },
+    { key: "claude", name: "듀엣", face: "✳️" },
     { key: "codex", name: "유일", face: "💠" },
+    { key: "hive", name: "하이브", face: "🐝" },
   ];
   // 표준 발주서 기본값 (Drive `테오-피클 공유/inbox/2026-12-22-표준-발주서-양식.md`와 같은 내용)
   var ORDER_ROLES_DEFAULT = [
     "1. 테오: 자료 조사 · 리서치, 출처 정리",
     "2. 네오: 초안 작성 · 실행",
-    "3. Claude: 교차 검토 · 보완안",
+    "3. 듀엣: 교차 검토 · 보완안",
     "4. 유일: 코드·문서 검증, 최종 확인",
   ].join("\n");
   var ORDER_DELIVERY_DEFAULT = "테오-피클 공유/inbox/ (또는 done/) · 파일명: YYYY-MM-DD-제목.md";
@@ -337,11 +338,11 @@
       pill.setAttribute("aria-checked", String(active));
     });
     els.roomInput.placeholder = everyone
-      ? "네오·테오·Claude·유일에게 한 번에 보냅니다. 각자 따로 답해요."
+      ? "네오·테오·듀엣·유일에게 한 번에 보냅니다. 각자 따로 답해요."
       : meeting
-      ? "주제를 적으면 테오→네오→하이브→유일 차례로 " + state.turns + "턴 회의를 합니다. @이름을 둘 이상 쓰면 그 사람들끼리만 해요."
+      ? "주제를 적으면 테오→네오→듀엣→유일 차례로 " + state.turns + "턴 회의를 합니다. @이름을 둘 이상 쓰면 그 사람들끼리만, 한 명만 쓰면 그 사람에게 바로 물어봐요."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
-    if (!everyone && !meeting) els.roomInput.placeholder += " @하이브·@유일·@네오로 콕 집어 보낼 수도 있어요.";
+    if (!everyone && !meeting) els.roomInput.placeholder += " @듀엣·@유일·@네오로 콕 집어 보낼 수도 있어요. @하이브는 노트북을 켜면 읽어요.";
     if (state.room && state.room !== "일반") els.roomInput.placeholder = "# " + state.room + " · " + els.roomInput.placeholder;
     if (everyone) {
       status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
@@ -459,15 +460,18 @@
   }
 
   // ------------------------------------------------------ 에이전트 채팅방
-  // 글 안의 @이름 → 받는 자리. "@서린 야"는 Claude 자리로, "@유일 야"는 codex 자리로 갑니다.
+  // 글 안의 @이름 → 받는 자리. "@듀엣"은 claude 자리로, "@하이브"는 hive 자리로, "@유일 야"는 codex 자리로 갑니다.
   var MENTIONS = [
     [/@(네오|피클|pickle)/i, "pickle"],
     [/@(테오|뮤즈|muse)/i, "agent-room"],
-    [/@(서린|하이브|듀엣|클로드|claude)/i, "claude"],
+    [/@(서린|듀엣|클로드|claude|duet)/i, "claude"],
+    [/@(하이브|hive)/i, "hive"],
     [/@(유일|코덱스|codex)/i, "codex"],
   ];
   var MENTION_ALL = /@(모두|전체|all)/i;
   function mentionTargets(text) {
+    // 인용한 줄("> ...") 안의 @이름은 부른 것이 아닙니다. 릴레이와 같은 규칙입니다.
+    text = String(text || "").split("\n").filter(function (line) { return !/^\s*>/.test(line); }).join("\n");
     if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex"];
     var found = [];
     MENTIONS.forEach(function (entry) {
@@ -566,8 +570,13 @@
     // "@테오"만 있으면 원래대로(테오가 첫 차례) 둡니다.
     var mentioned = everyone ? [] : mentionTargets(text);
     // 회의 모드에서 @이름을 둘 이상 쓰면 그 사람들끼리만 회의합니다(안 쓰면 넷 다).
-    var seats = meeting && mentioned.length > 1 ? mentioned : [];
-    var direct = !meeting && (mentioned.length > 1 || (mentioned.length === 1 && mentioned[0] !== "agent-room"));
+    // 하이브는 노트북을 켠 동안만 있어서 회의 차례를 맡지 않습니다. 부르면 듀엣이 대신합니다.
+    var seats = meeting && mentioned.length > 1 ? mentioned.map(function (seat) {
+      return seat === "hive" ? "claude" : seat;
+    }).filter(function (seat, at, all) { return all.indexOf(seat) === at; }) : [];
+    if (seats.length < 2) seats = [];
+    // 한 명만 부르면 회의 모드여도 그 사람에게 바로 보냅니다(처음 열면 회의 모드라 "@하이브 봐줘"가 회의가 됐음).
+    var direct = (!meeting && mentioned.length > 1) || (mentioned.length === 1 && mentioned[0] !== "agent-room");
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
@@ -663,19 +672,38 @@
   var PEOPLE = {
     pickle: { side: "pickle", name: "네오", face: "🥒" },
     muse: { side: "muse", name: "테오", face: "🎼" },
-    claude: { side: "claude", name: "Claude", face: "✳️" },
+    claude: { side: "claude", name: "듀엣", face: "✳️" },
     codex: { side: "codex", name: "유일", face: "💠" },
+    hive: { side: "hive", name: "하이브", face: "🐝" },
+    // 자리를 나누기 전, 서명이 없어 둘 중 누구인지 모르는 글
+    oldClaude: { side: "claude", name: "Claude", face: "✳️" },
     unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "🤖" },
   };
   function personOf(source) {
     if (source === "pickle") return PEOPLE.pickle;
     if (source === "claude") return PEOPLE.claude;
     if (source === "codex") return PEOPLE.codex;
+    if (source === "hive") return PEOPLE.hive;
     return PEOPLE.muse;
   }
   function sideOf(source) { return personOf(source).side; }
   function nameOf(source) { return personOf(source).name; }
   function faceOf(source) { return personOf(source).face; }
+
+  // 하이브와 듀엣이 자리를 나누기 전(릴레이 2.6.0 전)에는 둘 다 claude로 남았습니다.
+  // 그 글은 첫 줄 서명으로 가르고, 서명이 없으면 짐작하지 않고 "Claude"로 둡니다.
+  var SEATS_SPLIT_AT = Date.parse("2026-12-26T00:00:00Z");
+  function claudeOf(text, iso) {
+    var lines = String(text || "").split("\n");
+    for (var i = 0; i < lines.length; i += 1) {
+      var line = lines[i].trim();
+      if (!line || /^(>|⚠️|📦)/.test(line)) continue;
+      if (/^하이브:/.test(line)) return PEOPLE.hive;
+      if (/^Duet:/i.test(line)) return PEOPLE.claude;
+      break;
+    }
+    return Date.parse(iso || "") < SEATS_SPLIT_AT ? PEOPLE.oldClaude : PEOPLE.claude;
+  }
 
   // 말풍선 주인: 에이전트가 직접 올린 글(sender·author)은 그 에이전트 말풍선,
   // 그 외(동주님이 보낸 질문·모두에게)는 동주님("나") 말풍선입니다.
@@ -687,7 +715,8 @@
     if (!item) return null;
     var who = String(item.sender || item.author || "").toLowerCase();
     if (who === "pickle") return PEOPLE.pickle;
-    if (who === "claude") return PEOPLE.claude;
+    if (who === "claude") return claudeOf(item.message, item.created_at);
+    if (who === "hive") return PEOPLE.hive;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
     // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
@@ -812,10 +841,11 @@
     var k = String(key || "");
     if (k === "pickle") return "네오";
     if (k === "agent-room" || k === "web" || k === "muse") return "테오";
-    if (k === "claude-duet") return "Claude(Duet)";
+    if (k === "claude-duet") return "듀엣";
     if (k === "claude-theo") return "Claude(테오)";
-    if (k === "claude") return "Claude";
+    if (k === "claude") return "듀엣";
     if (k === "codex") return "유일";
+    if (k === "hive") return "하이브";
     return k;
   }
 
@@ -870,10 +900,11 @@
 
   function waitingBase(item) {
     if (item.claimed_by) {
-      var who = /^(claude-|codex$)/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
+      var who = /^(claude-|codex$|hive$)/.test(item.claimed_by) ? agentLabel(item.claimed_by) + " · " : "";
       return who + "읽음 · 답 쓰는 중";
     }
     if (item.seen_at) return "읽음 · 답 기다리는 중";
+    if (item.source === "hive") return "노트북을 켜면 하이브가 읽어요";
     var last = state.presence && (state.presence[item.source] ||
       (item.source === "pickle" ? null : state.presence.muse));
     return last ? "아직 안 읽음" : "아직 안 읽음 · 확인 기록 없음";
@@ -979,8 +1010,9 @@
   var PLAN_SEATS = {
     pickle: { name: "네오", face: "🥒", side: "pickle" },
     "agent-room": { name: "테오", face: "🎼", side: "muse" },
-    claude: { name: "Claude", face: "✳️", side: "claude" },
+    claude: { name: "듀엣", face: "✳️", side: "claude" },
     codex: { name: "유일", face: "💠", side: "codex" },
+    hive: { name: "하이브", face: "🐝", side: "hive" },
   };
   var planBusy = {};
   var planDrafts = {};
@@ -1318,11 +1350,14 @@
       }
 
       if (item.reply) {
+        var answerer = item.source === "claude"
+          ? claudeOf(item.reply, item.replied_at || item.created_at)
+          : personOf(item.source);
         els.roomFeed.appendChild(
           messageEl({
-            who: sideOf(item.source),
-            name: nameOf(item.source),
-            face: faceOf(item.source),
+            who: answerer.side,
+            name: answerer.name,
+            face: answerer.face,
             text: item.reply,
             meta: true,
             decision: decisionOf(item.reply, approvals, item.replied_at || item.created_at),
@@ -1347,7 +1382,7 @@
         wrap.appendChild(name);
         var bubble = document.createElement("div");
         bubble.className = "bubble " + sideOf(item.source) + " typing";
-        bubble.textContent = "생각 중…";
+        bubble.textContent = item.source === "hive" && !item.claimed_by ? "노트북을 켜면 답해요" : "생각 중…";
         wrap.appendChild(bubble);
         var stateLine = document.createElement("span");
         stateLine.className = "typing-state";
@@ -1381,8 +1416,9 @@
     var counts = [
       ["네오", Number(pending.pickle) || 0],
       ["테오", (Number(pending.web) || 0) + (Number(pending["agent-room"]) || 0)],
-      ["Claude", Number(pending.claude) || 0],
+      ["듀엣", Number(pending.claude) || 0],
       ["유일", Number(pending.codex) || 0],
+      ["하이브", Number(pending.hive) || 0],
     ];
     var total = counts.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
     var writing = [];
@@ -1423,6 +1459,7 @@
     if (k === "web" || k === "muse" || k === "agent-room") return "muse";
     if (k === "pickle") return "pickle";
     if (k === "codex") return "codex";
+    if (k === "hive") return "hive";
     if (k.indexOf("claude") === 0) return "claude";
     return "";
   }
@@ -1536,7 +1573,7 @@
       } else {
         work.percent = 100;
         work.stage = 3;
-        work.kind = (item.author === "claude" && !item.reply) ? "공유 · 완료" : "1회 질문 · 완료";
+        work.kind = ((item.author === "claude" || item.author === "hive") && !item.reply) ? "공유 · 완료" : "1회 질문 · 완료";
       }
       work.topic = oneLine(stripHeader(item.message), 90);
     }
@@ -1572,7 +1609,7 @@
         if (claimer === key) claimedPending = item;
         if (owner === key) pendingItem = item;
       } else {
-        var actor = teamKeyOf(item.replied_by) || (item.author === "claude" ? "claude" : owner);
+        var actor = teamKeyOf(item.replied_by) || (item.author === "claude" || item.author === "hive" ? item.author : owner);
         if (actor === key && item.source !== "room") doneItem = item;
       }
     });
