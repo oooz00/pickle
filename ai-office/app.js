@@ -943,6 +943,8 @@
     claude: { side: "claude", name: "듀엣", face: "듀" },
     codex: { side: "codex", name: "유일", face: "유" },
     hive: { side: "hive", name: "하이브", face: "하" },
+    // 노트북이 조용할 때 하이브 자리로 대신 답하는 클로드 앱. 첫 줄 서명 "하이브(…):" 으로 압니다.
+    hiveApp: { side: "hive", name: "하이브(앱)", face: "하" },
     heejai: { side: "heejai", name: "희재", face: "희" },
     seorin: { side: "seorin", name: "서린", face: "서" },
     // 자리를 나누기 전, 서명이 없어 둘 중 누구인지 모르는 글
@@ -972,10 +974,16 @@
       if (!line || /^(>|⚠️|📦)/.test(line)) continue;
       if (/^서린:/.test(line)) return PEOPLE.seorin;
       if (/^하이브:/.test(line)) return PEOPLE.hive;
+      if (/^하이브\(/.test(line)) return PEOPLE.hiveApp;
       if (/^Duet:/i.test(line)) return PEOPLE.claude;
       return null;
     }
     return null;
+  }
+  // 하이브 자리에서 쓴 글: 노트북 하이브, 서린, 클로드 앱
+  function hiveOf(text) {
+    var signed = signature(text);
+    return signed === PEOPLE.seorin || signed === PEOPLE.hiveApp ? signed : PEOPLE.hive;
   }
   function claudeOf(text, iso) {
     var signed = signature(text);
@@ -986,7 +994,7 @@
   // 답한 사람
   function replierOf(item) {
     if (item.source === "claude") return claudeOf(item.reply, item.replied_at || item.created_at);
-    if (item.source === "hive" && signature(item.reply) === PEOPLE.seorin) return PEOPLE.seorin;
+    if (item.source === "hive") return hiveOf(item.reply);
     return personOf(item.source);
   }
 
@@ -1001,7 +1009,7 @@
     var who = String(item.sender || item.author || "").toLowerCase();
     if (who === "pickle") return PEOPLE.pickle;
     if (who === "claude") return claudeOf(item.message, item.created_at);
-    if (who === "hive") return signature(item.message) === PEOPLE.seorin ? PEOPLE.seorin : PEOPLE.hive;
+    if (who === "hive") return hiveOf(item.message);
     if (who === "heejai") return PEOPLE.heejai;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
