@@ -91,12 +91,13 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:var(--material);backdrop-filter:blur(24px) saturate(180%);
   -webkit-backdrop-filter:blur(24px) saturate(180%);border-top:1px solid var(--line);margin-top:auto}
-.composer textarea{width:100%;resize:none;border:1px solid var(--line-strong);border-radius:18px;
+.composer textarea{width:100%;resize:none;border:1px solid var(--line-strong);border-radius:22px;
+  field-sizing:content;min-height:72px;max-height:min(240px,34dvh);overflow-y:auto;overscroll-behavior:contain;flex:none;
   padding:12px 14px;font-size:15px;line-height:1.5;background:var(--fill-2);outline:none;
   transition:border-color .15s ease,box-shadow .15s ease}
 .composer textarea::placeholder{color:var(--faint)}
 .composer textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(10,132,255,.2)}
-.composer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
+.composer-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-height:38px}
 .status-line{font-size:12px;color:var(--muted);min-height:16px;flex:1;min-width:0}
 .send{border:0;border-radius:999px;padding:10px 20px;background:var(--accent);color:var(--accent-ink);
   font-weight:600;font-size:14px;cursor:pointer;flex:none;transition:filter .15s ease,transform .1s ease}
@@ -229,7 +230,7 @@ textarea.order-input{font-family:inherit}
   .bubble-wrap{max-width:86%}
   .bubble{padding:9px 13px;font-size:14.5px;border-radius:18px}
   .composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-  .composer textarea{font-size:16px;padding:11px 13px;border-radius:16px}
+  .composer textarea{font-size:16px;padding:11px 14px}
   .send{min-height:44px;padding:10px 22px}
   .mode,.pill{min-height:38px}
   .mode-row{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -586,7 +587,7 @@ button.file-chip:hover{text-decoration:underline}
 .pick-chip.is-busy{opacity:.6}
 .chip-x{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:4px 2px 4px 6px;color:inherit}
 .composer-tools{display:flex;gap:6px;flex:none}
-.composer-room .composer-row .status-line{flex:1;min-width:0}
+.composer-row .status-line{flex:1;min-width:0;align-self:center}
 .composer-room{position:relative}
 .icon-button.is-on{background:var(--red);color:#fff}
 .mention-pop{position:absolute;left:16px;bottom:100%;z-index:6;display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:16px;background:var(--material-strong);border:1px solid var(--line);box-shadow:0 10px 30px rgba(70,86,130,.22)}
@@ -621,3 +622,4 @@ button.file-chip:hover{text-decoration:underline}
 .act-btn.menu-btn svg{stroke-width:3.2}
 @media (hover:none){.msg-menu,.thread-sheet{align-items:flex-end;padding:0}.msg-menu .sheet-card,.thread-sheet .sheet-card{max-width:560px;border-radius:24px 24px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.menu-row{padding:10px 8px;font-size:16px}}
 .sheet-card:focus{outline:none}
+@media (max-height:640px){.composer textarea{max-height:26dvh}}
