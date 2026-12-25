@@ -1227,6 +1227,25 @@
       });
   }
 
+  // 붙인 그림은 말풍선 아래에 바로 보여 줍니다. 한 번 받은 그림은 다시 받지 않습니다.
+  var pictures = {};
+  function showPicture(chip, file) {
+    var image = el("img", "chat-picture");
+    image.alt = fileName(file);
+    image.addEventListener("click", function () { openFile(file); });
+    // 그림이 늦게 떠서 키가 커져도, 맨 아래를 보던 중이면 따라 내려갑니다.
+    image.addEventListener("load", function () { if (atBottom) toBottom(); });
+    pictures[file.path] = pictures[file.path] || api("/api/agent-chat/file?path=" + encodeURIComponent(file.path)).then(function (data) {
+      var bytes = Uint8Array.from(atob(data.content), function (c) { return c.charCodeAt(0); });
+      return URL.createObjectURL(new Blob([bytes], { type: data.type }));
+    });
+    pictures[file.path].then(function (url) {
+      image.src = url;
+      chip.parentNode.insertBefore(image, chip);
+      chip.classList.add("hidden");
+    }).catch(function () { delete pictures[file.path]; });   // 못 받으면 파일 이름만 남습니다.
+  }
+
   // -------------------------------------------------- 읽어주기
   var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   var speaking = "";
@@ -1425,6 +1444,7 @@
   }
 
   // -------------------------------------------------- 보던 자리 지키기
+  var atBottom = true;
   function nearBottom() { return els.roomFeed.scrollHeight - els.roomFeed.scrollTop - els.roomFeed.clientHeight < 90; }
   function toBottom() {
     els.roomFeed.scrollTop = els.roomFeed.scrollHeight;
@@ -1626,17 +1646,25 @@
   }
 
   // 방 위쪽 공지 한 줄과, 그 글로 가기
+  function flashRow(row) {
+    row.scrollIntoView({ block: "center" });
+    row.classList.add("is-found");
+    setTimeout(function () { row.classList.remove("is-found"); }, 1800);
+  }
   function jumpTo(room, id, part) {
     if (room !== state.room || !roomVisible()) openRoom(room);
     var tries = 0;
+    var older = false;
     var timer = setInterval(function () {
       var row = document.querySelector('.feed .msg[data-key="' + id + ":" + part + '"]');
-      if (row) {
-        row.scrollIntoView({ block: "center" });
-        row.classList.add("is-found");
-        setTimeout(function () { row.classList.remove("is-found"); }, 1800);
-      } else if ((tries += 1) > 12) toast("오래된 글이에요. 맨 위 '이전 글 더 보기'를 눌러 주세요");
-      if (row || tries > 12) clearInterval(timer);
+      if (row) flashRow(row);
+      else if ((tries += 1) > 40) toast("보관함으로 넘어간 글이라 화면에는 없어요");
+      else if (!older && state.roomHasMore && state.roomItemsFor === state.room && document.querySelector(".feed .msg")) {
+        older = true;   // 화면에 받아 둔 것보다 오래된 글이면 끝까지 받아서 찾습니다.
+        state.roomLimit = ROOM_PAGE_MAX;
+        syncRoom(true, { keepScroll: true });
+      }
+      if (row || tries > 40) clearInterval(timer);
     }, 200);
   }
   function renderPin() {
@@ -1747,6 +1775,7 @@
         chip.addEventListener("click", function () { openFile(file); });
       }
       column.appendChild(chip);
+      if (file && file.path && /\.(png|jpe?g|gif|webp)$/i.test(file.path)) showPicture(chip, file);
     });
 
     if (options.meta) {
@@ -2678,6 +2707,60 @@
     return text || "최근 작업";
   }
 
+  // 멤버를 누르면: 지금 상태, 기다리는 글, 최근에 쓴 글, 말 걸기
+  function openMember(agent, items) {
+    var info = teamStatus(agent, items);
+    var mine = [];
+    var waits = [];
+    items.forEach(function (item) {
+      if (agent.key !== "mac" && item.status === "pending" && teamKeyOf(item.source) === agent.key) waits.push({ item: item, part: item.parent_id ? "" : "m", text: stripHeader(item.message) || item.message, at: item.created_at });
+      var speaker = speakerOf(item);
+      if (!item.parent_id && !(item.meeting_id && Number(item.turn_index || 1) > 1) && (speaker ? speaker.side === agent.key : agent.key === "mac")) mine.push({ item: item, part: "m", text: stripHeader(item.message) || item.message, at: item.created_at });
+      if (item.reply && replierOf(item).side === agent.key) mine.push({ item: item, part: "r", text: item.reply, at: item.replied_at || item.created_at });
+    });
+    mine.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    var sheet = openSheet(agent.name, "msg-menu");
+    var head = el("div", "menu-head");
+    head.appendChild(face(agent.key, agent.face, ""));
+    var about = el("div", "menu-about");
+    about.appendChild(el("b", "", agent.name));
+    about.appendChild(el("span", "menu-time", info.label + (info.time ? " " + info.time : "")));
+    about.appendChild(el("p", "", agent.role));
+    head.appendChild(about);
+    sheet.card.appendChild(head);
+    function list(title, posts) {
+      if (!posts.length) return;
+      sheet.card.appendChild(el("h3", "member-list-title", title));
+      posts.forEach(function (post) {
+        var row = el("button", "menu-row queue-row");
+        row.type = "button";
+        row.appendChild(el("b", "", "# " + roomOf(post.item) + " · " + dayLabel(post.at)));
+        row.appendChild(el("span", "", squash(post.text).slice(0, 110)));
+        row.addEventListener("click", function () {
+          sheet.close();
+          if (post.part) jumpTo(roomOf(post.item), post.item.id, post.part); else openRoom(roomOf(post.item));
+        });
+        sheet.card.appendChild(row);
+      });
+    }
+    if (MENTION_NAMES.some(function (entry) { return entry[0] === agent.name; })) {
+      var talk = el("button", "send member-talk", "@" + agent.name + " 말 걸기");
+      talk.type = "button";
+      talk.addEventListener("click", function () {
+        sheet.close();
+        if (!roomVisible()) openRoom(state.room);
+        if (els.roomInput.value.indexOf("@" + agent.name) === -1) els.roomInput.value = "@" + agent.name + " " + els.roomInput.value;
+        saveDraft();
+        els.roomInput.focus();
+      });
+      sheet.card.appendChild(talk);
+    }
+    list("답을 기다리는 글 " + waits.length, waits.slice(-3).reverse());
+    list("최근에 쓴 글", mine.slice(0, 5));
+    if (!waits.length && !mine.length) sheet.card.appendChild(el("p", "outputs-empty", "아직 올린 글이 없어요."));
+    sheet.card.focus();
+  }
+
   function teamStatus(agent, items) {
     var key = agent.key;
     var claimed = null;
@@ -2716,7 +2799,9 @@
     els.memberGrid.innerHTML = "";
     TEAM.forEach(function (agent) {
       var info = teamStatus(agent, items);
-      var card = el("div", "glass member is-" + info.state);
+      var card = el("button", "glass member is-" + info.state);
+      card.type = "button";
+      card.addEventListener("click", function () { openMember(agent, items || []); });
       card.title = agent.name + " · " + info.label + (info.title ? " · " + info.title : "");
       var head = el("div", "member-head");
       head.appendChild(face(agent.key, agent.face, "has-dot"));
@@ -2746,7 +2831,7 @@
         var key = (file && file.path) || fileName(file);
         if (!key || seen[key]) return;
         seen[key] = true;
-        files.push({ name: fileName(file), item: item });
+        files.push({ name: fileName(file), item: item, path: file && file.path });
       });
     });
     els.outputs.innerHTML = "";
@@ -2759,7 +2844,8 @@
       row.type = "button";
       row.appendChild(el("b", "", file.name));
       row.appendChild(el("span", "", "# " + roomOf(file.item) + " · " + dayLabel(file.item.created_at)));
-      row.addEventListener("click", function () { openRoom(roomOf(file.item)); });
+      row.title = file.path ? "눌러서 열기" : "";
+      row.addEventListener("click", function () { if (file.path) openFile(file); else openRoom(roomOf(file.item)); });
       els.outputs.appendChild(row);
     });
   }
@@ -2896,21 +2982,37 @@
   }
 
   function searchAllRooms() {
-    var q = (els.roomSearch.value || "").trim();
+    var q = squash(els.roomSearch.value).toLowerCase();
     if (!q) return;
     els.roomSearchResults.classList.remove("hidden");
     els.roomSearchResults.textContent = "검색 중…";
     api("/api/agent-chat/feed?limit=500").then(function (data) {
-      var hits = (data.items || []).filter(function (x) {
-        return (String(x.message || "") + String(x.reply || "")).indexOf(q) !== -1;
-      }).slice(-20).reverse();
+      var hits = [];
+      (data.items || []).forEach(function (x) {
+        // 모두에게 보낸 글의 사본과 회의 중간 전달문은 화면에 말풍선이 없으니 답만 찾습니다.
+        var quiet = x.parent_id || (x.meeting_id && Number(x.turn_index || 1) > 1);
+        [["m", quiet ? "" : stripHeader(x.message) || x.message], ["r", x.reply]].forEach(function (one) {
+          var text = squash(one[1]);
+          var at = text.toLowerCase().indexOf(q);
+          if (at < 0) return;
+          var by = one[0] === "r" ? replierOf(x) : speakerOf(x) || { name: "나" };
+          var from = Math.max(0, at - 25);
+          hits.push({ item: x, part: one[0], label: "# " + roomOf(x) + " · " + by.name + " · " + dayLabel(one[0] === "r" ? x.replied_at : x.created_at),
+            text: (from ? "…" : "") + text.slice(from, from + 110), size: q.length, at: at - from + (from ? 1 : 0) });
+        });
+      });
+      hits = hits.slice(-30).reverse();
       els.roomSearchResults.innerHTML = "";
       if (!hits.length) { els.roomSearchResults.textContent = "찾은 글이 없어요"; return; }
       hits.forEach(function (x) {
         var row = document.createElement("button");
         row.type = "button"; row.className = "search-hit";
-        row.textContent = "# " + roomOf(x) + " · " + oneLine(stripHeader(x.message) || x.reply, 70);
-        row.addEventListener("click", function () { els.searchBox.classList.add("hidden"); openRoom(roomOf(x)); });
+        row.appendChild(el("b", "", x.label));
+        var line = el("span", "", x.text.slice(0, x.at));
+        line.appendChild(el("mark", "", x.text.slice(x.at, x.at + x.size)));
+        line.appendChild(document.createTextNode(x.text.slice(x.at + x.size)));
+        row.appendChild(line);
+        row.addEventListener("click", function () { els.searchBox.classList.add("hidden"); jumpTo(roomOf(x.item), x.item.id, x.part); });
         els.roomSearchResults.appendChild(row);
       });
     }).catch(function (error) {
@@ -3134,9 +3236,22 @@
     });
   });
   window.addEventListener("dragleave", function (event) { if (!event.relatedTarget) els.roomPanel.classList.remove("is-drop"); });
+  // 인용을 누르면 원래 글로 갑니다.
+  els.roomFeed.addEventListener("click", function (event) {
+    var quote = event.target.closest(".md-quote");
+    if (!quote || event.target.closest("a")) return;
+    var said = /^[^:]{1,20}:\s*["“](.{6,}?)(?:…|["”]?$)/.exec(squash(quote.textContent));
+    if (!said) return;
+    var here = quote.closest(".msg");
+    var rows = Array.prototype.slice.call(els.roomFeed.querySelectorAll(".msg[data-key]"));
+    var from = rows.slice(0, rows.indexOf(here)).filter(function (row) {
+      var bubble = row.querySelector(".bubble");
+      return bubble && squash(bubble.textContent).replace(/[\s*`#>_-]/g, "").indexOf(said[1].replace(/[\s*`#>_-]/g, "").slice(0, 40)) !== -1;
+    }).pop();
+    if (from) flashRow(from); else toast("원래 글이 이 화면에 없어요");
+  });
   els.newBadge.addEventListener("click", toBottom);
   // 맨 아래를 보던 중이면 입력창이 커져도 마지막 글이 가려지지 않게 따라 내려갑니다.
-  var atBottom = true;
   els.roomFeed.addEventListener("scroll", function () {
     atBottom = nearBottom();
     if (atBottom) els.newBadge.classList.add("hidden");
