@@ -596,11 +596,11 @@
       row.setAttribute("aria-current", room.name === state.room ? "true" : "false");
       row.appendChild(el("span", "room-face" + (room.name === DEFAULT_ROOM ? " is-default" : ""), room.name === DEFAULT_ROOM ? "일" : "#"));
       var main = el("span", "room-main");
-      var title = el("span", "room-name", room.name);
-      if (room.pending) title.appendChild(el("i", "live-dot"));
-      main.appendChild(title);
-      main.appendChild(el("span", "room-preview" + (room.pending ? " is-waiting" : ""),
-        room.pending ? "답변 대기 " + room.pending + "건…" : previewOf(room.name)));
+      main.appendChild(el("span", "room-name", room.name));
+      var preview = el("span", "room-preview" + (room.pending ? " is-waiting" : ""),
+        room.pending ? "답변 대기 " + room.pending + "건…" : previewOf(room.name));
+      if (room.pending) preview.insertBefore(el("i", "live-dot"), preview.firstChild);
+      main.appendChild(preview);
       if (typeof room.count === "number") {
         var meter = el("span", "room-meter", "메시지 " + room.count + "/300");
         var bar = el("span", "meter");
@@ -866,7 +866,7 @@
     seorin: { side: "seorin", name: "서린", face: "서" },
     // 자리를 나누기 전, 서명이 없어 둘 중 누구인지 모르는 글
     oldClaude: { side: "claude", name: "Claude", face: "C" },
-    unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "?" },
+    unknownAgent: { side: "unknown", name: "이름을 안 적은 AI", face: "AI" },
   };
   function personOf(source) {
     if (source === "pickle") return PEOPLE.pickle;
@@ -925,7 +925,7 @@
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
     // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
-    if (item.via === "agent") return PEOPLE.unknownAgent;
+    if (item.via === "agent") return who ? { side: "unknown", name: item.sender || item.author, face: "AI" } : PEOPLE.unknownAgent;
     if (
       item.source === "room" &&
       Array.isArray(item.recipients) &&
@@ -1072,18 +1072,24 @@
   function renderPresence(presence, nowIso) {
     if (!els.roomPresence) return;
     els.roomPresence.innerHTML = "";
-    var keys = Object.keys(presence || {}).sort();
-    if (!keys.length) return;
+    // 한 사람이 열쇠를 둘 쓰기도 합니다(claude·claude-duet은 둘 다 듀엣). 이름마다 가장 최근 것만 남깁니다.
+    var latest = {};
+    Object.keys(presence || {}).sort().forEach(function (key) {
+      var name = agentLabel(key);
+      if (!latest[name] || Date.parse(presence[key]) > Date.parse(latest[name])) latest[name] = presence[key];
+    });
+    var names = Object.keys(latest);
+    if (!names.length) return;
     var head = document.createElement("span");
     head.textContent = "마지막 확인";
     els.roomPresence.appendChild(head);
-    keys.forEach(function (key) {
+    names.forEach(function (name) {
       var chip = document.createElement("span");
       var who = document.createElement("span");
       who.className = "who";
-      who.textContent = agentLabel(key);
+      who.textContent = name;
       chip.appendChild(who);
-      var age = agoLabel(presence[key], nowIso);
+      var age = agoLabel(latest[name], nowIso);
       chip.appendChild(document.createTextNode(" " + age));
       if (/시간 전$/.test(age)) chip.className = "stale";
       els.roomPresence.appendChild(chip);
