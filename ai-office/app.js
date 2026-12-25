@@ -38,7 +38,7 @@
   var TEAM = [
     { key: "pickle", name: "네오", face: "네", role: "실행·서버·대시보드" },
     { key: "muse", name: "테오", face: "테", role: "총무·판단·글쓰기" },
-    { key: "seorin", name: "서린", face: "서", role: "코드 구현", idle: "하이브방에서 일해요" },
+    { key: "seorin", name: "서린", face: "서", role: "코드 구현" },
     { key: "hive", name: "하이브", face: "하", role: "교차검증" },
     { key: "codex", name: "유일", face: "유", role: "코드 리뷰·검증" },
     { key: "mac", name: "MAC", face: "M", role: "지휘관 · 결정" },
@@ -546,16 +546,18 @@
   var MENTIONS = [
     [/@(네오|피클|pickle)/i, "pickle"],
     [/@(테오|뮤즈|muse)/i, "agent-room"],
-    [/@(서린|듀엣|클로드|claude|duet)/i, "claude"],
+    [/@(듀엣|클로드|claude|duet)/i, "claude"],
     [/@(하이브|hive)/i, "hive"],
     [/@(유일|코덱스|codex)/i, "codex"],
     [/@(희재|제미나이|heejai|gemini)/i, "heejai"],
+    // 서린(회사 계정 클로드 코드)은 12-25부터 자기 자리가 있습니다.
+    [/@(서린|seorin)/i, "seorin"],
   ];
   var MENTION_ALL = /@(모두|전체|all)/i;
   function mentionTargets(text) {
     // 인용한 줄("> ...") 안의 @이름은 부른 것이 아닙니다. 릴레이와 같은 규칙입니다.
     text = String(text || "").split("\n").filter(function (line) { return !/^\s*>/.test(line); }).join("\n");
-    if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex", "heejai"];
+    if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex", "heejai", "seorin"];
     var found = [];
     MENTIONS.forEach(function (entry) {
       if (entry[0].test(text)) found.push(entry[1]);
@@ -818,7 +820,7 @@
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
-      ? { message: text, targets: ["pickle", "agent-room", "claude", "codex", "heejai"] }
+      ? { message: text, targets: ["pickle", "agent-room", "claude", "codex", "heejai", "seorin"] }
       : direct && mentioned.length > 1
       ? { message: text, targets: mentioned }
       : direct
@@ -957,6 +959,7 @@
     if (source === "codex") return PEOPLE.codex;
     if (source === "hive") return PEOPLE.hive;
     if (source === "heejai") return PEOPLE.heejai;
+    if (source === "seorin") return PEOPLE.seorin;
     return PEOPLE.muse;
   }
   function sideOf(source) { return personOf(source).side; }
@@ -966,7 +969,7 @@
   // 하이브와 듀엣이 자리를 나누기 전(릴레이 2.6.0 전)에는 둘 다 claude로 남았습니다.
   // 그 글은 첫 줄 서명으로 가르고, 서명이 없으면 짐작하지 않고 "Claude"로 둡니다.
   var SEATS_SPLIT_AT = Date.parse("2026-12-26T00:00:00Z");
-  // 서린은 릴레이 자리가 없어 하이브(또는 예전처럼 듀엣) 자리로 올리고 첫 줄에 "서린:"을 답니다.
+  // 서린은 12-25 전에는 자리가 없어 하이브 자리로 올리고 첫 줄에 "서린:"을 달았습니다(그 글도 서린으로 보입니다).
   function signature(text) {
     var lines = String(text || "").split("\n");
     for (var i = 0; i < lines.length; i += 1) {
@@ -1011,6 +1014,7 @@
     if (who === "claude") return claudeOf(item.message, item.created_at);
     if (who === "hive") return hiveOf(item.message);
     if (who === "heejai") return PEOPLE.heejai;
+    if (who === "seorin") return PEOPLE.seorin;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
     // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
@@ -1154,8 +1158,8 @@
     saveJSON(K.drafts, drafts);
     growInput(els.roomInput);
   }
-  // 답장은 그 사람에게만 갑니다. 서린은 자리가 없어 하이브에게 갑니다.
-  var REPLY_SEATS = { pickle: "pickle", muse: "agent-room", claude: "claude", codex: "codex", hive: "hive", heejai: "heejai", seorin: "hive" };
+  // 답장은 그 사람에게만 갑니다.
+  var REPLY_SEATS = { pickle: "pickle", muse: "agent-room", claude: "claude", codex: "codex", hive: "hive", heejai: "heejai", seorin: "seorin" };
   function setReply(who, name, text) {
     var flat = squash(text);
     state.reply = { name: name, seat: REPLY_SEATS[who] || "", quote: flat.length > 80 ? flat.slice(0, 80) + "…" : flat };
@@ -1352,7 +1356,7 @@
   // -------------------------------------------------- @이름 자동완성
   var MENTION_NAMES = [
     ["네오", "pickle"], ["테오", "muse"], ["듀엣", "claude"], ["유일", "codex"],
-    ["희재", "heejai"], ["하이브", "hive"], ["모두", "me"],
+    ["희재", "heejai"], ["하이브", "hive"], ["서린", "seorin"], ["모두", "me"],
   ];
   var mentionAt = 0;
   function mentionHits() {
@@ -1868,6 +1872,7 @@
     if (k === "codex") return "유일";
     if (k === "hive") return "하이브";
     if (k === "heejai") return "희재";
+    if (k === "seorin") return "서린";
     return k;
   }
 
@@ -2052,6 +2057,7 @@
     codex: { name: "유일", face: "유", side: "codex" },
     hive: { name: "하이브", face: "하", side: "hive" },
     heejai: { name: "희재", face: "희", side: "heejai" },
+    seorin: { name: "서린", face: "서", side: "seorin" },
   };
   var planBusy = {};
   var planDrafts = {};
@@ -2562,6 +2568,7 @@
       ["유일", Number(pending.codex) || 0],
       ["하이브", Number(pending.hive) || 0],
       ["희재", Number(pending.heejai) || 0],
+      ["서린", Number(pending.seorin) || 0],
     ];
     var total = counts.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
     var writing = [];
@@ -2604,6 +2611,7 @@
     if (k === "codex") return "codex";
     if (k === "hive") return "hive";
     if (k === "heejai") return "heejai";
+    if (k === "seorin") return "seorin";
     if (k.indexOf("claude") === 0) return "claude";
     return "";
   }
@@ -2954,6 +2962,7 @@
     ["hive", "교차검증"],
     ["codex", "코드 리뷰·검증"],
     ["heejai", "구글 검색·원고 대조"],
+    ["seorin", "코드 구현"],
   ];
   function renderBoardExtra(items) {
     if (!els.boardExtra) return;

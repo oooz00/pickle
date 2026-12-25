@@ -84,7 +84,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   color:var(--muted);cursor:pointer;transition:all .2s var(--spring)}
 .target.is-active{border-color:rgba(48,209,88,.5);color:var(--ink);background:var(--pickle-soft)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)} .dot-codex{background:var(--codex)} .dot-hive{background:var(--hive)} .dot-heejai{background:var(--heejai)}
+.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)} .dot-codex{background:var(--codex)} .dot-hive{background:var(--hive)} .dot-heejai{background:var(--heejai)} .dot-seorin{background:var(--seorin)}
 
 /* 입력 — 떠 있는 유리 바 */
 .composer{display:flex;flex-direction:column;gap:8px;
