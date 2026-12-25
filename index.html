@@ -343,6 +343,95 @@
     * { animation: none !important; transition: none !important; }
     .tab:active, .todo:active, .todo-ask:active, #jumpTodo:active { transform: none; }
   }
+
+
+/* === APPLE_LIQUID_GLASS_2026 === */
+
+:root {
+  color-scheme: light !important;
+  --bg: #f2f2f7 !important;
+  --bg-blur: rgba(242, 242, 247, 0.88) !important;
+  --wall: #f2f2f7 !important;
+  --surface: #ffffff !important;
+  --surface-2: #f9f9fb !important;
+  --surface-3: #e9e9ee !important;
+  --paper: #ffffff !important;
+  --paper-2: #f9f9fb !important;
+  --paper-3: #e9e9ee !important;
+  --fill: rgba(118, 118, 128, 0.12) !important;
+  --fill-2: rgba(118, 118, 128, 0.20) !important;
+  --ink: #000000 !important;
+  --ink2: #3c3c43 !important;
+  --ink-2: rgba(60, 60, 67, 0.72) !important;
+  --muted: #8e8e93 !important;
+  --accent: #007aff !important;
+  --accent-2: #0066dc !important;
+  --accent-soft: rgba(0, 122, 255, 0.10) !important;
+  --green: #007aff !important;
+  --line: rgba(60, 60, 67, 0.12) !important;
+}
+html, body {
+  background: #f2f2f7 !important;
+  background-image: none !important;
+  color: #000000 !important;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
+  letter-spacing: -0.01em;
+}
+
+header, .topbar, .top-bar, .header, .sticky-head, .nav-wrap, .tabs-wrap, .mast, .head {
+  background: rgba(242, 242, 247, 0.88) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  border-color: rgba(60, 60, 67, 0.12) !important;
+  box-shadow: none !important;
+}
+.phase, .hero-card, .stats, .card, .portrait {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+  border-radius: 16px !important;
+}
+.pill, .todo .tag, .tabs, .hero-prog .bar, .prog .bar {
+  background: rgba(118, 118, 128, 0.10) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+.tab.on, .tab.active, .pill.on, .pill.active {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: none !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10) !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+}
+button.primary, .btn-primary, .cbtn.primary, .send, .lk.prompt {
+  background: #007aff !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+}
+.hero-prog .bar i, .prog .bar i, .bar i {
+  background: #007aff !important;
+  border-radius: 999px !important;
+}
+input, select, textarea {
+  background: #ffffff !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.18) !important;
+  color: #000000 !important;
+  border-radius: 10px !important;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #007aff !important;
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18) !important;
+}
+/* === /APPLE_LIQUID_GLASS_2026 === */
+
 </style>
 </head>
 <body>
@@ -402,39 +491,39 @@
       <div class="prog"><span class="bar"><i id="todoBar"></i></span><span class="n" id="todoCount">0 / 5</span></div>
 
       <div class="todo-row">
-        <button class="todo" type="button" data-todo="newtake" aria-pressed="false">
-          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="tx"><span class="tt">뉴테이크 「닫히는 원」 내레이션·컷 생성 진행</span><span class="td"><span class="tag warm" data-due="2027-01-05T23:59:00+09:00">D-16</span>v2 각본(463음절)·샘플 완료 · 대시보드 '닫히는 원 3인칭 확정' 확인 후 1일차 생성</span></span>
-        </button>
-        <a class="todo-ask" href="prompt:뉴테이크 닫히는 원 v2 내레이션 샘플이랑 1일차 컷 생성 진행하자"><span>요청</span></a>
-      </div>
-      <div class="todo-row">
         <button class="todo" type="button" data-todo="jejubul" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="tx"><span class="tt">제주들불축제 「바람의 방애」·「소원 밭」 서명·발송</span><span class="td"><span class="tag warm" data-due="2026-12-28T18:00:00+09:00">D-4</span>오늘(12/24) 오전 riyung@korea.kr 발송 → 064-728-2753 확인 전화</span></span>
+          <span class="tx"><span class="tt">제주들불축제 `_미서명` 서명·발송 (12/27 한 세션)</span><span class="td"><span class="tag hot" data-due="2026-12-28T18:00:00+09:00">D-3</span>12/28 18:00 마감 · 「바람의 방애」·「소원 밭」 `_미서명` 준비 완료 · 확인 전화 안 함</span></span>
         </button>
-        <a class="todo-ask" href="prompt:제주들불축제 1·2안 제출 이메일 초안이랑 서명·발송 절차 보여줘"><span>요청</span></a>
+        <a class="todo-ask" href="prompt:제주들불축제 미서명 파일이랑 발송 절차 다시 보여줘"><span>요청</span></a>
       </div>
       <div class="todo-row">
-        <button class="todo" type="button" data-todo="dicapoem" aria-pressed="false">
+        <button class="todo" type="button" data-todo="ulsan" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="tx"><span class="tt">K-디카시저널 디카시 신춘문예 5편 준비</span><span class="td"><span class="tag warm" data-due="2026-12-30T23:59:00+09:00">D-6</span>12/30 마감(시각 미명시) · 12/27 발송 목표 — 다음카페 실명 가입·본인 사진 5장</span></span>
+          <span class="tx"><span class="tt">울산항 해상 벙커링 수정본·`_미서명` 발송</span><span class="td"><span class="tag warm">12/27</span>수치 오류 2건·날짜(12/25) 수정·`_미서명` 완료 · 직접 서명·동의 후 발송</span></span>
         </button>
-        <a class="todo-ask" href="prompt:K-디카시저널 디카시 신춘문예 5편 구성안이랑 촬영 가이드 보여줘"><span>요청</span></a>
+        <a class="todo-ask" href="prompt:울산항 해상 벙커링 수정본이랑 미서명 신청서 확인하자"><span>요청</span></a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="daesung" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">대성 AI영상광고 A안 40초 초안 다듬기</span><span class="td"><span class="tag">진행</span>9:16 초안(`daesung-a-draft-v1.mp4`) 완료 · 22.6초 자막·BGM·CI 교체 대기</span></span>
+        </button>
+        <a class="todo-ask" href="prompt:대성 A안 40초 초안 22.6초 자막 고치고 공모전 방에 올리자"><span>요청</span></a>
+      </div>
+      <div class="todo-row">
+        <button class="todo" type="button" data-todo="newtake" aria-pressed="false">
+          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><span class="tt">뉴테이크 「닫히는 원」 내레이션·컷 생성 진행</span><span class="td"><span class="tag" data-due="2027-01-05T23:59:00+09:00">D-11</span>1/5 23:59 마감 · v2 각본·샘플 완료 · 유료 도구·PASS·최종 제출 승인 대기</span></span>
+        </button>
+        <a class="todo-ask" href="prompt:뉴테이크 닫히는 원 다음 단계 진행하자"><span>요청</span></a>
       </div>
       <div class="todo-row">
         <button class="todo" type="button" data-todo="com2us" aria-pressed="false">
           <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="tx"><span class="tt">컴투스 「아르콘의 AI디어 어워즈」 팬아트 등록</span><span class="td"><span class="tag" data-due="2026-12-31T23:59:00+09:00">D-16</span>12/31 마감 · 시안 1·2안 및 본문 초안 완료</span></span>
+          <span class="tx"><span class="tt">컴투스 「아르콘의 AI디어 어워즈」 팬아트 등록</span><span class="td"><span class="tag warm" data-due="2026-12-31T23:59:00+09:00">D-6</span>12/31 마감 · 시안 1·2안 및 본문 초안 완료 · 게임 계정 연동·등록</span></span>
         </button>
         <a class="todo-ask" href="prompt:컴투스 아르콘의 AI디어 어워즈 팬아트 시안이랑 게시글 초안 다시 보내줘"><span>요청</span></a>
-      </div>
-      <div class="todo-row">
-        <button class="todo" type="button" data-todo="daangn" aria-pressed="false">
-          <span class="box" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.4 4.6 9 10 3.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="tx"><span class="tt">당근 아이패드 프로 M4 6건 중 문의 선택</span><span class="td"><span class="tag">선택</span>삼성역·거여·마천 인근 90~110만원대 비교 완료</span></span>
-        </button>
-        <a class="todo-ask" href="prompt:당근 아이패드 프로 M4 6건 비교 카드 다시 보여줘"><span>요청</span></a>
       </div>
       <p class="card-note">왼쪽을 누르면 완료 체크되고, 오른쪽 <b>요청</b>을 누르면 바로 채팅으로 이어져요.</p>
     </div>
@@ -442,16 +531,16 @@
     <div class="card">
       <div class="card-h"><h2>확인할 발표·추첨</h2><span class="side">이번 주</span></div>
       <div class="row">
-        <div class="main"><div class="t">리뷰노트 · 라라코스트 목동점 3만원 식사권</div><div class="s">12/19 (토) 발표 예정 · 지원 46 / 모집 10 · 체험 12/19~1/1</div></div>
-        <div class="r"><span class="pill c">12/19 발표</span></div>
+        <div class="main"><div class="t">로또 6/45 제1256회 (1255회 낙첨)</div><div class="s">예치금 20,000원 · 고정 5게임 구매완료 · 20:35 추첨, 20:50 결과 확인</div></div>
+        <div class="r"><span class="pill c">12/26 추첨</span></div>
       </div>
       <div class="row">
-        <div class="main"><div class="t">로또 6/45 제1255회 (1254회 낙첨)</div><div class="s">예치금 30,000원 · 제1255회 구매완료 (고정 5게임 구매완료) · 20:35 추첨, 20:50 결과 확인</div></div>
-        <div class="r"><span class="pill c">12/19 추첨</span></div>
+        <div class="main"><div class="t">오뚜기 2027 컵라면 바닥 응원문구 공모전</div><div class="s">12/28 발표 예정 · 최우수 6명 블루투스 헤드폰+진라면 3박스 / 우수 88명 진라면 3박스</div></div>
+        <div class="r"><span class="pill c">12/28 발표</span></div>
       </div>
       <div class="row">
-        <div class="main"><div class="t">경찰청 인권 슬로건 · 질병관리청 SNS</div><div class="s">12/18 발표 예정 — 공개 발표글 없음 · 개별 통보(문자·메일) 확인 중</div></div>
-        <div class="r"><span class="dday">확인 중</span></div>
+        <div class="main"><div class="t">[WASMA] 제1회 제주어 AI 음악 경진대회</div><div class="s">12/31 발표 예정 · 대상 300만원 · 우수상 200만원 · 장려상 100만원 · 2곡 출품</div></div>
+        <div class="r"><span class="pill c">12/31 발표</span></div>
       </div>
     </div>
     </div>
@@ -497,22 +586,22 @@
         <div class="card-h"><h2>복권·예치금</h2><span class="side">동행복권</span></div>
         <div class="asset">
           <div class="main"><div class="t">예치금</div><div class="s">다음 로또 구매에 그대로 씁니다</div></div>
-          <div class="v">30,000원</div>
+          <div class="v">20,000원</div>
         </div>
         <div class="asset">
-          <div class="main"><div class="t">로또 6/45 1255회</div><div class="s">고정 5게임 구매완료 · 12/19 (토) 추첨</div></div>
+          <div class="main"><div class="t">로또 6/45 1256회</div><div class="s">고정 5게임 구매완료 · 12/26 (토) 추첨</div></div>
           <div class="v">구매완료</div>
         </div>
         <div class="asset">
-          <div class="main"><div class="t">연금복권 720+ 346회</div><div class="s">1~5조 ****** · 12/17 (목) 추첨 완료</div></div>
+          <div class="main"><div class="t">연금복권 720+ 347회</div><div class="s">1~5조 ****** · 12/24 (목) 추첨 완료</div></div>
           <div class="v mut">미당첨</div>
         </div>
       </div>
       <div class="card">
         <div class="card-h"><h2>포인트·연동</h2><span class="side">매일 확인</span></div>
         <div class="asset">
-          <div class="main"><div class="t">올리브영 CJ ONE</div><div class="s">리뷰 포인트 확인 12/14 · 100P 적립 대기</div></div>
-          <div class="v">1,225P</div>
+          <div class="main"><div class="t">올리브영 CJ ONE</div><div class="s">리뷰 100P 적립 완료 (12/14) · 올리브 0P</div></div>
+          <div class="v">1,325P</div>
         </div>
         <div class="asset">
           <div class="main"><div class="t">패널나우 · 엠브레인</div><div class="s">매일 07:58 · 18:30 출석과 퀵폴</div></div>
@@ -560,7 +649,7 @@
   /* iOS에서도 :active 즉각 피드백이 살아나도록 빈 touchstart 리스너를 둔다 */
   document.addEventListener('touchstart', function () {}, { passive: true });
 
-  var DATA = {"basis":"2026-12-25","contests":[{"t":"국가시범도시 AI 공모전","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"복권기금 아이디어","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"산림복지 ESG 아이디어","d":"2026-12-16T15:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"사랑의열매 배분사업","d":"2027-01-15T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"데이콘 HUMAN IN THE LOOP","d":"2027-01-03T20:00:00+09:00","s":"ready","p":"docs","c":"ai"},{"t":"국토안전관리원 AI 아이디어","d":"2026-12-10T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"호남권 반도체 산단 명칭","d":"2026-12-11T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"세종사이버대 AI 불씨","d":"2026-12-20T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"상주 대표축제 기획","d":"2027-01-15T18:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"울산항 벙커링 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"캠코 채무조정 명칭","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"단종문화제 슬로건","d":"2026-12-17T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"1004섬 분재정원 명칭","d":"2026-12-23T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"자원순환 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"뉴테이크 AI 영상","d":"2027-01-05T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"adobaRo AI 숏폼","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"NEXMUSE AI 뮤비","d":"2026-12-28T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"국민추천제 첫 문장","d":"2026-12-31T23:30:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"SBS문화재단 극본공모","d":"2027-01-18T16:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"오펜 스토리텔러","d":"2027-01-18T14:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"ALONA 웹소설","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"키위 웹소설","d":"2027-02-28T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"소소한설","d":"2027-01-01T00:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"한국벤처투자 AI 숏폼","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"RAYPLE AI 콘텐츠","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"리프레시 서평단","d":"2026-12-12T23:59:00+09:00","s":"expired","p":"pick","c":"review"},{"t":"경찰청 인권 슬로건","d":"2026-12-11T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"가평군 무명공간 명칭","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"글링 크리스마스 시나리오","d":"2026-12-23T23:59:00+09:00","s":"ready","p":"self","c":"story"},{"t":"봄날엔 AI 디저트","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"기프트하다 슬로건","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주중앙여중 새 학교명","d":"2026-12-18T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주어 AI 음악","d":"2026-12-20T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"YBM 부스터 AI 영상","d":"2026-12-20T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"건전한 낚시문화 콘텐츠","d":"2026-12-14T23:59:00+09:00","s":"submitted","p":"submitted","c":"story"},{"t":"국가유산 재난안전","d":"2026-12-28T18:00:00+09:00","s":"candidate","p":"pick","c":"idea"},{"t":"AI가 상상하는 중국","d":"2026-12-16T16:00:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"부산 미래 직업 AI 영상","d":"2026-12-23T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"칼로클립 AI 제품광고","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"종로구의회 캐릭터","d":"2026-12-29T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"AiM 크리스마스 캐롤","d":"2026-12-25T00:00:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"영상문학대상","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"story"},{"t":"신보 캐릭터","d":"2026-12-14T23:59:00+09:00","s":"expired","p":"pick","c":"naming"}],"hackathons":[{"t":"LangChain Personal Agent","d":"2026-12-22T20:00:00+09:00","s":"submitted"},{"t":"Codegeist 2026","d":"2026-12-23T05:00:00+09:00","s":"submitted"},{"t":"Presage SmartSpectra R2","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Sentry Agent Tracing","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Dobogó AI 시리즈 어워즈","d":"2026-12-31T16:59:00+09:00","s":"candidate"},{"t":"Zyrelyx Global AI","d":"2027-01-01T00:15:00+09:00","s":"candidate"},{"t":"HackTheFashion Global'26","d":"2027-01-01T07:00:00+09:00","s":"candidate"},{"t":"Hack-mas 2026","d":"2027-01-02T16:59:00+09:00","s":"candidate"},{"t":"HACK:ON 겨울 AI 해커톤","d":"2027-01-04T23:59:00+09:00","s":"skipped"},{"t":"Pi Next Hackathon","d":"2027-01-06T16:59:00+09:00","s":"candidate"},{"t":"GenRank 개발·영상 공모전","d":"2027-01-11T23:59:00+09:00","s":"candidate"},{"t":"Open Agentic Web","d":"2027-01-12T01:00:00+09:00","s":"candidate"},{"t":"Cloud9 x JetBrains","d":"2027-01-13T04:00:00+09:00","s":"candidate"},{"t":"Learn AR with SPECS","d":"2027-01-26T07:00:00+09:00","s":"candidate"},{"t":"Twilio Voice AI","d":"2027-01-26T10:00:00+09:00","s":"candidate"},{"t":"DeveloperWeek 2027","d":"2027-02-12T03:00:00+09:00","s":"candidate"},{"t":"Hack-Nation Global AI 8","d":"2027-02-28T23:00:00+09:00","s":"candidate"},{"t":"Nebius AI Builder","d":"2027-03-12T05:00:00+09:00","s":"candidate"}]};
+  var DATA = {"basis":"2026-12-26","contests":[{"t":"국가시범도시 AI 공모전","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"복권기금 아이디어","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"산림복지 ESG 아이디어","d":"2026-12-16T15:00:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"사랑의열매 배분사업","d":"2027-01-15T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"데이콘 HUMAN IN THE LOOP","d":"2027-01-03T20:00:00+09:00","s":"ready","p":"docs","c":"ai"},{"t":"국토안전관리원 AI 아이디어","d":"2026-12-10T23:59:00+09:00","s":"submitted","p":"submitted","c":"idea"},{"t":"호남권 반도체 산단 명칭","d":"2026-12-11T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"세종사이버대 AI 불씨","d":"2026-12-20T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"상주 대표축제 기획","d":"2027-01-15T18:00:00+09:00","s":"skipped","p":"self","c":"idea"},{"t":"울산항 벙커링 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"캠코 채무조정 명칭","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"단종문화제 슬로건","d":"2026-12-17T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"1004섬 분재정원 명칭","d":"2026-12-23T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"자원순환 아이디어","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"뉴테이크 AI 영상","d":"2027-01-05T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"adobaRo AI 숏폼","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"NEXMUSE AI 뮤비","d":"2027-01-31T23:59:59+09:00","s":"candidate","p":"pick","c":"ai"},{"t":"국민추천제 첫 문장","d":"2026-12-31T23:30:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"SBS문화재단 극본공모","d":"2027-01-18T16:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"오펜 스토리텔러","d":"2027-01-18T14:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"ALONA 웹소설","d":"2027-01-10T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"키위 웹소설","d":"2027-02-28T23:59:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"소소한설","d":"2027-01-01T00:00:00+09:00","s":"candidate","p":"pick","c":"story"},{"t":"한국벤처투자 AI 숏폼","d":"2026-12-29T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"RAYPLE AI 콘텐츠","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"리프레시 서평단","d":"2026-12-12T23:59:00+09:00","s":"expired","p":"pick","c":"review"},{"t":"경찰청 인권 슬로건","d":"2026-12-11T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"가평군 무명공간 명칭","d":"2026-12-14T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"글링 크리스마스 시나리오","d":"2026-12-23T23:59:00+09:00","s":"expired","p":"self","c":"story"},{"t":"봄날엔 AI 디저트","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"기프트하다 슬로건","d":"2026-12-31T23:59:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주중앙여중 새 학교명","d":"2026-12-18T18:00:00+09:00","s":"submitted","p":"submitted","c":"naming"},{"t":"제주어 AI 음악","d":"2026-12-20T23:59:00+09:00","s":"submitted","p":"submitted","c":"ai"},{"t":"YBM 부스터 AI 영상","d":"2026-12-20T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"건전한 낚시문화 콘텐츠","d":"2026-12-14T23:59:00+09:00","s":"submitted","p":"submitted","c":"story"},{"t":"국가유산 재난안전","d":"2026-12-28T18:00:00+09:00","s":"skipped","p":"pick","c":"idea"},{"t":"AI가 상상하는 중국","d":"2026-12-16T16:00:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"부산 미래 직업 AI 영상","d":"2026-12-23T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"칼로클립 AI 제품광고","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"종로구의회 캐릭터","d":"2026-12-29T18:00:00+09:00","s":"candidate","p":"pick","c":"naming"},{"t":"AiM 크리스마스 캐롤","d":"2026-12-25T00:00:00+09:00","s":"expired","p":"pick","c":"ai"},{"t":"영상문학대상","d":"2026-12-15T23:59:00+09:00","s":"expired","p":"pick","c":"story"},{"t":"신보 캐릭터","d":"2026-12-14T23:59:00+09:00","s":"expired","p":"pick","c":"naming"},{"t":"제주들불축제 아이디어","d":"2026-12-28T18:00:00+09:00","s":"ready","p":"self","c":"idea"},{"t":"컴투스 AI디어 어워즈","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"ai"},{"t":"Kstory.ai AI 동화책","d":"2026-12-31T23:59:00+09:00","s":"ready","p":"self","c":"ai"},{"t":"대성 AI영상광고","d":"2027-01-17T23:59:00+09:00","s":"ready","p":"self","c":"ai"}],"hackathons":[{"t":"LangChain Personal Agent","d":"2026-12-22T20:00:00+09:00","s":"submitted"},{"t":"Codegeist 2026","d":"2026-12-23T05:00:00+09:00","s":"submitted"},{"t":"Presage SmartSpectra R2","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Sentry Agent Tracing","d":"2026-12-28T16:59:00+09:00","s":"candidate"},{"t":"Dobogó AI 시리즈 어워즈","d":"2026-12-31T16:59:00+09:00","s":"candidate"},{"t":"SCENE 숏드라마 공모전","d":"2026-12-31T23:59:00+09:00","s":"candidate"},{"t":"Zyrelyx Global AI","d":"2027-01-01T00:15:00+09:00","s":"candidate"},{"t":"Hack-mas 2026","d":"2027-01-02T16:59:00+09:00","s":"candidate"},{"t":"HACK:ON 겨울 AI 해커톤","d":"2027-01-04T23:59:00+09:00","s":"skipped"},{"t":"Pi Next Hackathon","d":"2027-01-06T16:59:00+09:00","s":"candidate"},{"t":"GenRank 개발·영상 공모전","d":"2027-01-11T23:59:00+09:00","s":"candidate"},{"t":"Open Agentic Web","d":"2027-01-12T01:00:00+09:00","s":"candidate"},{"t":"Cloud9 x JetBrains","d":"2027-01-13T04:00:00+09:00","s":"candidate"},{"t":"Learn AR with SPECS","d":"2027-01-26T07:00:00+09:00","s":"candidate"},{"t":"Twilio Voice AI","d":"2027-01-26T10:00:00+09:00","s":"candidate"},{"t":"DeveloperWeek 2027","d":"2027-02-12T03:00:00+09:00","s":"candidate"},{"t":"Hack-Nation Global AI 8","d":"2027-02-28T23:00:00+09:00","s":"candidate"},{"t":"Nebius AI Builder","d":"2027-03-12T05:00:00+09:00","s":"candidate"}]};
 
   var PREP = {
     submitted: { label: '접수완료', cls: 'g' },
@@ -813,7 +902,7 @@
   }
 
   /* ── 체크리스트 ─────────────────────────── */
-  var TODO_IDS = ['newtake', 'jejubul', 'dicapoem', 'com2us', 'daangn'];
+  var TODO_IDS = ['jejubul', 'ulsan', 'daesung', 'newtake', 'com2us'];
   function tkey(id) { return 'neo.todo.' + id; }
   function readTodo(id) {
     try { return localStorage.getItem(tkey(id)) === '1'; } catch (e) { return false; }
