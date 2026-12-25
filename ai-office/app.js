@@ -41,7 +41,7 @@
     { key: "codex", name: "유일", face: "💠", role: "코덱스 · 코드 리뷰·검증" },
     { key: "mac", name: "MAC", face: "👤", role: "동주님 · 최종 결정" },
     { key: "claude", name: "듀엣", face: "✳️", role: "레드팀 · 산소공장 영문판" },
-    { key: "heejai", name: "희재", face: "✨", role: "구글 제미나이 · 리서치·원고 대조" },
+    { key: "heejai", name: "희재", face: "✨", role: "구글 검색·원고 대조" },
   ];
   // 표준 발주서 기본값 (Drive `테오-피클 공유/inbox/2026-12-22-표준-발주서-양식.md`와 같은 내용)
   var ORDER_ROLES_DEFAULT = [
@@ -50,7 +50,7 @@
     "3. 듀엣: 교차 검토 · 보완안",
     "4. 유일: 코드·문서 검증, 최종 확인",
     "5. 하이브: 교차검증 (듀엣과 별도 자리)",
-    "6. 희재: 구글 제미나이 · 리서치·원고 대조",
+    "6. 희재: 구글 검색·원고 대조",
   ].join("\n");
   var ORDER_DELIVERY_DEFAULT = "테오-피클 공유/inbox/ (또는 done/) · 파일명: YYYY-MM-DD-제목.md";
   var ORDER_RULES_DEFAULT = [
@@ -365,11 +365,11 @@
       pill.setAttribute("aria-checked", String(active));
     });
     els.roomInput.placeholder = everyone
-      ? "네오·테오·듀엣·유일에게 한 번에 보냅니다. 각자 따로 답해요."
+      ? "네오·테오·듀엣·유일·희재에게 한 번에 보냅니다. 각자 따로 답해요."
       : meeting
       ? "주제를 적으면 테오→네오→듀엣→유일 차례로 " + state.turns + "턴 회의를 합니다. @이름을 둘 이상 쓰면 그 사람들끼리만, 한 명만 쓰면 그 사람에게 바로 물어봐요."
       : "한 번만 물어볼 내용을 적어 주세요. 테오가 바로 답합니다.";
-    if (!everyone && !meeting) els.roomInput.placeholder += " @듀엣·@유일·@네오로 콕 집어 보낼 수도 있어요. @하이브는 노트북을 켜면 읽어요.";
+    if (!everyone && !meeting) els.roomInput.placeholder += " @듀엣·@유일·@네오·@희재로 콕 집어 보낼 수도 있어요. @하이브는 노트북을 켜면 읽어요.";
     if (state.room && state.room !== "일반") els.roomInput.placeholder = "# " + state.room + " · " + els.roomInput.placeholder;
     if (everyone) {
       status(els.roomStatus, "👥 모두에게 · 순서를 기다리지 않고 각자 답해요");
@@ -493,14 +493,14 @@
     [/@(테오|뮤즈|muse)/i, "agent-room"],
     [/@(서린|듀엣|클로드|claude|duet)/i, "claude"],
     [/@(하이브|hive)/i, "hive"],
-    [/@(희재|heejai)/i, "heejai"],
+    [/@(희재|제미나이|heejai|gemini)/i, "heejai"],
     [/@(유일|코덱스|codex)/i, "codex"],
   ];
   var MENTION_ALL = /@(모두|전체|all)/i;
   function mentionTargets(text) {
     // 인용한 줄("> ...") 안의 @이름은 부른 것이 아닙니다. 릴레이와 같은 규칙입니다.
     text = String(text || "").split("\n").filter(function (line) { return !/^\s*>/.test(line); }).join("\n");
-    if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex"];
+    if (MENTION_ALL.test(text)) return ["pickle", "agent-room", "claude", "codex", "heejai"];
     var found = [];
     MENTIONS.forEach(function (entry) {
       if (entry[0].test(text)) found.push(entry[1]);
@@ -622,7 +622,7 @@
     els.roomSend.disabled = true;
     status(els.roomStatus, "보내는 중…");
     var body = everyone
-      ? { message: text, targets: ["pickle", "agent-room", "claude", "codex"] }
+      ? { message: text, targets: ["pickle", "agent-room", "claude", "codex", "heejai"] }
       : direct && mentioned.length > 1
       ? { message: text, targets: mentioned }
       : direct
@@ -1526,6 +1526,7 @@
       ["듀엣", Number(pending.claude) || 0],
       ["유일", Number(pending.codex) || 0],
       ["하이브", Number(pending.hive) || 0],
+      ["희재", Number(pending.heejai) || 0],
     ];
     var total = counts.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
     var writing = [];
@@ -1780,7 +1781,7 @@
     "듀엣: 산소공장 영문판 (하이브와 별도 자리)",
     "하이브: 교차검증 (듀엣과 별도 자리)",
     "유일: 코드 리뷰·검증",
-    "희재: 구글 제미나이 · 리서치·원고 대조",
+    "희재: 구글 검색·원고 대조",
   ];
   function renderBoardExtra(items) {
     if (els.planBanner) {
