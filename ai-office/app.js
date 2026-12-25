@@ -233,7 +233,11 @@
     var slow = setTimeout(function () {
       status(els.roomSync, "서버를 깨우는 중이에요… (최대 1분)");
     }, 4000);
+    // 서버가 답을 안 주면 끝없이 기다리지 않습니다. 잠든 서버가 깨는 데 1분쯤 걸려 그보다는 길게 둡니다.
+    var stop = new AbortController();
+    var late = setTimeout(function () { stop.abort(); }, options.method === "POST" ? 150000 : 75000);
     return fetch(baseUrl() + path, {
+      signal: stop.signal,
       method: options.method || "GET",
       headers: headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
@@ -255,8 +259,10 @@
           return data || {};
         });
       })
-      .catch(function (error) {
+      .then(function (data) { clearTimeout(late); return data; }, function (error) {
         clearTimeout(slow);
+        clearTimeout(late);
+        if (stop.signal.aborted) throw new Error(options.method === "POST" ? "서버 답이 너무 늦어요. 이미 올라갔을 수 있으니 방을 먼저 확인해 주세요" : "서버 답이 너무 늦어요. 곧 다시 시도해요");
         throw error;
       });
   }
@@ -869,14 +875,19 @@
       .then(function () { quickBusy = false; });
   }
 
+  var syncAsked = 0;
+  var syncShown = 0;
   function syncRoom(silent, options) {
     if (!state.token) return Promise.resolve();
     if (!silent) status(els.roomSync, "동기화 중…");
     var forRoom = state.room;
+    var turn = (syncAsked += 1);
     var keepBottom = options && options.keepScroll ? els.roomFeed.scrollHeight - els.roomFeed.scrollTop : null;
     return api("/api/agent-chat/feed?room=" + encodeURIComponent(forRoom) + "&limit=" + state.roomLimit)
       .then(function (data) {
         if (forRoom !== state.room) return;   // 받는 사이 다른 방으로 옮겼으면 버립니다.
+        if (turn < syncShown) return;         // 나중에 물은 답을 이미 보여 줬으면 늦게 온 옛 답은 버립니다.
+        syncShown = turn;
         state.roomItems = data.items || [];
         state.roomItemsFor = forRoom;
         var here = (data.rooms || []).filter(function (room) { return roomName(room.name) === forRoom; })[0];
@@ -2306,6 +2317,15 @@
     var mark = feedMark(items);
     var stay = state.drawnRoom === state.room && !nearBottom() ? els.roomFeed.scrollTop : null;
     var changed = mark !== state.drawnMark;
+    // 달라진 것이 없으면 다시 그리지 않습니다. 골라 둔 글자와 읽던 자리가 그대로 남고 휴대폰도 덜 바쁩니다.
+    var look = JSON.stringify([items, state.roomHasMore, Boolean(state.archive), state.deleteEnabled, state.unreadId, state.unreadCount, new Date().toDateString()]);
+    if (look === state.drawnLook && state.drawnRoom === state.room && !state.unreadFresh && els.roomFeed.firstChild && els.roomFeed.firstChild === state.drawnFirst) {
+      // "몇 분째 기다리는 중" 같은 문구만 새로 적습니다.
+      (items || []).forEach(function (item) { if (state.waitLines[item.id]) state.waitLines[item.id].textContent = waitingState(item); });
+      return;
+    }
+    state.waitLines = {};
+    state.drawnLook = look;
     state.drawnRoom = state.room;
     state.drawnMark = mark;
     var day = "";
@@ -2323,6 +2343,7 @@
       empty.className = "empty";
       empty.textContent = "아직 대화가 없어요. 주제를 적어 회의를 시작해 보세요.";
       els.roomFeed.appendChild(empty);
+      state.drawnFirst = els.roomFeed.firstChild;
       return;
     }
     // 릴레이 보관 상한(100개)에 걸리면 브로드캐스트 원본(done·acked)이
@@ -2425,11 +2446,13 @@
         var stateLine = document.createElement("span");
         stateLine.className = "typing-state";
         stateLine.textContent = waitingState(item);
+        state.waitLines[item.id] = stateLine;
         wrap.appendChild(stateLine);
         typing.appendChild(wrap);
         els.roomFeed.appendChild(typing);
       }
     });
+    state.drawnFirst = els.roomFeed.firstChild;
     var line = state.unreadFresh && els.roomFeed.querySelector(".unread-row");
     state.unreadFresh = false;
     if (line) {
@@ -3163,6 +3186,7 @@
       if (state.tab === "office") syncOffice(false);
     }, OFFICE_POLL_MS);
     state.roomTimer = setInterval(function () {
+      if (document.hidden && !alertsOn()) return;   // 가려진 탭은 쉬고, 다시 보면 바로 받습니다.
       // 방 탭이 아니어도 상단 진행 현황이 따라오도록 조용히 동기화합니다(기존 28초 주기 그대로).
       syncRoom(state.tab !== "room");
     }, ROOM_POLL_MS);
