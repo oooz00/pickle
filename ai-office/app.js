@@ -111,6 +111,10 @@
     reply: null,
     files: {},
     opened: {},
+    unreadRoom: "",
+    unreadId: "",
+    unreadCount: 0,
+    unreadFresh: false,
     drawnRoom: "",
     drawnMark: "",
     presence: {},
@@ -166,6 +170,7 @@
     mic: $("mic"),
     mentionPop: $("mention-pop"),
     newBadge: $("new-badge"),
+    pinBar: $("pin-bar"),
     alertToggle: $("alert-toggle"),
     replyText: $("reply-text"),
     replyCancel: $("reply-cancel"),
@@ -668,6 +673,9 @@
   function selectRoom(name) {
     saveDraft();
     state.room = roomName(name);
+    state.unreadRoom = "";
+    state.unreadId = "";
+    renderPin();
     loadDraft();
     clearReply();
     renderFiles();
@@ -842,7 +850,7 @@
   // 방 목록의 글 수·답 대기 수·마지막 활동 시각을 이어 붙인 지문. 새 글이나 답이 오면 달라집니다.
   function roomStamp(rooms) {
     return (rooms || []).map(function (room) {
-      return [room.name, room.count, room.pending, room.last_at].join("|");
+      return [room.name, room.count, room.pending, room.last_at, room.pin ? room.pin.at : ""].join("|");
     }).join("\n");
   }
 
@@ -874,10 +882,20 @@
         state.roomHasMore = state.roomLimit < ROOM_PAGE_MAX &&
           (here ? Number(here.count) > state.roomItems.length : state.roomItems.length >= state.roomLimit);
         state.rooms = data.rooms || [];
+        // 방에 들어온 뒤 처음 받은 글에서 어디부터 안 읽었는지 정하고, 나갈 때까지 그 줄을 둡니다.
+        if (roomVisible() && here && state.unreadRoom !== forRoom) {
+          var fresh = unreadOf(here);
+          var tail = fresh ? state.roomItems.slice(-fresh).filter(function (item) { return item.via !== "dashboard"; }) : [];
+          state.unreadRoom = forRoom;
+          state.unreadCount = tail.length;
+          state.unreadId = tail.length ? tail[0].id : "";
+          state.unreadFresh = tail.length > 0;
+        }
         if (roomVisible()) state.rooms.forEach(function (r) { if (roomName(r.name) === forRoom && typeof r.count === "number") writeLocal("aiOffice.seen." + forRoom, String(r.count)); });
         state.roomStamp = roomStamp(state.rooms);
         checkAlerts(state.rooms);
         renderRooms();
+        renderPin();
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
         state.serverTime = data.server_time || "";
@@ -1200,11 +1218,7 @@
   var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   var speaking = "";
   function paintSpeaking() {
-    Array.prototype.forEach.call(document.querySelectorAll(".speak-btn"), function (button) {
-      var on = button.dataset.key === speaking;
-      button.textContent = on ? "멈춤" : "읽어주기";
-      button.classList.toggle("is-on", on);
-    });
+    Array.prototype.forEach.call(document.querySelectorAll(".speak-btn"), paintSpeak);
   }
   function stopSpeaking() {
     if (!canSpeak || !speaking) return;
@@ -1407,9 +1421,264 @@
     return (items || []).map(function (item) { return item.id + (item.reply ? "+" : ""); }).join();
   }
 
+  // 말풍선 아래 동그란 그림 단추(하이브방과 같은 모양). 이름은 title과 aria-label에 남깁니다.
+  var ACT_ICONS = {
+    reply: '<path d="M9 14L4 9l5-5"/><path d="M4 9h9a6 6 0 0 1 6 6v3"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    speak: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    more: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>',
+    thread: '<path d="M20 11.5a8 8 0 1 1-3.5-6.6L20 4v4"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',
+    room: '<path d="M10 4L8 20M16 4l-2 16M4.5 9h16M3.5 15h16"/>',
+    queue: '<path d="M3.5 6.5l1.8 1.8L8.5 5M3.5 13.5l1.8 1.8 3.2-3.3M12 7h8.5M12 14h8.5M12 20h8.5"/>',
+    pin: '<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',
+    trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+  };
+  function setIcon(button, icon, title) {
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ACT_ICONS[icon] + "</svg>";
+    button.title = title;
+    button.setAttribute("aria-label", title);
+  }
+  function actButton(kind, icon, title, onClick) {
+    var button = el("button", "act-btn " + kind);
+    button.type = "button";
+    setIcon(button, icon, title);
+    button.addEventListener("click", onClick);
+    return button;
+  }
+  function paintSpeak(button) {
+    var on = button.dataset.key === speaking;
+    setIcon(button, on ? "stop" : "speak", on ? "읽기 멈춤" : "읽어주기");
+    button.classList.toggle("is-on", on);
+  }
+
+  // -------------------------------------------------- 말풍선 메뉴
+  // 폰은 말풍선을 꾹 누르고, 컴퓨터는 오른쪽 클릭이나 ⋯ 단추로 엽니다(뮤즈 앱과 같은 차림).
+  function openSheet(label, className) {
+    var back = el("div", "sheet ask " + className);
+    var card = el("div", "sheet-card");
+    card.tabIndex = -1;
+    var before = document.activeElement;
+    back.setAttribute("role", "dialog");
+    back.setAttribute("aria-modal", "true");
+    back.setAttribute("aria-label", label);
+    function close() {
+      document.removeEventListener("keydown", onKey, true);
+      back.remove();
+      if (before && before.isConnected && before.focus) before.focus();
+    }
+    function onKey(event) { if (event.key === "Escape") { event.stopPropagation(); close(); } }
+    back.addEventListener("click", function (event) { if (event.target === back) close(); });
+    document.addEventListener("keydown", onKey, true);
+    back.appendChild(card);
+    document.body.appendChild(back);
+    return { card: card, close: close };
+  }
+  function markOf(item, kind, part) { return Boolean(item && item[kind] && item[kind].part === part); }
+  function setMark(item, kind, part, on) {
+    return api("/api/agent-chat/mark", { method: "POST", body: { id: item.id, kind: kind, part: part, on: on } })
+      .then(function () {
+        toast(kind === "pin" ? (on ? "공지로 고정했어요" : "공지를 내렸어요") : (on ? "승인 큐에 넣었어요" : "승인 큐에서 뺐어요"));
+        overviewStamp = "";
+        overviewAt = 0;
+        return syncRoom(true);
+      })
+      .catch(function (error) { toast("바꾸지 못했어요: " + shortError(error)); });
+  }
+  function openMenu(options) {
+    if (document.querySelector(".msg-menu")) return;
+    var item = options.item;
+    var sheet = openSheet(options.name + "의 글 메뉴", "msg-menu");
+    var head = el("div", "menu-head");
+    head.appendChild(el("span", "avatar " + options.who, options.face));
+    var about = el("div", "menu-about");
+    about.appendChild(el("b", "", options.name));
+    about.appendChild(el("span", "menu-time", options.time || ""));
+    about.appendChild(el("p", "", squash(options.text).slice(0, 160)));
+    head.appendChild(about);
+    sheet.card.appendChild(head);
+    function row(icon, tone, label, run) {
+      var button = el("button", "menu-row");
+      button.type = "button";
+      var mark = el("span", "menu-icon " + tone);
+      mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ACT_ICONS[icon] + "</svg>";
+      button.appendChild(mark);
+      button.appendChild(el("span", "", label));
+      button.addEventListener("click", function () { sheet.close(); run(); });
+      sheet.card.appendChild(button);
+    }
+    var live = item && state.token && !state.archive;
+    var queued = markOf(item, "queued", options.part);
+    var pinned = markOf(item, "pinned", options.part);
+    row("reply", "", "답장하기", function () { setReply(options.who, options.name, options.text); });
+    if (item) row("thread", "", "스레드 보기", function () { openThread(item); });
+    if (live) {
+      row("room", "", "다른 채팅방으로 옮기기", function () { moveItem(item.id); });
+      if (queued) {
+        // 보내기는 동주님이 누릅니다. 인용이 붙어 "승인됨" 표시로 이어집니다.
+        row("check", "is-green", "승인 글 쓰기", function () {
+          setReply(options.who, options.name, options.text);
+          if (!els.roomInput.value.trim()) { els.roomInput.value = "승인합니다."; saveDraft(); }
+        });
+      }
+      row("queue", "is-green", queued ? "승인 큐에서 빼기" : "승인 큐에 넣기", function () { setMark(item, "queue", options.part, !queued); });
+      row("pin", "is-orange", pinned ? "공지 내리기" : "공지로 고정", function () { setMark(item, "pin", options.part, !pinned); });
+    }
+    if (canSpeak && options.key) row("speak", "is-gray", speaking === options.key ? "읽기 멈춤" : "읽어주기", function () { speak(options.key, options.text); });
+    row("copy", "is-gray", "복사", function () {
+      copyText(options.text).then(function (ok) { toast(ok ? "복사했어요" : "복사하지 못했어요"); });
+    });
+    if (options.deleteId) row("trash", "is-red", "삭제", function () { deleteItem(options.deleteId); });
+    sheet.card.focus();
+  }
+  var pressHeld = false;
+  var pressUntil = 0;
+  function bindMenu(bubble, options) {
+    var timer = 0;
+    var at = null;
+    function stop() { clearTimeout(timer); timer = 0; }
+    bubble.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" || event.target.closest("button")) return;
+      at = [event.clientX, event.clientY];
+      stop();
+      timer = setTimeout(function () { timer = 0; pressHeld = true; openMenu(options); }, 450);
+    });
+    bubble.addEventListener("pointermove", function (event) {
+      if (timer && Math.abs(event.clientX - at[0]) + Math.abs(event.clientY - at[1]) > 12) stop();
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (kind) { bubble.addEventListener(kind, stop); });
+    bubble.addEventListener("contextmenu", function (event) {
+      // 글자를 끌어 고른 때와 링크 위에서는 브라우저 메뉴를 그대로 둡니다.
+      if (event.pointerType !== "touch" && (String(window.getSelection()) || event.target.closest("a"))) return;
+      event.preventDefault();
+      stop();
+      openMenu(options);
+    });
+  }
+  // 꾹 누른 손을 뗄 때 생기는 클릭이 메뉴를 닫거나 링크를 열지 않게 합니다.
+  ["pointerup", "pointercancel"].forEach(function (kind) {
+    window.addEventListener(kind, function () { if (pressHeld) { pressHeld = false; pressUntil = Date.now() + 350; } }, true);
+  });
+  window.addEventListener("click", function (event) {
+    if (event.isTrusted && (pressHeld || Date.now() < pressUntil)) { event.preventDefault(); event.stopPropagation(); }
+  }, true);
+
+  // 그 글이 속한 묶음(회의, 모두에게 보낸 글, 답장으로 이어진 글)만 모아 봅니다.
+  function openThread(item) {
+    var items = inRoom(state.roomItems || []);
+    var thread = threadFor(item, items);
+    var picked = {};
+    thread.members.concat(thread.parent || []).forEach(function (one) { picked[one.id] = true; });
+    items.forEach(function (one) { if (one.parent_id === item.id) picked[one.id] = true; });
+    for (var grew = true; grew;) {
+      grew = false;
+      items.forEach(function (one) {
+        if (!one.reply_to_id || Boolean(picked[one.id]) === Boolean(picked[one.reply_to_id])) return;
+        if (!items.some(function (other) { return other.id === one.reply_to_id; })) return;
+        picked[one.id] = picked[one.reply_to_id] = grew = true;
+      });
+    }
+    var list = items.filter(function (one) { return picked[one.id]; });
+    if (!list.length) list = [item];
+    var sheet = openSheet("스레드", "thread-sheet");
+    var head = el("div", "sheet-head");
+    var close = el("button", "icon-button", "×");
+    close.type = "button";
+    close.setAttribute("aria-label", "닫기");
+    close.addEventListener("click", sheet.close);
+    var box = el("div", "thread-list");
+    var count = 0;
+    list.forEach(function (one) {
+      var follow = one.meeting_id && Number(one.turn_index || 1) > 1;
+      if (!follow && !(one.parent_id && picked[one.parent_id])) {
+        var by = speakerOf(one);
+        count += 1;
+        box.appendChild(messageEl({
+          who: by ? by.side : "me", name: by ? by.name : "나", face: by ? by.face : "M",
+          text: stripHeader(one.message) || one.message, files: one.attachments, time: timeLabel(one.created_at), plain: true, meta: true,
+        }));
+      }
+      if (one.reply) {
+        var from = replierOf(one);
+        count += 1;
+        box.appendChild(messageEl({ who: from.side, name: from.name, face: from.face, text: one.reply, time: timeLabel(one.replied_at), plain: true, meta: true }));
+      } else if (one.status === "pending") box.appendChild(el("div", "relay", nameOf(one.source) + " 답을 기다리는 중"));
+    });
+    head.appendChild(el("h3", "sheet-title", "스레드 " + count));
+    head.appendChild(close);
+    sheet.card.appendChild(head);
+    sheet.card.appendChild(box);
+    close.focus();
+  }
+
+  // 방 위쪽 공지 한 줄과, 그 글로 가기
+  function jumpTo(room, id, part) {
+    if (room !== state.room || !roomVisible()) openRoom(room);
+    var tries = 0;
+    var timer = setInterval(function () {
+      var row = document.querySelector('.feed .msg[data-key="' + id + ":" + part + '"]');
+      if (row) {
+        row.scrollIntoView({ block: "center" });
+        row.classList.add("is-found");
+        setTimeout(function () { row.classList.remove("is-found"); }, 1800);
+      } else if ((tries += 1) > 12) toast("오래된 글이에요. 맨 위 '이전 글 더 보기'를 눌러 주세요");
+      if (row || tries > 12) clearInterval(timer);
+    }, 200);
+  }
+  function renderPin() {
+    var here = (state.rooms || []).filter(function (room) { return roomName(room.name) === state.room; })[0];
+    var pin = here && here.pin;
+    els.pinBar.textContent = "";
+    els.pinBar.classList.toggle("hidden", !pin);
+    if (!pin) return;
+    var open = el("button", "pin-text", "📌 " + squash(stripHeader(pin.text) || pin.text).slice(0, 200));
+    open.type = "button";
+    open.title = "눌러서 그 글로 가기";
+    open.addEventListener("click", function () { jumpTo(state.room, pin.id, pin.part); });
+    var off = el("button", "chip-x", "×");
+    off.type = "button";
+    off.setAttribute("aria-label", "공지 내리기");
+    off.addEventListener("click", function () { setMark({ id: pin.id }, "pin", pin.part, false); });
+    els.pinBar.appendChild(open);
+    els.pinBar.appendChild(off);
+  }
+  function queuedPosts() {
+    var all = {};
+    (overview || []).concat(state.roomItems || []).forEach(function (item) { all[item.id] = item; });
+    var items = Object.keys(all).map(function (id) { return all[id]; });
+    var approvals = approvalsOf(items);
+    return items.filter(function (item) { return item.queued; }).map(function (item) {
+      var answer = item.queued.part === "r";
+      return { item: item, part: item.queued.part, text: answer ? item.reply : stripHeader(item.message) || item.message,
+        by: answer ? replierOf(item) : speakerOf(item) || { name: "나" } };
+    }).filter(function (post) { return !(decisionOf(post.text, approvals, post.item.queued.at) || {}).done; });
+  }
+  function openQueue() {
+    var posts = queuedPosts();
+    var plans = proposedPlans().length;
+    if (!posts.length) { goToPlan(); return; }
+    var sheet = openSheet("승인 대기", "msg-menu");
+    sheet.card.appendChild(el("h3", "sheet-title", "승인 대기 " + (posts.length + plans)));
+    function row(title, text, run) {
+      var button = el("button", "menu-row queue-row");
+      button.type = "button";
+      button.appendChild(el("b", "", title));
+      button.appendChild(el("span", "", text));
+      button.addEventListener("click", function () { sheet.close(); run(); });
+      sheet.card.appendChild(button);
+    }
+    if (plans) row("합의안 카드", plans + "장", goToPlan);
+    posts.forEach(function (post) {
+      row(post.by.name + " · # " + roomOf(post.item), squash(post.text).slice(0, 120), function () { jumpTo(roomOf(post.item), post.item.id, post.part); });
+    });
+    sheet.card.focus();
+  }
+
   function messageEl(options) {
     var wrap = document.createElement("div");
     wrap.className = "msg" + (options.who === "me" ? " me" : "");
+    if (options.key) wrap.dataset.key = options.key;
 
     var avatar = document.createElement("div");
     avatar.className = "avatar " + options.who;
@@ -1454,6 +1723,7 @@
         renderText(bubble, full);
       }
       column.appendChild(bubble);
+      if (options.item) bindMenu(bubble, options);
     }
 
     (options.files || []).forEach(function (file) {
@@ -1481,7 +1751,7 @@
         chip.className = "decision-chip" + (options.decision.done ? " is-done" : "");
         chip.textContent = options.decision.done
           ? "✅ 승인됨" + (options.decision.at ? " · " + timeLabel(options.decision.at) : "")
-          : "⏳ 결정 대기";
+          : options.decision.queued ? "⏳ 승인 큐" : "⏳ 결정 대기";
         chip.title = options.decision.done
           ? "동주님이 이 글을 인용해 승인했어요"
           : "동주님 결정을 기다리는 글이에요";
@@ -1498,46 +1768,27 @@
         time.textContent = options.time;
         meta.appendChild(time);
       }
-      if (options.text && !options.plan) {
-        var answer = el("button", "delete-btn act-btn reply-btn", "답장");
-        answer.type = "button";
-        answer.setAttribute("aria-label", options.name + "의 글에 답장");
-        answer.addEventListener("click", function () { setReply(options.who, options.name, options.text); });
-        meta.appendChild(answer);
-        var copy = el("button", "delete-btn act-btn copy-btn", "복사");
-        copy.type = "button";
-        copy.setAttribute("aria-label", "이 글 복사");
-        copy.addEventListener("click", function () {
-          copyText(options.text).then(function (ok) { toast(ok ? "복사했어요" : "복사하지 못했어요"); });
+      if (options.text && !options.plan && !options.plain) {
+        var copy = actButton("copy-btn", "copy", "복사", function () {
+          copyText(options.text).then(function (ok) {
+            if (!ok) { toast("복사하지 못했어요"); return; }
+            setIcon(copy, "check", "복사됨");
+            copy.classList.add("is-done");
+            setTimeout(function () { setIcon(copy, "copy", "복사"); copy.classList.remove("is-done"); }, 1600);
+          });
         });
         meta.appendChild(copy);
         if (canSpeak && options.key) {
-          var voice = el("button", "delete-btn act-btn speak-btn", speaking === options.key ? "멈춤" : "읽어주기");
-          voice.type = "button";
+          var voice = actButton("speak-btn", "speak", "읽어주기", function () { speak(options.key, options.text); });
           voice.dataset.key = options.key;
-          voice.classList.toggle("is-on", speaking === options.key);
-          voice.addEventListener("click", function () { speak(options.key, options.text); });
+          paintSpeak(voice);
           meta.appendChild(voice);
         }
+        meta.appendChild(actButton("reply-btn", "reply", options.name + "의 글에 답장", function () {
+          setReply(options.who, options.name, options.text);
+        }));
       }
-      if (options.moveId) {
-        var mv = document.createElement("button");
-        mv.type = "button";
-        mv.className = "delete-btn move-btn";
-        mv.textContent = "옮기기";
-        mv.setAttribute("aria-label", "이 글을 다른 방으로 옮기기");
-        mv.addEventListener("click", function () { moveItem(options.moveId, mv); });
-        meta.appendChild(mv);
-      }
-      if (options.deleteId) {
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "delete-btn";
-        del.textContent = "삭제";
-        del.setAttribute("aria-label", "이 글 삭제");
-        del.addEventListener("click", function () { deleteItem(options.deleteId, del); });
-        meta.appendChild(del);
-      }
+      if (options.item) meta.appendChild(actButton("menu-btn", "more", "메뉴 더 보기", function () { openMenu(options); }));
       if (meta.childNodes.length) column.appendChild(meta);
     }
 
@@ -2005,6 +2256,9 @@
     return card;
   }
 
+  function markedDecision(item, part, found) {
+    return found && found.done ? found : markOf(item, "queued", part) ? { done: false, queued: true } : found;
+  }
   function renderRoom(items) {
     // 위쪽 글을 읽는 중이면 그 자리를 지키고, 새 글이 왔다고만 알립니다.
     var mark = feedMark(items);
@@ -2049,6 +2303,8 @@
           : when.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" })));
       }
 
+      if (item.id === state.unreadId) els.roomFeed.appendChild(el("div", "unread-row", "여기부터 안 읽은 메시지 " + state.unreadCount + "개"));
+
       if (relayTurn) {
         var relay = document.createElement("div");
         relay.className = "relay" + (item.status === "pending" ? " is-thinking" : "");
@@ -2078,11 +2334,12 @@
             plan: hasPlan ? item : null,
             // 릴레이가 "대시보드에서 보냄"으로 기록한 글에만 붙습니다. 에이전트가 옮겨 쓴 "승인" 글과 구분돼요.
             owner: item.via === "dashboard",
-            decision: author && !hasPlan ? decisionOf(body, approvals, item.created_at) : null,
+            decision: hasPlan ? null : markedDecision(item, "m", author ? decisionOf(body, approvals, item.created_at) : null),
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
             deleteId: state.deleteEnabled ? item.id : "",
-            moveId: state.token && !state.archive ? item.id : "",
+            item: item,
+            part: "m",
           })
         );
       }
@@ -2097,7 +2354,9 @@
             text: item.reply,
             key: item.id + ":r",
             meta: true,
-            decision: decisionOf(item.reply, approvals, item.replied_at || item.created_at),
+            decision: markedDecision(item, "r", decisionOf(item.reply, approvals, item.replied_at || item.created_at)),
+            item: item,
+            part: "r",
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.replied_at),
             // 질문 말풍선이 없는 항목(회의 중간 턴, 모두에게 보낸 글의 사본)은 답 옆에 둡니다.
@@ -2129,7 +2388,13 @@
         els.roomFeed.appendChild(typing);
       }
     });
-    if (stay === null) toBottom();
+    var line = state.unreadFresh && els.roomFeed.querySelector(".unread-row");
+    state.unreadFresh = false;
+    if (line) {
+      toBottom();
+      els.roomFeed.scrollTop += line.getBoundingClientRect().top - els.roomFeed.getBoundingClientRect().top - 60;
+      if (!nearBottom()) els.newBadge.classList.remove("hidden");
+    } else if (stay === null) toBottom();
     else {
       els.roomFeed.scrollTop = stay;
       if (changed) els.newBadge.classList.remove("hidden");
@@ -2539,8 +2804,9 @@
     els.heroChips.innerHTML = "";
     els.heroChips.appendChild(el("span", "hero-chip" + (unread ? " is-red" : ""), unread ? "안 읽은 메시지 " + unread + "개" : "새 메시지 없음"));
     els.heroChips.appendChild(el("span", "hero-chip", "답변 대기 " + waiting + "건"));
-    var approve = el(plans ? "button" : "span", "hero-chip" + (plans ? " is-orange" : ""), plans ? "승인 대기 " + plans + "건" : "승인 대기 없음");
-    if (plans) { approve.type = "button"; approve.addEventListener("click", goToPlan); }
+    var asks = plans + queuedPosts().length;
+    var approve = el(asks ? "button" : "span", "hero-chip" + (asks ? " is-orange" : ""), asks ? "승인 대기 " + asks + "건" : "승인 대기 없음");
+    if (asks) { approve.type = "button"; approve.addEventListener("click", openQueue); }
     els.heroChips.appendChild(approve);
 
     els.planBanner.classList.toggle("hidden", !plans);
