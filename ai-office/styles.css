@@ -566,3 +566,24 @@ textarea.order-input{font-family:inherit}
 .reply-text{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reply-text b{color:var(--ink);margin-right:8px}
 .reply-bar .link-button{margin:0;flex:none}
+
+/* 첨부 · 읽어주기 · 말로 입력 · @이름 · 새 글 · 날짜 */
+button.file-chip{border:0;cursor:pointer;text-align:left}
+button.file-chip:hover{text-decoration:underline}
+.file-bar{display:flex;flex-wrap:wrap;gap:6px}
+.pick-chip{display:inline-flex;align-items:center;gap:4px}
+.pick-chip.is-busy{opacity:.6}
+.chip-x{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:4px 2px 4px 6px;color:inherit}
+.composer-tools{display:flex;gap:6px;flex:none}
+.composer-room .composer-row .status-line{flex:1;min-width:0}
+.composer-room{position:relative}
+.icon-button.is-on{background:var(--red);color:#fff}
+.speak-btn.is-on{color:var(--accent);opacity:1;font-weight:700}
+.mention-pop{position:absolute;left:16px;bottom:100%;z-index:6;display:flex;flex-direction:column;min-width:170px;padding:6px;border-radius:16px;background:var(--material-strong);border:1px solid var(--line);box-shadow:0 10px 30px rgba(70,86,130,.22)}
+.mention-item{display:flex;align-items:center;gap:9px;padding:6px 9px;border:0;border-radius:11px;background:none;cursor:pointer;font-size:14px;font-weight:600;text-align:left}
+.mention-item .avatar{width:26px;height:26px;font-size:12px}
+.mention-item.is-on,.mention-item:hover{background:rgba(47,116,238,.12)}
+.new-badge{align-self:center;flex:none;margin:-44px 0 8px;position:relative;z-index:4;padding:8px 16px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(47,116,238,.35)}
+.day-row{align-self:center;padding:3px 12px;border-radius:999px;background:var(--fill-2);color:var(--muted);font-size:11.5px;font-weight:600}
+.panel.is-drop{outline:3px dashed var(--accent);outline-offset:-8px}
+.home-foot{gap:8px;flex-wrap:wrap}

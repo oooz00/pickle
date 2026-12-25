@@ -11,6 +11,7 @@
   var CFG = window.AI_OFFICE_CONFIG || {};
   var K = {
     drafts: "aiOffice.drafts",
+    alerts: "aiOffice.alerts",
     token: "aiOffice.token",
     turns: "aiOffice.turns",
     sent: "aiOffice.sent",
@@ -108,6 +109,10 @@
     rooms: [],
     deleteEnabled: false,
     reply: null,
+    files: {},
+    opened: {},
+    drawnRoom: "",
+    drawnMark: "",
     presence: {},
     serverTime: "",
   };
@@ -155,6 +160,13 @@
     roomSend: $("room-send"),
     roomStatus: $("room-status"),
     replyBar: $("reply-bar"),
+    fileBar: $("file-bar"),
+    filePick: $("file-pick"),
+    fileInput: $("file-input"),
+    mic: $("mic"),
+    mentionPop: $("mention-pop"),
+    newBadge: $("new-badge"),
+    alertToggle: $("alert-toggle"),
     replyText: $("reply-text"),
     replyCancel: $("reply-cancel"),
     roomRooms: $("room-rooms"),
@@ -658,6 +670,10 @@
     state.room = roomName(name);
     loadDraft();
     clearReply();
+    renderFiles();
+    hideMentions();
+    stopSpeaking();
+    if (dictation) dictation.stop();
     writeLocal(K.room, state.room);
     state.archive = null;
     els.roomRestore.disabled = true;
@@ -756,7 +772,12 @@
   function sendRoom(event) {
     event.preventDefault();
     var text = els.roomInput.value.trim();
-    if (!text) { els.roomInput.focus(); return; }
+    var files = filesOf(state.room).slice();
+    if (!text && !files.length) { els.roomInput.focus(); return; }
+    if (files.some(function (file) { return !file.path; })) { status(els.roomStatus, "파일을 올리는 중이에요. 잠시 뒤 다시 눌러 주세요"); return; }
+    if (!text) text = "붙인 파일을 봐 주세요.";
+    if (dictation) dictation.stop();
+    hideMentions();
     var typed = els.roomInput.value;
     var room = state.room;
     var reply = state.reply;
@@ -790,12 +811,16 @@
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
     if (seats.length) body.meeting_seats = seats;
     body.room = room;
+    if (files.length) body.files = files.map(function (file) { return file.path; });
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
         // 보내는 사이 방을 옮겼거나 더 썼으면 새로 쓴 글은 그대로 둡니다.
         if (state.room !== room) dropDraft(room);
         else if (els.roomInput.value === typed) { els.roomInput.value = ""; dropDraft(room); }
         if (state.reply === reply) clearReply();
+        state.files[room] = filesOf(room).filter(function (file) { return files.indexOf(file) === -1; });
+        renderFiles();
+        state.drawnRoom = "";   // 내가 보낸 글은 맨 아래로 내려가 보여 줍니다.
         status(
           els.roomStatus,
           everyone
@@ -823,7 +848,7 @@
 
   var quickBusy = false;
   function quickCheck() {
-    if (!state.token || quickBusy || document.hidden) return;
+    if (!state.token || quickBusy || (document.hidden && !alertsOn())) return;
     quickBusy = true;
     api("/api/agent-chat/rooms")
       .then(function (data) {
@@ -851,6 +876,7 @@
         state.rooms = data.rooms || [];
         if (roomVisible()) state.rooms.forEach(function (r) { if (roomName(r.name) === forRoom && typeof r.count === "number") writeLocal("aiOffice.seen." + forRoom, String(r.count)); });
         state.roomStamp = roomStamp(state.rooms);
+        checkAlerts(state.rooms);
         renderRooms();
         state.presence = data.presence || {};
         state.deleteEnabled = Boolean(data.delete_enabled);
@@ -861,7 +887,10 @@
         syncOverview();
         if (!state.archive) {
           renderRoom(inRoom(state.roomItems));
-          if (keepBottom !== null) els.roomFeed.scrollTop = els.roomFeed.scrollHeight - keepBottom;
+          if (keepBottom !== null) {
+            els.roomFeed.scrollTop = els.roomFeed.scrollHeight - keepBottom;
+            els.newBadge.classList.add("hidden");
+          }
         }
         if (!silent) status(els.roomSync, "마지막 동기화 " + timeLabel(data.server_time));
       })
@@ -873,6 +902,8 @@
   function stripHeader(message) {
     return String(message || "")
       .replace(/^\s*\[자동 회의\s+\d+\s*\/\s*\d+\]\s*[^\n]*\n?/, "")
+      // 릴레이가 AI들에게 붙이는 첨부 안내. 화면에는 파일 칩이 따로 있습니다.
+      .replace(/(\n📎 (?!첨부가 있는 글)[^\n]*)?\n📎 첨부가 있는 글이에요\.[^\n]*/, "")
       .trim();
   }
 
@@ -1089,6 +1120,293 @@
     els.replyBar.classList.add("hidden");
   }
 
+  // -------------------------------------------------- 파일 첨부
+  // 방마다 따로 모아 두고, 보낼 때 글에 붙입니다. 파일은 비공개 저장소에 남습니다.
+  var MAX_FILES = 5;
+  var MAX_FILE_BYTES = 4000000;
+  function filesOf(room) { return state.files[room] || (state.files[room] = []); }
+  function renderFiles() {
+    els.fileBar.textContent = "";
+    var files = filesOf(state.room);
+    files.forEach(function (file) {
+      var chip = el("span", "file-chip pick-chip" + (file.path ? "" : " is-busy"), file.name + (file.path ? "" : " 올리는 중…"));
+      var drop = el("button", "chip-x", "×");
+      drop.type = "button";
+      drop.setAttribute("aria-label", file.name + " 빼기");
+      drop.addEventListener("click", function () {
+        file.dropped = true;
+        files.splice(files.indexOf(file), 1);
+        renderFiles();
+      });
+      chip.appendChild(drop);
+      els.fileBar.appendChild(chip);
+    });
+    els.fileBar.classList.toggle("hidden", !files.length);
+  }
+  function readBase64(file) {
+    return new Promise(function (done, fail) {
+      var reader = new FileReader();
+      reader.onload = function () { done(String(reader.result).split(",")[1] || ""); };
+      reader.onerror = function () { fail(new Error("파일을 읽지 못했어요")); };
+      reader.readAsDataURL(file);
+    });
+  }
+  function addFiles(list) {
+    var room = state.room;
+    var files = filesOf(room);
+    Array.prototype.slice.call(list || []).forEach(function (raw) {
+      if (files.length >= MAX_FILES) { toast("한 글에 파일은 " + MAX_FILES + "개까지예요"); return; }
+      if (raw.size > MAX_FILE_BYTES) { toast(raw.name + ": 4MB가 넘어요"); return; }
+      // 붙여 넣은 캡처는 이름이 늘 image.png라 시각을 붙입니다.
+      var name = /^image\.(png|jpe?g)$/i.test(raw.name) ? "캡처 " + new Date().toTimeString().slice(0, 8).replace(/:/g, "") + raw.name.slice(5) : raw.name;
+      var file = { name: name, path: "" };
+      files.push(file);
+      readBase64(raw)
+        .then(function (content) { return api("/api/muse-chat/upload", { method: "POST", body: { name: name, content: content } }); })
+        .then(function (data) { file.path = data.path; file.name = data.name || name; })
+        .catch(function (error) {
+          if (!file.dropped) files.splice(files.indexOf(file), 1);
+          toast(name + ": " + shortError(error));
+        })
+        .then(renderFiles);
+    });
+    renderFiles();
+    if (files.length) status(els.roomStatus, "회사 자료는 올리지 마세요 · 그림·PDF는 일부 AI만 봐요");
+  }
+  function openFile(file) {
+    // 누른 자리에서 창을 먼저 열어야 브라우저가 막지 않습니다.
+    var page = window.open("", "_blank");
+    if (page) page.opener = null;
+    api("/api/agent-chat/file?path=" + encodeURIComponent(file.path))
+      .then(function (data) {
+        var bytes = Uint8Array.from(atob(data.content), function (c) { return c.charCodeAt(0); });
+        var url = URL.createObjectURL(new Blob([bytes], { type: data.type }));
+        if (page) page.location = url;
+        else {
+          var link = el("a");
+          link.href = url;
+          link.download = fileName(file);
+          link.click();
+        }
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      })
+      .catch(function (error) {
+        if (page) page.close();
+        toast("열지 못했어요: " + shortError(error));
+      });
+  }
+
+  // -------------------------------------------------- 읽어주기
+  var canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  var speaking = "";
+  function paintSpeaking() {
+    Array.prototype.forEach.call(document.querySelectorAll(".speak-btn"), function (button) {
+      var on = button.dataset.key === speaking;
+      button.textContent = on ? "멈춤" : "읽어주기";
+      button.classList.toggle("is-on", on);
+    });
+  }
+  function stopSpeaking() {
+    if (!canSpeak || !speaking) return;
+    speaking = "";
+    window.speechSynthesis.cancel();
+    paintSpeaking();
+  }
+  function speak(key, text) {
+    var mine = speaking === key;
+    stopSpeaking();
+    if (mine) return;
+    var plain = String(text || "")
+      .replace(/```[\s\S]*?```/g, " 코드는 읽지 않아요. ")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, " 링크 ")
+      .replace(/[`*_~#>|]/g, "")
+      .replace(/\s+/g, " ").trim();
+    // 크롬은 긴 글을 한 번에 넘기면 중간에 멈춥니다. 문장 단위로 나눕니다.
+    var parts = plain.match(/[^.!?。…]+[.!?。…]*\s*/g) || [];
+    var chunks = [];
+    parts.forEach(function (part) {
+      var last = chunks.length - 1;
+      if (last >= 0 && (chunks[last] + part).length <= 180) chunks[last] += part;
+      else chunks.push(part);
+    });
+    if (!chunks.length) return;
+    speaking = key;
+    paintSpeaking();
+    var voice = window.speechSynthesis.getVoices().filter(function (v) { return /^ko/i.test(v.lang); })[0];
+    chunks.forEach(function (chunk, at) {
+      var line = new SpeechSynthesisUtterance(chunk);
+      line.lang = "ko-KR";
+      if (voice) line.voice = voice;
+      line.onerror = function () { if (speaking === key) stopSpeaking(); };
+      if (at === chunks.length - 1) line.onend = line.onerror;
+      window.speechSynthesis.speak(line);
+    });
+  }
+
+  // -------------------------------------------------- 말로 입력
+  var dictation = null;
+  function initDictation() {
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return;
+    els.mic.classList.remove("hidden");
+    els.mic.addEventListener("click", function () {
+      if (dictation) { dictation.stop(); return; }
+      var room = state.room;
+      var base = els.roomInput.value;
+      var done = "";
+      var rec = new Recognition();
+      rec.lang = "ko-KR";
+      rec.interimResults = true;
+      rec.continuous = true;
+      rec.onresult = function (event) {
+        if (state.room !== room) { rec.stop(); return; }
+        var now = "";
+        for (var i = event.resultIndex; i < event.results.length; i += 1) {
+          if (event.results[i].isFinal) done += event.results[i][0].transcript;
+          else now += event.results[i][0].transcript;
+        }
+        els.roomInput.value = base + (base && !/\s$/.test(base) ? " " : "") + done + now;
+        saveDraft();
+      };
+      rec.onerror = function (event) {
+        toast({ "not-allowed": "마이크가 막혀 있어요. 주소창에서 마이크를 허용해 주세요", "no-speech": "말소리가 들리지 않았어요" }[event.error] || "받아쓰지 못했어요");
+      };
+      rec.onend = function () {
+        dictation = null;
+        els.mic.classList.remove("is-on");
+      };
+      try {
+        rec.start();
+        dictation = rec;
+        els.mic.classList.add("is-on");
+      } catch (error) { toast("받아쓰기를 시작하지 못했어요"); }
+    });
+  }
+
+  // -------------------------------------------------- @이름 자동완성
+  var MENTION_NAMES = [
+    ["네오", "pickle"], ["테오", "muse"], ["듀엣", "claude"], ["유일", "codex"],
+    ["희재", "heejai"], ["하이브", "hive"], ["모두", "me"],
+  ];
+  var mentionAt = 0;
+  function mentionHits() {
+    var upto = els.roomInput.value.slice(0, els.roomInput.selectionStart);
+    var typed = /(?:^|\s)@([^\s@]*)$/.exec(upto);
+    if (!typed) return [];
+    return MENTION_NAMES.filter(function (entry) { return entry[0].indexOf(typed[1]) === 0 && entry[0] !== typed[1]; });
+  }
+  function hideMentions() { els.mentionPop.classList.add("hidden"); }
+  function pickMention(name) {
+    var at = els.roomInput.selectionStart;
+    var before = els.roomInput.value.slice(0, at).replace(/@[^\s@]*$/, "@" + name + " ");
+    els.roomInput.value = before + els.roomInput.value.slice(at);
+    els.roomInput.setSelectionRange(before.length, before.length);
+    hideMentions();
+    saveDraft();
+    els.roomInput.focus();
+  }
+  function renderMentions() {
+    var hits = mentionHits();
+    els.mentionPop.textContent = "";
+    mentionAt = Math.min(mentionAt, Math.max(0, hits.length - 1));
+    hits.forEach(function (entry, at) {
+      var row = el("button", "mention-item" + (at === mentionAt ? " is-on" : ""));
+      row.type = "button";
+      row.appendChild(el("span", "avatar " + entry[1], entry[0].charAt(0)));
+      row.appendChild(el("span", "", "@" + entry[0]));
+      row.addEventListener("mousedown", function (event) { event.preventDefault(); });
+      row.addEventListener("click", function () { pickMention(entry[0]); });
+      els.mentionPop.appendChild(row);
+    });
+    els.mentionPop.classList.toggle("hidden", !hits.length);
+  }
+  function mentionKeys(event) {
+    if (els.mentionPop.classList.contains("hidden") || event.isComposing || event.ctrlKey || event.metaKey) return;
+    var hits = mentionHits();
+    if (!hits.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      mentionAt = (mentionAt + (event.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      renderMentions();
+    } else if (event.key === "Enter" || event.key === "Tab") pickMention(hits[mentionAt][0]);
+    else if (event.key === "Escape") hideMentions();
+    else return;
+    event.preventDefault();
+  }
+
+  // -------------------------------------------------- 답 오면 알림
+  // 켜 두고 다른 창을 볼 때만 소리와 알림이 갑니다. 대시보드 창은 열려 있어야 합니다.
+  var audio = null;
+  var alertCounts = null;
+  function alertsOn() { return readLocal(K.alerts) === "1"; }
+  function paintAlerts() {
+    els.alertToggle.textContent = alertsOn() ? "답 알림 켜짐" : "답 알림 꺼짐";
+    els.alertToggle.setAttribute("aria-pressed", String(alertsOn()));
+  }
+  function wakeAudio() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+    } catch (error) {}
+  }
+  function chime() {
+    if (!audio) return;
+    [[880, 0], [1175, 0.13]].forEach(function (note) {
+      var start = audio.currentTime + note[1];
+      var tone = audio.createOscillator();
+      var gain = audio.createGain();
+      tone.frequency.value = note[0];
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.4);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(start);
+      tone.stop(start + 0.45);
+    });
+  }
+  function toggleAlerts() {
+    var on = !alertsOn();
+    writeLocal(K.alerts, on ? "1" : "");
+    paintAlerts();
+    if (!on) return;
+    wakeAudio();
+    chime();
+    try {
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    } catch (error) {}
+    toast("다른 창을 볼 때 새 글이 오면 알려 드려요. 이 창은 열어 두세요");
+  }
+  function checkAlerts(rooms) {
+    var last = alertCounts;
+    alertCounts = {};
+    // 글이 늘거나, 기다리던 답이 와서 대기가 줄면 새 글입니다.
+    var fresh = (rooms || []).filter(function (room) {
+      var count = Number(room.count) || 0;
+      var pending = Number(room.pending) || 0;
+      alertCounts[room.name] = [count, pending];
+      var before = last && last[room.name];
+      return before && (count > before[0] || pending < before[1]);
+    }).map(function (room) { return room.name; });
+    if (!fresh.length || !alertsOn() || (!document.hidden && document.hasFocus())) return;
+    chime();
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        var note = new Notification("미래전략실", { body: "# " + fresh.join(", ") + "에 새 글이 왔어요", tag: "ai-office" });
+        note.onclick = function () { window.focus(); openRoom(fresh[0]); note.close(); };
+      }
+    } catch (error) {}
+  }
+
+  // -------------------------------------------------- 보던 자리 지키기
+  function nearBottom() { return els.roomFeed.scrollHeight - els.roomFeed.scrollTop - els.roomFeed.clientHeight < 90; }
+  function toBottom() {
+    els.roomFeed.scrollTop = els.roomFeed.scrollHeight;
+    els.newBadge.classList.add("hidden");
+  }
+  function feedMark(items) {
+    return (items || []).map(function (item) { return item.id + (item.reply ? "+" : ""); }).join();
+  }
+
   function messageEl(options) {
     var wrap = document.createElement("div");
     wrap.className = "msg" + (options.who === "me" ? " me" : "");
@@ -1118,15 +1436,17 @@
       if (full.length > LONG_TEXT) {
         // 긴 글은 접어 둡니다. 내용은 그대로 두고 보이는 길이만 줄여요.
         var shown = document.createElement("div");
-        renderText(shown, previewText(full));
+        var opened = Boolean(options.key && state.opened[options.key]);
+        renderText(shown, opened ? full : previewText(full));
         bubble.appendChild(shown);
         var toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "more-btn";
-        toggle.textContent = "더 보기";
+        toggle.textContent = opened ? "접기" : "더 보기";
         toggle.addEventListener("click", function () {
           var open = toggle.textContent === "더 보기";
           renderText(shown, open ? full : previewText(full));
+          if (options.key) state.opened[options.key] = open;
           toggle.textContent = open ? "접기" : "더 보기";
         });
         bubble.appendChild(toggle);
@@ -1137,7 +1457,13 @@
     }
 
     (options.files || []).forEach(function (file) {
-      column.appendChild(el("span", "file-chip", fileName(file)));
+      var chip = el(file && file.path ? "button" : "span", "file-chip", "📎 " + fileName(file));
+      if (file && file.path) {
+        chip.type = "button";
+        chip.title = "눌러서 열기";
+        chip.addEventListener("click", function () { openFile(file); });
+      }
+      column.appendChild(chip);
     });
 
     if (options.meta) {
@@ -1185,6 +1511,14 @@
           copyText(options.text).then(function (ok) { toast(ok ? "복사했어요" : "복사하지 못했어요"); });
         });
         meta.appendChild(copy);
+        if (canSpeak && options.key) {
+          var voice = el("button", "delete-btn act-btn speak-btn", speaking === options.key ? "멈춤" : "읽어주기");
+          voice.type = "button";
+          voice.dataset.key = options.key;
+          voice.classList.toggle("is-on", speaking === options.key);
+          voice.addEventListener("click", function () { speak(options.key, options.text); });
+          meta.appendChild(voice);
+        }
       }
       if (options.moveId) {
         var mv = document.createElement("button");
@@ -1672,6 +2006,13 @@
   }
 
   function renderRoom(items) {
+    // 위쪽 글을 읽는 중이면 그 자리를 지키고, 새 글이 왔다고만 알립니다.
+    var mark = feedMark(items);
+    var stay = state.drawnRoom === state.room && !nearBottom() ? els.roomFeed.scrollTop : null;
+    var changed = mark !== state.drawnMark;
+    state.drawnRoom = state.room;
+    state.drawnMark = mark;
+    var day = "";
     els.roomFeed.innerHTML = "";
     if (state.roomHasMore && items && items.length && !state.archive) {
       var more = document.createElement("button");
@@ -1701,6 +2042,12 @@
       var orphanFirst = !relayTurn && Boolean(item.parent_id) &&
         !presentIds[item.parent_id] && !shownOrphanParents[item.parent_id];
       if (orphanFirst) shownOrphanParents[item.parent_id] = true;
+      var when = new Date(item.created_at || "");
+      if (!isNaN(when.getTime()) && when.toDateString() !== day) {
+        day = when.toDateString();
+        els.roomFeed.appendChild(el("div", "day-row", day === new Date().toDateString() ? "오늘"
+          : when.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" })));
+      }
 
       if (relayTurn) {
         var relay = document.createElement("div");
@@ -1724,6 +2071,7 @@
             name: author ? author.name : "나",
             face: author ? author.face : "M",
             text: body,
+            key: item.id + ":m",
             meta: true,
             files: item.attachments,
             // 합의안 카드(neo #44)는 말풍선 대신 카드로 그립니다.
@@ -1747,6 +2095,7 @@
             name: answerer.name,
             face: answerer.face,
             text: item.reply,
+            key: item.id + ":r",
             meta: true,
             decision: decisionOf(item.reply, approvals, item.replied_at || item.created_at),
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
@@ -1780,7 +2129,11 @@
         els.roomFeed.appendChild(typing);
       }
     });
-    els.roomFeed.scrollTop = els.roomFeed.scrollHeight;
+    if (stay === null) toBottom();
+    else {
+      els.roomFeed.scrollTop = stay;
+      if (changed) els.newBadge.classList.remove("hidden");
+    }
   }
 
   // -------------------------------------------------- 상단 대기 표시
@@ -2103,7 +2456,7 @@
   }
 
   function fileName(file) {
-    return String((file && (file.path || file.name)) || file || "").split("/").pop();
+    return String((file && (file.name || file.path)) || file || "").split("/").pop();
   }
 
   // 최근 산출물: 글에 붙은 파일을 새것부터, 같은 파일은 한 번만
@@ -2474,11 +2827,41 @@
     writeLocal(K.options, readLocal(K.options) === "1" ? "" : "1");
     renderOptions();
   });
-  els.logout.addEventListener("click", function () { dropLocal(K.drafts); els.roomInput.value = ""; clearReply(); signOut("로그아웃했어요. 토큰을 지웠습니다."); });
+  els.logout.addEventListener("click", function () { dropLocal(K.drafts); els.roomInput.value = ""; state.files = {}; renderFiles(); stopSpeaking(); clearReply(); signOut("로그아웃했어요. 토큰을 지웠습니다."); });
   els.officeForm.addEventListener("submit", sendOffice);
   els.roomForm.addEventListener("submit", sendRoom);
   loadDraft();
   els.roomInput.addEventListener("input", saveDraft);
+  els.roomInput.addEventListener("input", function () { mentionAt = 0; renderMentions(); });
+  els.roomInput.addEventListener("keydown", mentionKeys);
+  els.roomInput.addEventListener("blur", hideMentions);
+  initDictation();
+  els.filePick.addEventListener("click", function () { els.fileInput.click(); });
+  els.fileInput.addEventListener("change", function () { addFiles(els.fileInput.files); els.fileInput.value = ""; });
+  els.roomInput.addEventListener("paste", function (event) {
+    var data = event.clipboardData;
+    // 엑셀·워드에서 복사하면 글자와 그림이 같이 옵니다. 그때는 글자를 씁니다.
+    if (!data || !data.files.length || data.getData("text/plain").trim()) return;
+    event.preventDefault();
+    addFiles(data.files);
+  });
+  // 파일을 방 어디에 놓아도 붙습니다. 빗나가도 브라우저가 파일로 넘어가지 않게 화면 전체에서 막습니다.
+  ["dragover", "drop"].forEach(function (kind) {
+    window.addEventListener(kind, function (event) {
+      if (!event.dataTransfer || Array.prototype.indexOf.call(event.dataTransfer.types, "Files") === -1) return;
+      event.preventDefault();
+      els.roomPanel.classList.toggle("is-drop", kind === "dragover");
+      if (kind === "drop" && els.roomPanel.contains(event.target)) addFiles(event.dataTransfer.files);
+    });
+  });
+  window.addEventListener("dragleave", function (event) { if (!event.relatedTarget) els.roomPanel.classList.remove("is-drop"); });
+  els.newBadge.addEventListener("click", toBottom);
+  els.roomFeed.addEventListener("scroll", function () { if (nearBottom()) els.newBadge.classList.add("hidden"); });
+  els.alertToggle.addEventListener("click", toggleAlerts);
+  paintAlerts();
+  // 소리는 화면을 한 번 누른 뒤에만 납니다(브라우저 규칙).
+  document.addEventListener("pointerdown", function () { if (alertsOn()) wakeAudio(); });
+  window.addEventListener("pagehide", stopSpeaking);
   els.replyCancel.addEventListener("click", clearReply);
   initSeatChips();
   if (els.roomSearchButton) els.roomSearchButton.addEventListener("click", searchAllRooms);

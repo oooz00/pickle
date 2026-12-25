@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>미래전략실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="styles.css?v=20261225j">
+<link rel="stylesheet" href="styles.css?v=20261225k">
 </head>
 <body>
 
@@ -85,6 +85,7 @@
 
     <div class="home-foot">
       <span id="who-email"></span>
+      <button id="alert-toggle" class="link-button" type="button" aria-pressed="false">답 알림 꺼짐</button>
       <button id="logout" class="link-button" type="button">로그아웃</button>
     </div>
     </div>
@@ -158,6 +159,7 @@
       <div id="room-presence" class="presence" aria-live="polite"></div>
 
       <div id="room-feed" class="feed"></div>
+      <button id="new-badge" class="new-badge hidden" type="button">새 글 ↓</button>
 
       <form id="room-form" class="composer composer-room">
         <div class="composer-options-row">
@@ -181,9 +183,16 @@
           <span id="reply-text" class="reply-text"></span>
           <button id="reply-cancel" class="link-button" type="button" aria-label="답장 취소">취소</button>
         </div>
+        <div id="file-bar" class="file-bar hidden" aria-label="붙일 파일"></div>
+        <div id="mention-pop" class="mention-pop hidden" aria-label="받을 사람"></div>
         <textarea id="room-input" rows="2" maxlength="2000"
           placeholder="주제를 적으면 테오가 먼저 답하고, 네오가 이어받아 4턴 회의를 합니다."></textarea>
         <div class="composer-row">
+          <div class="composer-tools">
+            <button id="file-pick" class="icon-button" type="button" title="파일 붙이기 (끌어 놓기·붙여넣기도 돼요)" aria-label="파일 붙이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l6-6a3 3 0 0 1 4.3 4.3l-7.8 7.8a5 5 0 0 1-7-7l7-7"/></svg></button>
+            <input id="file-input" type="file" multiple hidden accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.py,.yml,.yaml,.toml,.docx,.pdf,.png,.jpg,.jpeg,.gif,.webp">
+            <button id="mic" class="icon-button hidden" type="button" title="말로 입력 (음성은 브라우저 회사 서버에서 글자로 바뀝니다)" aria-label="말로 입력"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
+          </div>
           <span id="room-status" class="status-line" aria-live="polite"></span>
           <button id="room-send" class="send" type="submit">보내기</button>
         </div>
@@ -247,7 +256,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261225j"></script>
+<script src="app.js?v=20261225k"></script>
 </body>
 </html>
 
