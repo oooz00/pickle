@@ -538,3 +538,31 @@ textarea.order-input{font-family:inherit}
   .icon-button{width:32px}
   .new-chat{padding:9px 11px}
 }
+
+/* 글 서식 · 답장 (하이브방과 같은 기능) */
+.md-p+.md-p,.md-p+.md-li,.md-li+.md-p,.md-quote+*,.md-h+.md-p,.bubble *+.md-quote,.bubble *+.md-h,.bubble *+.md-pre,.md-pre+*{margin-top:8px}
+.md-h{font-weight:750}
+.md-li{display:flex;gap:7px}
+.md-li.is-nested{padding-left:18px}
+.md-mark{flex:none;opacity:.7}
+.md-li-text{min-width:0;flex:1}
+.md-quote{border-left:3px solid currentColor;padding-left:9px;opacity:.72;font-size:13.5px}
+.md-hr{height:1px;background:var(--line-strong);margin:10px 0}
+.md-code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:rgba(60,70,100,.1);border-radius:5px;padding:1px 5px}
+.md-pre{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:rgba(60,70,100,.08);border-radius:10px;padding:9px 11px;overflow-x:auto;white-space:pre}
+.md-table-wrap{overflow-x:auto;margin:8px 0}
+.md-table{border-collapse:collapse;font-size:13.5px;line-height:1.45}
+.md-table th,.md-table td{border:1px solid var(--line-strong);padding:6px 9px;text-align:left;vertical-align:top;min-width:64px}
+.md-table th{background:rgba(60,70,100,.07);font-weight:700}
+.md-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.bubble.me .md-link{color:#fff}
+.bubble.me .md-code,.bubble.me .md-pre,.bubble.me .md-table th{background:rgba(255,255,255,.2)}
+.bubble.me .md-table th,.bubble.me .md-table td{border-color:rgba(255,255,255,.45)}
+.bubble{min-width:0;max-width:100%}
+.bubble-meta{flex-wrap:wrap}
+.act-btn{opacity:.8}
+.act-btn:hover,.act-btn:focus-visible{color:var(--accent)}
+.reply-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--fill-2);border-left:3px solid var(--accent)}
+.reply-text{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-text b{color:var(--ink);margin-right:8px}
+.reply-bar .link-button{margin:0;flex:none}
