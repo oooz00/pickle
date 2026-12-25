@@ -138,7 +138,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .bubble{padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.55;
   white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em}
 .bubble.me{background:var(--me);color:#fff;border-bottom-right-radius:6px}
-.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive,.bubble.heejai,.bubble.seorin{background:rgba(255,255,255,.86);color:var(--ink);border-bottom-left-radius:6px}
+.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive,.bubble.heejai,.bubble.seorin,.bubble.unknown{background:rgba(255,255,255,.86);color:var(--ink);border-bottom-left-radius:6px}
 .bubble-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint)}
 .delete-btn{font:inherit;font-size:10.5px;color:var(--faint);background:none;border:0;padding:0 2px;
   cursor:pointer;opacity:.55}
@@ -443,7 +443,7 @@ textarea.order-input{font-family:inherit}
 .room-face.is-default{background:linear-gradient(145deg,#6fa8ff,#2f74ee);color:#fff}
 .room-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .room-name{padding-right:54px;font-size:15px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
-.live-dot{display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--green);vertical-align:middle;
+.live-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--green);vertical-align:middle;
   animation:pending-pulse 1.2s ease-in-out infinite}
 .room-preview{padding-right:34px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room-preview.is-waiting{color:var(--pickle)}
