@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#e6eefb">
 <meta name="robots" content="noindex, nofollow">
 <title>미래전략실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="styles.css?v=20261225f">
+<link rel="stylesheet" href="styles.css?v=20261225g">
 </head>
 <body>
 
 <!-- 토큰 입력 -->
 <div id="login-view" class="login">
   <form id="login-form" class="login-card" novalidate>
-    <div class="login-mark">🧭</div>
+    <div class="login-mark" aria-hidden="true">미</div>
     <h1 class="login-title">미래전략실</h1>
-    <p class="login-sub">내 미래를 설계하는 방 · 네오 · 테오 · 서린 · 하이브 · 유일 · MAC · 듀엣 · 희재</p>
+    <p class="login-sub">내 미래를 설계하는 방</p>
 
     <label class="field-label" for="token-input">대시보드 토큰</label>
     <input id="token-input" class="token-input" type="password" inputmode="text"
@@ -32,56 +32,72 @@
 <div id="app-view" class="app hidden">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">🧭</span>
-      <span class="brand-text"><span class="brand-title">미래전략실</span><span class="brand-sub">내 미래를 설계하는 방</span></span>
+      <span class="brand-title">미래전략실</span>
+      <div id="pending-bar" class="pending-bar" aria-live="polite"></div>
     </div>
-    <div class="who">
-      <span id="who-email" class="who-email"></span>
-      <button id="logout" class="link-button" type="button">로그아웃</button>
+    <div class="top-actions">
+      <button id="search-open" class="icon-button" type="button" title="모든 방에서 검색" aria-label="모든 방에서 검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button id="tab-office-button" class="icon-button" type="button" title="한 명에게 한 번만 묻기" aria-label="한 명에게 한 번만 묻기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.8 1.8L9 5M4 13.5l1.8 1.8L9 12M12.5 7H20M12.5 14H20M12.5 19.5H20"/></svg></button>
+      <button id="board-refresh" class="icon-button" type="button" title="새로고침" aria-label="새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M17 3v4.3h-4.3"/></svg></button>
+      <button id="room-new" class="new-chat" type="button">+ 새 채팅</button>
     </div>
   </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab is-active" id="tab-office-button" role="tab" data-tab="office" type="button">개별 지시</button>
-    <button class="tab" id="tab-room-button" role="tab" data-tab="room" type="button">에이전트 채팅방</button>
-  </nav>
-
-  <div id="pending-bar" class="pending-bar hidden" aria-live="polite"></div>
-  <button id="plan-banner" class="plan-banner hidden" type="button"></button>
   <div id="stalled-bar" class="stalled-bar hidden" role="status"></div>
 
-  <!-- 진행 현황: 최신 회의/작업의 단계·진행률·멤버 상태 (피드 기준 계산, 수동 새로고침) -->
-  <section id="progress-board" class="progress-board" aria-label="진행 현황">
-    <div class="board-head">
-      <div class="board-title-row">
-        <span class="board-title">진행 현황</span>
-        <span id="board-kind" class="board-kind hidden"></span>
-        <span id="board-mini" class="board-mini"></span>
-        <span id="board-basis" class="board-basis"></span>
+  <div class="columns">
+  <!-- 첫 화면: 현황 · 멤버 · 작업판 · 채팅방 목록. 노트북에서는 방 목록이 왼쪽, 현황이 오른쪽에 늘 보입니다. -->
+  <section id="home" class="home" aria-label="미래전략실 현황">
+    <div class="home-status">
+    <button id="plan-banner" class="plan-banner hidden" type="button"></button>
+
+    <div class="glass hero">
+      <div class="hero-head">
+        <div>
+          <h2 class="hero-title">미래전략실 현황</h2>
+          <p class="hero-sub">내 미래를 설계하는 방</p>
+        </div>
+        <button id="home-order" class="order-main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9.5 3.5h5v3h-5zM9.5 11.5h5M9.5 15h3"/></svg>표준 발주서</button>
       </div>
-      <button id="board-refresh" class="link-button" type="button">새로고침</button>
-      <button id="board-toggle" class="link-button board-toggle" type="button" aria-expanded="false" aria-controls="member-grid">펼치기</button>
+      <div id="board-stages" class="hero-stages" role="list" aria-label="진행 단계"></div>
+      <p id="board-topic" class="board-topic is-empty"></p>
+      <div id="hero-chips" class="hero-chips"></div>
     </div>
-    <div id="board-stages" class="board-stages" role="list" aria-label="진행 단계"></div>
-    <div class="board-bar-row">
-      <div id="board-bar" class="board-bar" role="progressbar" aria-label="전체 진행률"
-        aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span id="board-bar-fill" class="board-bar-fill"></span>
+
+    <h3 class="section-title">멤버 상태 <span id="member-count"></span></h3>
+    <div id="member-grid" class="member-grid"></div>
+
+    <div id="board-extra" class="glass board-extra"></div>
+    <div id="outputs" class="glass board-extra"></div>
+
+    </div>
+
+    <div class="home-rooms">
+    <div id="search-box" class="search-box hidden">
+      <div class="room-search-row">
+        <input id="room-search" class="room-search" type="search" placeholder="모든 방에서 검색" aria-label="모든 방에서 검색">
+        <button id="room-search-button" class="link-button" type="button">검색</button>
       </div>
-      <span id="board-percent" class="board-percent">0%</span>
+      <div id="room-search-results" class="room-search-results hidden"></div>
     </div>
-    <p id="board-topic" class="board-topic is-empty">아직 작업이 없어요. 발주서로 지시를 시작해 보세요.</p>
-    <div id="member-grid" class="member-grid" aria-live="polite"></div>
-    <div id="board-extra" class="board-extra" aria-live="polite"></div>
+    <h3 class="section-title">채팅방 <span id="room-count"></span></h3>
+    <div id="room-rooms" class="room-list" aria-label="채팅방 목록"></div>
+
+    <div class="home-foot">
+      <span id="who-email"></span>
+      <button id="logout" class="link-button" type="button">로그아웃</button>
+    </div>
+    </div>
   </section>
 
   <main class="stage">
-    <!-- 개별 지시 -->
+    <!-- 한 번만 묻기 -->
     <section id="tab-office" class="panel" role="tabpanel">
       <div class="panel-head">
+        <button class="icon-button back-button" data-back type="button" aria-label="첫 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <h2 class="panel-title">누구에게 한 번만 물어볼까요</h2>
         <p class="panel-sub">답변이 오면 이 화면에 카드로 쌓입니다. 25초마다 확인해요.</p>
-        <button id="office-order" class="order-open panel-order" type="button">📋 표준 발주서로 지시하기</button>
+        <button id="office-order" class="order-open panel-order" type="button">표준 발주서로 지시하기</button>
       </div>
 
       <div class="target-row" role="radiogroup" aria-label="대상 선택">
@@ -120,29 +136,35 @@
 
     <!-- 에이전트 채팅방 -->
     <section id="tab-room" class="panel hidden" role="tabpanel">
-      <div class="room-toolbar">
-        <span id="room-sync" class="status-line" aria-live="polite"></span>
+      <div class="room-head">
+        <button class="icon-button back-button" data-back type="button" aria-label="첫 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="room-head-main">
+          <h2 id="room-title" class="room-title"></h2>
+          <span id="room-sync" class="status-line" aria-live="polite"></span>
+        </div>
         <div class="room-tools">
           <button id="room-clear" class="link-button" type="button">정리</button>
           <button id="room-restore" class="link-button" type="button" disabled>되돌리기</button>
         </div>
       </div>
-
-      <div id="room-rooms" class="room-rooms" role="tablist" aria-label="주제별 채팅방"></div>
-      <div class="room-search-row">
-        <input id="room-search" class="room-search" type="search" placeholder="모든 방에서 검색" aria-label="모든 방에서 검색">
-        <button id="room-search-button" class="link-button" type="button">검색</button>
+      <div id="room-work" class="room-work hidden">
+        <span id="board-kind" class="board-kind"></span>
+        <div id="board-bar" class="board-bar" role="progressbar" aria-label="이 방의 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="board-bar-fill" class="board-bar-fill"></span>
+        </div>
+        <span id="board-percent" class="board-percent">0%</span>
       </div>
-      <div id="room-search-results" class="room-search-results hidden"></div>
 
       <div id="room-presence" class="presence" aria-live="polite"></div>
 
       <div id="room-feed" class="feed"></div>
 
       <form id="room-form" class="composer composer-room">
-        <div class="order-row">
-          <button id="order-open" class="order-open" type="button">📋 표준 발주서</button>
+        <div class="composer-options-row">
+          <button id="options-toggle" class="options-toggle" type="button" aria-expanded="false" aria-controls="composer-options"></button>
+          <button id="order-open" class="order-open" type="button">표준 발주서</button>
         </div>
+        <div id="composer-options" class="composer-options hidden">
         <div class="mode-row" role="radiogroup" aria-label="질문 방식">
           <button class="mode" type="button" data-mode="once" role="radio" aria-checked="false">💬 1회 질문</button>
           <button class="mode is-active" type="button" data-mode="meeting" role="radio" aria-checked="true">🤝 자동 회의</button>
@@ -154,6 +176,7 @@
           <button class="pill" type="button" data-turns="6" role="radio" aria-checked="false">6턴</button>
           <button class="pill" type="button" data-turns="8" role="radio" aria-checked="false">8턴</button>
         </div>
+        </div>
         <textarea id="room-input" rows="2" maxlength="2000"
           placeholder="주제를 적으면 테오가 먼저 답하고, 네오가 이어받아 4턴 회의를 합니다."></textarea>
         <div class="composer-row">
@@ -163,12 +186,13 @@
       </form>
     </section>
   </main>
+  </div>
 
   <!-- 표준 발주서 양식 (한 장) -->
   <div id="order-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="order-sheet-title">
     <form id="order-form" class="sheet-card" novalidate>
       <div class="sheet-head">
-        <h3 id="order-sheet-title" class="sheet-title">📋 표준 발주서</h3>
+        <h3 id="order-sheet-title" class="sheet-title">표준 발주서</h3>
         <button id="order-close" class="link-button" type="button">닫기</button>
       </div>
       <p class="sheet-sub">칸을 채우고 <b>입력창에 넣기</b>를 누르면 🤝 자동 회의로 맞춰지고 회의방 입력창에 발주서가 채워져요. 보내기 전에 한 번 더 보고 보내세요.</p>
@@ -219,7 +243,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261225f"></script>
+<script src="app.js?v=20261225g"></script>
 </body>
 </html>
 
