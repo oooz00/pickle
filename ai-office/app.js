@@ -15,6 +15,7 @@
     sent: "aiOffice.sent",
     deleteToken: "aiOffice.deleteToken",
     room: "aiOffice.room",
+    boardOpen: "aiOffice.boardOpen",
   };
   var OFFICE_POLL_MS = 25000;
   var ROOM_POLL_MS = 28000;
@@ -146,6 +147,9 @@
     boardPercent: $("board-percent"),
     boardTopic: $("board-topic"),
     boardRefresh: $("board-refresh"),
+    board: $("progress-board"),
+    boardMini: $("board-mini"),
+    boardToggle: $("board-toggle"),
     memberGrid: $("member-grid"),
     officeOrder: $("office-order"),
     orderOpen: $("order-open"),
@@ -302,8 +306,18 @@
   }
 
   // ------------------------------------------------------------ 탭/모드
+  // 휴대폰 채팅방에서는 진행 현황을 한 줄로 접어 대화 칸을 넓힙니다. 접힌 모양은 styles.css의 휴대폰 폭에서만 적용됩니다.
+  function foldBoard() {
+    var open = readLocal(K.boardOpen) === "1";
+    els.board.classList.toggle("is-folded", state.tab === "room" && !open);
+    els.board.classList.toggle("in-room", state.tab === "room");
+    els.boardToggle.textContent = open ? "접기" : "펼치기";
+    els.boardToggle.setAttribute("aria-expanded", String(open));
+  }
+
   function setTab(tab) {
     state.tab = tab;
+    foldBoard();
     els.officePanel.classList.toggle("hidden", tab !== "office");
     els.roomPanel.classList.toggle("hidden", tab !== "room");
     els.officeButton.classList.toggle("is-active", tab === "office");
@@ -1751,6 +1765,7 @@
     els.boardBarFill.style.width = percent + "%";
     els.boardBar.setAttribute("aria-valuenow", String(percent));
     els.boardPercent.textContent = percent + "%";
+    els.boardMini.textContent = work ? percent + "%" : "";
 
     if (work && work.topic) {
       els.boardTopic.textContent = work.topic;
@@ -1925,6 +1940,10 @@
     els.boardRefresh.disabled = true;
     Promise.resolve(syncRoom(false)).then(function () { els.boardRefresh.disabled = false; });
     syncPending();
+  });
+  els.boardToggle.addEventListener("click", function () {
+    writeLocal(K.boardOpen, readLocal(K.boardOpen) === "1" ? "" : "1");
+    foldBoard();
   });
   els.orderOpen.addEventListener("click", openOrderSheet);
   els.officeOrder.addEventListener("click", function () { setTab("room"); openOrderSheet(); });
