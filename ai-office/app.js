@@ -1451,12 +1451,13 @@
 
   // -------------------------------------------------- 멈춘 AI 알림
   // 스스로 글을 확인하러 오는 AI가 20분 넘게 안 읽으면 띄웁니다. 앱이 꺼졌거나 토큰이 떨어졌을 때예요.
+  // 유일과 테오는 뮤즈 쪽 컴퓨터에서 돌아서, 뮤즈 앱을 한동안 안 열면 함께 쉽니다 (12월 25일 확인).
   // 하이브(노트북을 켤 때만 읽음)와 듀엣(읽음 기록을 남기지 않음)은 보지 않습니다.
   var STALLED_AFTER_MS = 20 * 60 * 1000;
   var STALLED_CHECK_MS = 3 * 60 * 1000;
   var STALLED_SEATS = [
-    { sources: ["codex"], name: "유일" },
-    { sources: ["agent-room", "web"], name: "테오" },
+    { sources: ["codex"], name: "유일", muse: true },
+    { sources: ["agent-room", "web"], name: "테오", muse: true },
     { sources: ["pickle"], name: "네오" },
   ];
   var stalledCheckedAt = 0;
@@ -1475,7 +1476,7 @@
         return now - Date.parse((presence || {})[source] || "") < STALLED_AFTER_MS;
       });
       if (!unread.length || awake || now - oldest < STALLED_AFTER_MS) return null;
-      return { name: seat.name, count: unread.length, minutes: Math.floor((now - oldest) / 60000) };
+      return { name: seat.name, muse: Boolean(seat.muse), count: unread.length, minutes: Math.floor((now - oldest) / 60000) };
     }).filter(Boolean);
   }
 
@@ -1500,7 +1501,8 @@
       return seat.name + " " + (hours ? hours + "시간째" : seat.minutes + "분째");
     }).join(" · ");
     // 휴대폰에서 대화를 가리지 않게 한 줄로 둡니다.
-    text = text ? "⚠️ " + text + " 글을 안 읽어요. 앱 확인" : "";
+    var muse = list.some(function (seat) { return seat.muse; });
+    text = text ? "⚠️ " + text + " 쉬는 중. " + (muse ? "뮤즈" : "피클") + " 앱을 열어 주세요" : "";
     if (els.stalledBar.textContent !== text) els.stalledBar.textContent = text;
     els.stalledBar.classList.toggle("hidden", !text);
   }
