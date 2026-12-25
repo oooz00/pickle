@@ -138,7 +138,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .bubble{padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.55;
   white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em}
 .bubble.me{background:var(--me);color:#fff;border-bottom-right-radius:6px}
-.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive,.bubble.heejai{background:rgba(255,255,255,.86);color:var(--ink);border-bottom-left-radius:6px}
+.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive,.bubble.heejai,.bubble.seorin{background:rgba(255,255,255,.86);color:var(--ink);border-bottom-left-radius:6px}
 .bubble-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint)}
 .delete-btn{font:inherit;font-size:10.5px;color:var(--faint);background:none;border:0;padding:0 2px;
   cursor:pointer;opacity:.55}
@@ -414,7 +414,7 @@ textarea.order-input{font-family:inherit}
 .avatar{width:32px;height:32px;font-size:13px;border:0;background:#8d93a5}
 .c-pickle,.avatar.pickle{background:linear-gradient(145deg,#6fcf83,#2c9a4b)}
 .c-muse,.avatar.muse{background:linear-gradient(145deg,#c08cf2,#8a3fd1)}
-.c-seorin{background:linear-gradient(145deg,#f7b562,#d97a13)}
+.c-seorin,.avatar.seorin{background:linear-gradient(145deg,#f7b562,#d97a13)}
 .c-hive,.avatar.hive{background:linear-gradient(145deg,#f58a7d,#d13a2c)}
 .c-codex,.avatar.codex{background:linear-gradient(145deg,#5cc7cd,#0f868f)}
 .c-mac,.avatar.me{background:linear-gradient(145deg,#6fa8ff,#2f74ee)}
