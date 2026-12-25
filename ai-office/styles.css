@@ -1,6 +1,6 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
 
-/* AI 비서실 — Apple style (apple-design skill)
+/* 미래전략실 — 내 미래를 설계하는 방 (Apple style)
    Translucent materials, spring-like motion, size-specific tracking,
    pointer-down feedback, reduced-motion/transparency support. */
 :root{
@@ -16,6 +16,9 @@
   --claude:#ff9f0a; --claude-soft:rgba(255,159,10,.14);
   --codex:#64d2ff; --codex-soft:rgba(100,210,255,.14);
   --hive:#ffd60a; --hive-soft:rgba(255,214,10,.14);
+  --heejai:#5e5ce6; --heejai-soft:rgba(94,92,230,.15);
+  --seorin:#ff9f0a; --seorin-soft:rgba(255,159,10,.14);
+  --mac:#98989d; --mac-soft:rgba(152,152,157,.16);
   --amber:#ffd60a; --red:#ff453a;
   --radius:20px;
   --spring:cubic-bezier(.32,.72,0,1);
@@ -130,10 +133,14 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .board-topic.is-empty{color:var(--faint);font-weight:400}
 .member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.member{min-width:0;border:1px solid var(--line);border-radius:12px;padding:6px 8px 7px;
-  background:var(--fill-2);display:flex;flex-direction:column;gap:3px;
+.member{min-width:0;height:62px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:6px 8px;
+  background:var(--fill-2);display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;
   transition:border-color .25s ease,background .25s ease}
-.member:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;padding:4px 8px}
+.member-role{font-size:10px;line-height:1.25;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-sub{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html,body,.app{max-width:100vw;overflow-x:hidden}
+.member:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;padding:4px 8px;height:40px}
 .member:last-child:nth-child(odd) .member-line{flex:1;min-width:0;order:1}
 .member:last-child:nth-child(odd) .member-head{flex:none}
 .member.is-working{border-color:rgba(10,132,255,.55);background:rgba(10,132,255,.12)}
@@ -166,7 +173,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
   color:var(--muted);cursor:pointer;transition:all .2s var(--spring)}
 .target.is-active{border-color:rgba(48,209,88,.5);color:var(--ink);background:var(--pickle-soft)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)} .dot-codex{background:var(--codex)} .dot-hive{background:var(--hive)}
+.dot-pickle{background:var(--pickle)} .dot-muse{background:var(--muse)} .dot-claude{background:var(--claude)} .dot-codex{background:var(--codex)} .dot-hive{background:var(--hive)} .dot-heejai{background:var(--heejai)}
 
 /* 입력 — 떠 있는 유리 바 */
 .composer{display:flex;flex-direction:column;gap:8px;
@@ -197,6 +204,7 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .chip-claude{background:var(--claude-soft);color:var(--claude)}
 .chip-codex{background:var(--codex-soft);color:var(--codex)}
 .chip-hive{background:var(--hive-soft);color:var(--hive)}
+.chip-heejai{background:var(--heejai-soft);color:#9c9bff}
 .chip-wait{background:rgba(255,214,10,.14);color:var(--amber)}
 .chip-done{background:rgba(10,132,255,.16);color:#64b5ff}
 .card-message{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
@@ -224,13 +232,14 @@ button:active{transform:scale(.97);transition:transform 100ms ease-out}
 .avatar.claude{background:var(--claude-soft);border-color:rgba(255,159,10,.35)}
 .avatar.codex{background:var(--codex-soft);border-color:rgba(100,210,255,.35)}
 .avatar.hive{background:var(--hive-soft);border-color:rgba(255,214,10,.35)}
+.avatar.heejai{background:var(--heejai-soft);border-color:rgba(94,92,230,.4)}
 .bubble-wrap{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:78%}
 .msg.me .bubble-wrap{align-items:flex-end}
 .name{font-size:11.5px;font-weight:600;color:var(--muted);padding:0 2px;letter-spacing:.01em}
 .bubble{padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.55;
   white-space:pre-wrap;word-break:break-word;letter-spacing:-.005em}
 .bubble.me{background:var(--me);color:#fff;border-bottom-right-radius:6px}
-.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive{background:rgba(44,44,46,.95);color:var(--ink);border-bottom-left-radius:6px}
+.bubble.pickle,.bubble.muse,.bubble.claude,.bubble.codex,.bubble.hive,.bubble.heejai{background:rgba(44,44,46,.95);color:var(--ink);border-bottom-left-radius:6px}
 .bubble-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint)}
 .delete-btn{font:inherit;font-size:10.5px;color:var(--faint);background:none;border:0;padding:0 2px;
   cursor:pointer;opacity:.55}
@@ -426,6 +435,7 @@ textarea.order-input{font-family:inherit}
 .plan-seat.seat-claude{background:var(--claude-soft);color:var(--claude)}
 .plan-seat.seat-codex{background:var(--codex-soft);color:var(--codex)}
 .plan-seat.seat-hive{background:var(--hive-soft);color:var(--hive)}
+.plan-seat.seat-heejai{background:var(--heejai-soft);color:#9c9bff}
 .plan-seat-face{font-size:11px;line-height:1}
 .plan-task{flex:1;min-width:0;color:var(--ink)}
 .plan-row{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
