@@ -721,28 +721,34 @@
     name.textContent = options.name;
     column.appendChild(name);
 
-    var bubble = document.createElement("div");
-    bubble.className = "bubble " + options.who;
-    var full = String(options.text == null ? "" : options.text);
-    if (full.length > LONG_TEXT) {
-      // 긴 글은 접어 둡니다. 내용은 그대로 두고 보이는 길이만 줄여요.
-      var shown = document.createElement("span");
-      shown.textContent = full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
-      bubble.appendChild(shown);
-      var toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "more-btn";
-      toggle.textContent = "더 보기";
-      toggle.addEventListener("click", function () {
-        var open = toggle.textContent === "더 보기";
-        shown.textContent = open ? full : full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
-        toggle.textContent = open ? "접기" : "더 보기";
-      });
-      bubble.appendChild(toggle);
+    if (options.plan) {
+      // 합의안 카드(neo #44 item.plan): 말풍선 대신 한 장 카드와 결정 버튼을 그립니다.
+      wrap.classList.add("plan-msg");
+      column.appendChild(planCardEl(options.plan));
     } else {
-      bubble.textContent = full;
+      var bubble = document.createElement("div");
+      bubble.className = "bubble " + options.who;
+      var full = String(options.text == null ? "" : options.text);
+      if (full.length > LONG_TEXT) {
+        // 긴 글은 접어 둡니다. 내용은 그대로 두고 보이는 길이만 줄여요.
+        var shown = document.createElement("span");
+        shown.textContent = full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+        bubble.appendChild(shown);
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "more-btn";
+        toggle.textContent = "더 보기";
+        toggle.addEventListener("click", function () {
+          var open = toggle.textContent === "더 보기";
+          shown.textContent = open ? full : full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+          toggle.textContent = open ? "접기" : "더 보기";
+        });
+        bubble.appendChild(toggle);
+      } else {
+        bubble.textContent = full;
+      }
+      column.appendChild(bubble);
     }
-    column.appendChild(bubble);
 
     if (options.meta) {
       var meta = document.createElement("div");
@@ -958,6 +964,292 @@
     return DECISION_ASK.test(flat) ? { done: false } : null;
   }
 
+  // -------------------------------------------------- 합의안 한 장 카드 (Plan Card)
+  // 릴레이(neo #44)가 피드 항목에 붙여 보내는 item.plan =
+  //   {conclusion, steps:[{seat, task}], dropped, caveat, approvals_left,
+  //    status:"proposed|started|revise|held", decided_at, decided_by, note}
+  // 카드의 모든 글은 textContent로만 넣습니다(에이전트가 쓴 텍스트를 HTML로 해석하지 않음).
+  var PLAN_SCOPE = "시작만 승인합니다. 머지·발송·결제·제출·외부 공개는 따로 승인받습니다.";
+  var PLAN_STATUS_LABEL = {
+    proposed: "결정 대기",
+    started: "시작됨",
+    revise: "수정 요청",
+    held: "보류됨",
+  };
+  var PLAN_SEATS = {
+    pickle: { name: "네오", face: "🥒", side: "pickle" },
+    "agent-room": { name: "테오", face: "🎼", side: "muse" },
+    claude: { name: "Claude", face: "✳️", side: "claude" },
+    codex: { name: "유일", face: "💠", side: "codex" },
+  };
+  var planBusy = {};
+  var planDrafts = {};
+  var planNoteOpen = {};
+
+  function planSeat(seat) {
+    var key = String(seat || "").trim();
+    if (Object.prototype.hasOwnProperty.call(PLAN_SEATS, key)) return PLAN_SEATS[key];
+    return { name: key || "자리 미정", face: "🤖", side: "muse" };
+  }
+
+  function planStatusOf(plan) {
+    var status = String((plan && plan.status) || "proposed");
+    return Object.prototype.hasOwnProperty.call(PLAN_STATUS_LABEL, status) ? status : "proposed";
+  }
+
+  function planTimeLabel(iso) {
+    if (!iso) return "";
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "";
+    return date.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function planTextRow(className, label, text) {
+    var row = document.createElement("p");
+    row.className = "plan-row " + className;
+    var name = document.createElement("b");
+    name.textContent = label;
+    row.appendChild(name);
+    row.appendChild(document.createTextNode(String(text || "")));
+    return row;
+  }
+
+  function planButton(label, className) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    return button;
+  }
+
+  // 결정 응답을 받으면 화면의 그 항목을 바로 바꿔 그리고, 이어서 피드 전체를 다시 받습니다.
+  function replaceRoomItem(updated) {
+    if (!updated || !updated.id || !Array.isArray(state.roomItems)) return false;
+    var found = false;
+    state.roomItems = state.roomItems.map(function (item) {
+      if (item.id === updated.id) { found = true; return updated; }
+      return item;
+    });
+    if (found && !state.archive) renderRoom(inRoom(state.roomItems));
+    return found;
+  }
+
+  // 버튼 호출: POST /api/agent-chat/plan/decide {id, action:"start|revise|hold", note}
+  // 대시보드 토큰(Bearer)일 때만 릴레이가 통과시키고, 에이전트 키는 403으로 막습니다.
+  // 누르는 즉시 버튼을 disabled 하고, 응답에 already가 있으면 이미 처리된 카드로 안내합니다.
+  function decidePlan(item, action, note, buttons, hint, noteRow) {
+    var id = item && item.id;
+    if (!id || planBusy[id]) return;
+    planBusy[id] = true;
+    buttons.forEach(function (button) { if (button) button.disabled = true; });
+    var card = hint ? hint.closest(".plan-card") : null;
+    if (card) card.classList.add("is-busy");
+    if (hint) hint.textContent = "보내는 중…";
+    var body = { id: id, action: action };
+    var memo = note == null ? "" : String(note).trim();
+    if (action === "revise" && memo) body.note = memo;
+    api("/api/agent-chat/plan/decide", { method: "POST", body: body })
+      .then(function (data) {
+        delete planBusy[id];
+        delete planDrafts[id];
+        delete planNoteOpen[id];
+        var updated = data && data.item;
+        if (data && data.already) {
+          var label = PLAN_STATUS_LABEL[data.already] || String(data.already);
+          toast("이미 처리된 카드예요 (" + label + ")");
+        } else if (action === "start") {
+          toast("이 계획으로 시작을 승인했어요");
+        } else if (action === "revise") {
+          toast("수정 요청을 보냈어요");
+        } else {
+          toast("보류했어요");
+        }
+        var replaced = updated && updated.id === id ? replaceRoomItem(updated) : false;
+        if (!replaced && Array.isArray(state.roomItems) && !state.archive) {
+          renderRoom(inRoom(state.roomItems));
+        }
+        return syncRoom(true);
+      })
+      .catch(function (error) {
+        delete planBusy[id];
+        buttons.forEach(function (button) { if (button) button.disabled = false; });
+        if (card) card.classList.remove("is-busy");
+        // 고치기 메모를 쓰던 중이면 입력칸을 그대로 두고, 아니면 열지 않습니다.
+        if (action === "revise" && noteRow) noteRow.classList.remove("hidden");
+        if (planNoteOpen[id] && buttons[1]) buttons[1].disabled = true;
+        if (hint) hint.textContent = "처리하지 못했어요: " + shortError(error);
+        toast("처리하지 못했어요: " + shortError(error));
+      });
+  }
+
+  function planCardEl(item) {
+    var plan = (item && item.plan) || {};
+    var status = planStatusOf(plan);
+    var id = String((item && item.id) || "");
+    var card = document.createElement("article");
+    card.className = "plan-card is-" + status;
+    card.setAttribute("data-plan-id", id);
+    card.setAttribute("data-plan-status", status);
+
+    var head = document.createElement("div");
+    head.className = "plan-head";
+    var kicker = document.createElement("span");
+    kicker.className = "plan-kicker";
+    kicker.textContent = "📋 합의안";
+    head.appendChild(kicker);
+    var badge = document.createElement("span");
+    badge.className = "plan-status plan-status-" + status;
+    badge.textContent = PLAN_STATUS_LABEL[status];
+    head.appendChild(badge);
+    card.appendChild(head);
+
+    var title = document.createElement("h3");
+    title.className = "plan-conclusion";
+    title.textContent = String(plan.conclusion || "");
+    card.appendChild(title);
+
+    var steps = Array.isArray(plan.steps) ? plan.steps : [];
+    if (steps.length) {
+      var list = document.createElement("ol");
+      list.className = "plan-steps";
+      steps.forEach(function (step) {
+        var seat = planSeat(step && step.seat);
+        var row = document.createElement("li");
+        row.className = "plan-step";
+        var who = document.createElement("span");
+        who.className = "plan-seat seat-" + seat.side;
+        var face = document.createElement("span");
+        face.className = "plan-seat-face";
+        face.setAttribute("aria-hidden", "true");
+        face.textContent = seat.face;
+        who.appendChild(face);
+        var seatName = document.createElement("span");
+        seatName.textContent = seat.name;
+        who.appendChild(seatName);
+        row.appendChild(who);
+        var task = document.createElement("span");
+        task.className = "plan-task";
+        task.textContent = String((step && step.task) || "");
+        row.appendChild(task);
+        list.appendChild(row);
+      });
+      card.appendChild(list);
+    }
+
+    if (plan.dropped) card.appendChild(planTextRow("plan-dropped", "버린 안", plan.dropped));
+    card.appendChild(planTextRow("plan-caveat", "불리한 것·미확인", plan.caveat || "확인 범위 내 없음"));
+
+    var left = Number(plan.approvals_left || 0);
+    if (!isFinite(left) || left < 0) left = 0;
+    left = Math.floor(left);
+    var approvals = document.createElement("p");
+    approvals.className = "plan-approvals";
+    approvals.textContent = "앞으로 승인 카드 " + left + "번 더";
+    card.appendChild(approvals);
+
+    var scope = document.createElement("p");
+    scope.className = "plan-scope";
+    scope.textContent = PLAN_SCOPE;
+    card.appendChild(scope);
+
+    // 이미 결정된 카드는 버튼을 숨기고 현재 상태·시각·메모만 보여 줍니다.
+    if (status !== "proposed") {
+      var decided = document.createElement("p");
+      decided.className = "plan-decided";
+      var when = planTimeLabel(plan.decided_at);
+      decided.textContent = PLAN_STATUS_LABEL[status] + (when ? " · " + when : "");
+      card.appendChild(decided);
+      if (plan.note) {
+        var noteLine = document.createElement("p");
+        noteLine.className = "plan-note-line";
+        var noteLabel = document.createElement("b");
+        noteLabel.textContent = "메모 ";
+        noteLine.appendChild(noteLabel);
+        noteLine.appendChild(document.createTextNode(String(plan.note)));
+        card.appendChild(noteLine);
+      }
+      return card;
+    }
+
+    var hint = document.createElement("p");
+    hint.className = "plan-hint";
+    hint.setAttribute("aria-live", "polite");
+
+    var actions = document.createElement("div");
+    actions.className = "plan-actions";
+    var startButton = planButton("이 계획으로 시작", "plan-btn plan-start");
+    var reviseButton = planButton("고치기", "plan-btn plan-revise");
+    var holdButton = planButton("보류", "plan-btn plan-hold");
+    actions.appendChild(startButton);
+    actions.appendChild(reviseButton);
+    actions.appendChild(holdButton);
+    card.appendChild(actions);
+
+    var noteRow = document.createElement("div");
+    noteRow.className = "plan-note-row hidden";
+    var noteInput = document.createElement("input");
+    noteInput.type = "text";
+    noteInput.className = "plan-note-input";
+    noteInput.maxLength = 500;
+    noteInput.placeholder = "고칠 점을 적어 주세요 (선택)";
+    noteInput.setAttribute("aria-label", "고칠 점");
+    var noteSend = planButton("수정 요청 보내기", "plan-btn plan-note-send");
+    var noteCancel = planButton("취소", "plan-btn plan-note-cancel");
+    noteRow.appendChild(noteInput);
+    noteRow.appendChild(noteSend);
+    noteRow.appendChild(noteCancel);
+    card.appendChild(noteRow);
+    card.appendChild(hint);
+
+    // 다시 그려도 쓰던 메모가 남도록 초안·열림 상태를 기억합니다.
+    if (planNoteOpen[id]) {
+      noteRow.classList.remove("hidden");
+      reviseButton.disabled = true;
+      noteInput.value = planDrafts[id] || "";
+    }
+    noteInput.addEventListener("input", function () { planDrafts[id] = noteInput.value; });
+
+    var allButtons = [startButton, reviseButton, holdButton, noteSend, noteCancel];
+
+    startButton.addEventListener("click", function () {
+      decidePlan(item, "start", "", allButtons, hint, noteRow);
+    });
+
+    holdButton.addEventListener("click", function () {
+      decidePlan(item, "hold", "", allButtons, hint, noteRow);
+    });
+
+    reviseButton.addEventListener("click", function () {
+      planNoteOpen[id] = true;
+      noteRow.classList.remove("hidden");
+      reviseButton.disabled = true;
+      hint.textContent = "";
+      noteInput.focus();
+    });
+
+    noteCancel.addEventListener("click", function () {
+      delete planNoteOpen[id];
+      delete planDrafts[id];
+      noteRow.classList.add("hidden");
+      noteInput.value = "";
+      reviseButton.disabled = false;
+      hint.textContent = "";
+    });
+
+    noteSend.addEventListener("click", function () {
+      decidePlan(item, "revise", noteInput.value, allButtons, hint, noteRow);
+    });
+
+    noteInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        noteSend.click();
+      }
+    });
+
+    return card;
+  }
+
   function renderRoom(items) {
     els.roomFeed.innerHTML = "";
     if (state.roomHasMore && items && items.length && !state.archive) {
@@ -1004,6 +1296,7 @@
         var body = stripHeader(item.message) || item.topic || item.message;
         // 에이전트가 직접 올린 말(저장소 inbox · 네오 브로드캐스트)은 "나"가 아니라 그 에이전트 말풍선으로 보입니다.
         var author = speakerOf(item);
+        var hasPlan = Boolean(item.plan) && typeof item.plan === "object";
         els.roomFeed.appendChild(
           messageEl({
             who: author ? author.side : "me",
@@ -1011,9 +1304,11 @@
             face: author ? author.face : "🙂",
             text: body,
             meta: true,
+            // 합의안 카드(neo #44)는 말풍선 대신 카드로 그립니다.
+            plan: hasPlan ? item : null,
             // 릴레이가 "대시보드에서 보냄"으로 기록한 글에만 붙습니다. 에이전트가 옮겨 쓴 "승인" 글과 구분돼요.
             owner: item.via === "dashboard",
-            decision: author ? decisionOf(body, approvals, item.created_at) : null,
+            decision: author && !hasPlan ? decisionOf(body, approvals, item.created_at) : null,
             turn: isMeeting ? item.turn_index + "/" + item.max_turns : "",
             time: timeLabel(item.created_at),
             deleteId: state.deleteEnabled ? item.id : "",
