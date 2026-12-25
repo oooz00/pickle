@@ -10,6 +10,7 @@
 
   var CFG = window.AI_OFFICE_CONFIG || {};
   var K = {
+    drafts: "aiOffice.drafts",
     token: "aiOffice.token",
     turns: "aiOffice.turns",
     sent: "aiOffice.sent",
@@ -106,6 +107,7 @@
     room: readLocal(K.room) || "일반",
     rooms: [],
     deleteEnabled: false,
+    reply: null,
     presence: {},
     serverTime: "",
   };
@@ -152,6 +154,9 @@
     roomInput: $("room-input"),
     roomSend: $("room-send"),
     roomStatus: $("room-status"),
+    replyBar: $("reply-bar"),
+    replyText: $("reply-text"),
+    replyCancel: $("reply-cancel"),
     roomRooms: $("room-rooms"),
     turnPills: $("turn-pills"),
     boardKind: $("board-kind"),
@@ -649,7 +654,10 @@
   }
 
   function selectRoom(name) {
+    saveDraft();
     state.room = roomName(name);
+    loadDraft();
+    clearReply();
     writeLocal(K.room, state.room);
     state.archive = null;
     els.roomRestore.disabled = true;
@@ -749,8 +757,17 @@
     event.preventDefault();
     var text = els.roomInput.value.trim();
     if (!text) { els.roomInput.focus(); return; }
+    var typed = els.roomInput.value;
+    var room = state.room;
+    var reply = state.reply;
     var meeting = state.mode === "meeting";
     var everyone = state.mode === "all";
+    if (reply) {
+      // 답장은 회의나 "모두에게"로 번지지 않게 그 사람에게 한 번만 보냅니다. @이름을 직접 쓰면 그쪽이 먼저입니다.
+      if (reply.seat) { meeting = false; everyone = false; }
+      if (reply.seat && !mentionTargets(text).length) text = "@" + nameOf(reply.seat) + " " + text;
+      text = "> " + reply.name + ': "' + reply.quote + '"\n\n' + text;
+    }
     // @이름이 있으면 모드보다 먼저: 그 사람(들)에게 한 번만 보냅니다.
     // "@테오"만 있으면 원래대로(테오가 첫 차례) 둡니다.
     var mentioned = everyone ? [] : mentionTargets(text);
@@ -772,10 +789,13 @@
       ? { message: text, source: mentioned[0] }
       : { message: text, source: "agent-room", meeting_turns: meeting ? state.turns : 1 };
     if (seats.length) body.meeting_seats = seats;
-    body.room = state.room;
+    body.room = room;
     api("/api/muse-chat/send", { method: "POST", body: body })
       .then(function () {
-        els.roomInput.value = "";
+        // 보내는 사이 방을 옮겼거나 더 썼으면 새로 쓴 글은 그대로 둡니다.
+        if (state.room !== room) dropDraft(room);
+        else if (els.roomInput.value === typed) { els.roomInput.value = ""; dropDraft(room); }
+        if (state.reply === reply) clearReply();
         status(
           els.roomStatus,
           everyone
@@ -937,6 +957,138 @@
     return null;
   }
 
+  // -------------------------------------------------- 글 서식 (하이브방과 같은 규칙)
+  // 표·제목·목록·인용·코드·굵은 글씨만 그립니다. 모두 textContent로 넣어 HTML로 해석하지 않고,
+  // 링크는 http(s)만 엽니다. 원고의 별표 장면 나눔이 깨지지 않게 *기울임*은 바꾸지 않습니다.
+  function inlineMd(parent, text) {
+    var re = /\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|`([^`\n]+)`|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>"'`)\]]+)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(text))) {
+      parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[2] || m[5]) {
+        var url = m[2] || m[5].replace(/[.,;:!?…]+$/, "");
+        var link = el("a", "md-link", m[1] || url);
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        parent.appendChild(link);
+        last = m.index + (m[2] ? m[0].length : url.length);
+        re.lastIndex = last;
+        continue;
+      }
+      parent.appendChild(el(m[3] ? "code" : "strong", m[3] ? "md-code" : "", m[3] || m[4]));
+      last = m.index + m[0].length;
+    }
+    parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function tableCells(line) {
+    return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (cell) { return cell.trim(); });
+  }
+  var MD_LIST = /^(\s*)([-*•]|\d{1,3}[.)])\s+(.*)$/;
+  var MD_RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
+  function isTableAt(lines, i) {
+    return /^\s*\|/.test(lines[i]) && i + 1 < lines.length && /^\s*\|?[\s:|-]*-[\s:|-]*$/.test(lines[i + 1]) && /\|/.test(lines[i + 1]);
+  }
+  function renderText(box, text) {
+    box.textContent = "";
+    var lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+    var i = 0;
+    function block(tag, className, words) {
+      var node = el(tag, className);
+      inlineMd(node, words);
+      box.appendChild(node);
+    }
+    function starts(at) {
+      var line = lines[at];
+      return /^\s*(```|>)/.test(line) || /^#{1,4}\s/.test(line) || MD_RULE.test(line) || MD_LIST.test(line) || isTableAt(lines, at);
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      var rows = [];
+      if (!line.trim()) { i += 1; continue; }
+      if (/^\s*```/.test(line)) {
+        for (i += 1; i < lines.length && !/^\s*```/.test(lines[i]); i += 1) rows.push(lines[i]);
+        i += 1;
+        box.appendChild(el("pre", "md-pre", rows.join("\n")));
+      } else if (isTableAt(lines, i)) {
+        var wrap = el("div", "md-table-wrap");
+        var table = el("table", "md-table");
+        for (var at = i; at < lines.length && /^\s*\|/.test(lines[at]); at += 1) {
+          if (at === i + 1) continue;
+          var tr = el("tr");
+          tableCells(lines[at]).forEach(function (cell) {
+            var td = el(at === i ? "th" : "td");
+            inlineMd(td, cell);
+            tr.appendChild(td);
+          });
+          table.appendChild(tr);
+        }
+        i = at;
+        wrap.appendChild(table);
+        box.appendChild(wrap);
+      } else if (MD_RULE.test(line)) {
+        box.appendChild(el("div", "md-hr"));
+        i += 1;
+      } else if (/^#{1,4}\s/.test(line)) {
+        block("div", "md-h", line.replace(/^#+\s+/, ""));
+        i += 1;
+      } else if (/^\s*>/.test(line)) {
+        for (; i < lines.length && /^\s*>/.test(lines[i]); i += 1) rows.push(lines[i].replace(/^\s*>\s?/, ""));
+        block("div", "md-quote", rows.join("\n"));
+      } else if (MD_LIST.test(line)) {
+        for (; i < lines.length && MD_LIST.test(lines[i]) && !MD_RULE.test(lines[i]); i += 1) {
+          var hit = MD_LIST.exec(lines[i]);
+          var item = el("div", "md-li" + (hit[1].length >= 2 ? " is-nested" : ""));
+          // 번호는 쓴 그대로 둡니다.
+          item.appendChild(el("span", "md-mark", /\d/.test(hit[2]) ? hit[2] : "•"));
+          var words = el("span", "md-li-text");
+          inlineMd(words, hit[3]);
+          item.appendChild(words);
+          box.appendChild(item);
+        }
+      } else {
+        do { rows.push(lines[i]); i += 1; } while (i < lines.length && lines[i].trim() && !starts(i));
+        block("div", "md-p", rows.join("\n"));
+      }
+    }
+  }
+  function previewText(full) {
+    var cut = full.slice(0, LONG_PREVIEW);
+    // 표나 굵은 글씨 한가운데서 끊기지 않게, 너무 짧아지지 않으면 줄 끝에서 자릅니다.
+    var line = cut.lastIndexOf("\n");
+    return (line > LONG_PREVIEW / 2 ? cut.slice(0, line) : cut).replace(/\s+$/, "") + "…";
+  }
+
+  // -------------------------------------------------- 쓰던 글 보관 · 답장
+  function saveDraft() {
+    var drafts = readJSON(K.drafts, {}) || {};
+    if (els.roomInput.value.trim()) drafts[state.room] = els.roomInput.value;
+    else delete drafts[state.room];
+    saveJSON(K.drafts, drafts);
+  }
+  function loadDraft() { els.roomInput.value = (readJSON(K.drafts, {}) || {})[state.room] || ""; }
+  function dropDraft(room) {
+    var drafts = readJSON(K.drafts, {}) || {};
+    delete drafts[room];
+    saveJSON(K.drafts, drafts);
+  }
+  // 답장은 그 사람에게만 갑니다. 서린은 자리가 없어 하이브에게 갑니다.
+  var REPLY_SEATS = { pickle: "pickle", muse: "agent-room", claude: "claude", codex: "codex", hive: "hive", heejai: "heejai", seorin: "hive" };
+  function setReply(who, name, text) {
+    var flat = squash(text);
+    state.reply = { name: name, seat: REPLY_SEATS[who] || "", quote: flat.length > 80 ? flat.slice(0, 80) + "…" : flat };
+    els.replyText.textContent = "";
+    els.replyText.appendChild(el("b", "", name + "에게 답장"));
+    els.replyText.appendChild(document.createTextNode(state.reply.quote));
+    els.replyBar.classList.remove("hidden");
+    els.roomInput.focus();
+  }
+  function clearReply() {
+    state.reply = null;
+    els.replyBar.classList.add("hidden");
+  }
+
   function messageEl(options) {
     var wrap = document.createElement("div");
     wrap.className = "msg" + (options.who === "me" ? " me" : "");
@@ -965,8 +1117,8 @@
       var full = String(options.text == null ? "" : options.text);
       if (full.length > LONG_TEXT) {
         // 긴 글은 접어 둡니다. 내용은 그대로 두고 보이는 길이만 줄여요.
-        var shown = document.createElement("span");
-        shown.textContent = full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+        var shown = document.createElement("div");
+        renderText(shown, previewText(full));
         bubble.appendChild(shown);
         var toggle = document.createElement("button");
         toggle.type = "button";
@@ -974,12 +1126,12 @@
         toggle.textContent = "더 보기";
         toggle.addEventListener("click", function () {
           var open = toggle.textContent === "더 보기";
-          shown.textContent = open ? full : full.slice(0, LONG_PREVIEW).replace(/\s+$/, "") + "…";
+          renderText(shown, open ? full : previewText(full));
           toggle.textContent = open ? "접기" : "더 보기";
         });
         bubble.appendChild(toggle);
       } else {
-        bubble.textContent = full;
+        renderText(bubble, full);
       }
       column.appendChild(bubble);
     }
@@ -1019,6 +1171,20 @@
         var time = document.createElement("span");
         time.textContent = options.time;
         meta.appendChild(time);
+      }
+      if (options.text && !options.plan) {
+        var answer = el("button", "delete-btn act-btn reply-btn", "답장");
+        answer.type = "button";
+        answer.setAttribute("aria-label", options.name + "의 글에 답장");
+        answer.addEventListener("click", function () { setReply(options.who, options.name, options.text); });
+        meta.appendChild(answer);
+        var copy = el("button", "delete-btn act-btn copy-btn", "복사");
+        copy.type = "button";
+        copy.setAttribute("aria-label", "이 글 복사");
+        copy.addEventListener("click", function () {
+          copyText(options.text).then(function (ok) { toast(ok ? "복사했어요" : "복사하지 못했어요"); });
+        });
+        meta.appendChild(copy);
       }
       if (options.moveId) {
         var mv = document.createElement("button");
@@ -2085,6 +2251,7 @@
         var text = els.roomInput.value;
         var on = text.indexOf(pair[1]) !== -1;
         els.roomInput.value = on ? text.replace(pair[1] + " ", "").replace(pair[1], "") : (pair[1] + " " + text);
+        saveDraft();
         chip.classList.toggle("is-on", !on);
         chip.setAttribute("aria-pressed", String(!on));
         els.roomInput.focus();
@@ -2211,6 +2378,7 @@
   function fillOrder(event) {
     if (event) event.preventDefault();
     els.roomInput.value = composeOrderText();
+    saveDraft();
     closeOrderSheet();
     if (state.mode !== "meeting") {
       state.mode = "meeting";
@@ -2306,9 +2474,12 @@
     writeLocal(K.options, readLocal(K.options) === "1" ? "" : "1");
     renderOptions();
   });
-  els.logout.addEventListener("click", function () { signOut("로그아웃했어요. 토큰을 지웠습니다."); });
+  els.logout.addEventListener("click", function () { dropLocal(K.drafts); els.roomInput.value = ""; clearReply(); signOut("로그아웃했어요. 토큰을 지웠습니다."); });
   els.officeForm.addEventListener("submit", sendOffice);
   els.roomForm.addEventListener("submit", sendRoom);
+  loadDraft();
+  els.roomInput.addEventListener("input", saveDraft);
+  els.replyCancel.addEventListener("click", clearReply);
   initSeatChips();
   if (els.roomSearchButton) els.roomSearchButton.addEventListener("click", searchAllRooms);
   if (els.roomSearch) els.roomSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchAllRooms(); } });
