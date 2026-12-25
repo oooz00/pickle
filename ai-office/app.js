@@ -448,6 +448,7 @@
         });
         saveJSON(K.sent, state.sent.slice(0, 60));
         els.officeInput.value = "";
+        growInput(els.officeInput);
         status(els.officeStatus, "보냈어요. 답변을 기다리는 중…");
         renderOffice();
       })
@@ -1110,17 +1111,29 @@
   }
 
   // -------------------------------------------------- 쓰던 글 보관 · 답장
+  // 입력창은 글 길이만큼 커집니다. 요즘 브라우저는 CSS(field-sizing)가 하고, 아니면 여기서 잽니다.
+  var cssGrows = Boolean(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"));
+  function growInput(box) {
+    if (cssGrows) return;
+    box.style.height = "auto";
+    if (box.scrollHeight) box.style.height = box.scrollHeight + 2 + "px";
+  }
   function saveDraft() {
+    growInput(els.roomInput);
     var drafts = readJSON(K.drafts, {}) || {};
     if (els.roomInput.value.trim()) drafts[state.room] = els.roomInput.value;
     else delete drafts[state.room];
     saveJSON(K.drafts, drafts);
   }
-  function loadDraft() { els.roomInput.value = (readJSON(K.drafts, {}) || {})[state.room] || ""; }
+  function loadDraft() {
+    els.roomInput.value = (readJSON(K.drafts, {}) || {})[state.room] || "";
+    growInput(els.roomInput);
+  }
   function dropDraft(room) {
     var drafts = readJSON(K.drafts, {}) || {};
     delete drafts[room];
     saveJSON(K.drafts, drafts);
+    growInput(els.roomInput);
   }
   // 답장은 그 사람에게만 갑니다. 서린은 자리가 없어 하이브에게 갑니다.
   var REPLY_SEATS = { pickle: "pickle", muse: "agent-room", claude: "claude", codex: "codex", hive: "hive", heejai: "heejai", seorin: "hive" };
@@ -3122,7 +3135,14 @@
   });
   window.addEventListener("dragleave", function (event) { if (!event.relatedTarget) els.roomPanel.classList.remove("is-drop"); });
   els.newBadge.addEventListener("click", toBottom);
-  els.roomFeed.addEventListener("scroll", function () { if (nearBottom()) els.newBadge.classList.add("hidden"); });
+  // 맨 아래를 보던 중이면 입력창이 커져도 마지막 글이 가려지지 않게 따라 내려갑니다.
+  var atBottom = true;
+  els.roomFeed.addEventListener("scroll", function () {
+    atBottom = nearBottom();
+    if (atBottom) els.newBadge.classList.add("hidden");
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (atBottom) toBottom(); }).observe(els.roomFeed);
+  els.officeInput.addEventListener("input", function () { growInput(els.officeInput); });
   els.alertToggle.addEventListener("click", toggleAlerts);
   paintAlerts();
   // 소리는 화면을 한 번 누른 뒤에만 납니다(브라우저 규칙).
