@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>AI 비서실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
-<link rel="stylesheet" href="styles.css?v=20261225c">
+<link rel="stylesheet" href="styles.css?v=20261225d">
 </head>
 <body>
 
@@ -47,6 +47,7 @@
   </nav>
 
   <div id="pending-bar" class="pending-bar hidden" aria-live="polite"></div>
+  <button id="plan-banner" class="plan-banner hidden" type="button"></button>
   <div id="stalled-bar" class="stalled-bar hidden" role="status"></div>
 
   <!-- 진행 현황: 최신 회의/작업의 단계·진행률·멤버 상태 (피드 기준 계산, 수동 새로고침) -->
@@ -69,6 +70,7 @@
     </div>
     <p id="board-topic" class="board-topic is-empty">아직 작업이 없어요. 발주서로 지시를 시작해 보세요.</p>
     <div id="member-grid" class="member-grid" aria-live="polite"></div>
+    <div id="board-extra" class="board-extra" aria-live="polite"></div>
   </section>
 
   <main class="stage">
@@ -122,6 +124,11 @@
       </div>
 
       <div id="room-rooms" class="room-rooms" role="tablist" aria-label="주제별 채팅방"></div>
+      <div class="room-search-row">
+        <input id="room-search" class="room-search" type="search" placeholder="모든 방에서 검색" aria-label="모든 방에서 검색">
+        <button id="room-search-button" class="link-button" type="button">검색</button>
+      </div>
+      <div id="room-search-results" class="room-search-results hidden"></div>
 
       <div id="room-presence" class="presence" aria-live="polite"></div>
 
@@ -136,6 +143,7 @@
           <button class="mode is-active" type="button" data-mode="meeting" role="radio" aria-checked="true">🤝 자동 회의</button>
           <button class="mode" type="button" data-mode="all" role="radio" aria-checked="false">👥 모두에게</button>
         </div>
+        <div id="seat-chips" class="seat-chips" aria-label="회의 참가자 고르기"></div>
         <div id="turn-pills" class="turn-pills" role="radiogroup" aria-label="회의 턴 수">
           <button class="pill" type="button" data-turns="4" role="radio" aria-checked="true">4턴</button>
           <button class="pill" type="button" data-turns="6" role="radio" aria-checked="false">6턴</button>
@@ -176,6 +184,10 @@
       <input id="order-decide" class="order-input" type="text" maxlength="160" autocomplete="off"
         placeholder="예: 외부 게시·결제 직전 승인">
 
+      <label class="field-label" for="order-criteria">완료 기준 (숫자로)</label>
+      <input id="order-criteria" class="order-input" type="text" maxlength="200" autocomplete="off"
+        placeholder="예: 테스트 10개 통과 · 파일 3개 · 조회수 실측값 보고">
+
       <label class="field-label" for="order-roles">진행 순서 (1인 1역 · 역할 지정)</label>
       <textarea id="order-roles" class="order-input" rows="4"></textarea>
 
@@ -202,7 +214,7 @@
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=20261225c"></script>
+<script src="app.js?v=20261225d"></script>
 </body>
 </html>
 

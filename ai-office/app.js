@@ -45,6 +45,7 @@
     "2. 네오: 초안 작성 · 실행",
     "3. 듀엣: 교차 검토 · 보완안",
     "4. 유일: 코드·문서 검증, 최종 확인",
+    "5. 하이브: 교차검증 (듀엣과 별도 자리)",
   ].join("\n");
   var ORDER_DELIVERY_DEFAULT = "테오-피클 공유/inbox/ (또는 done/) · 파일명: YYYY-MM-DD-제목.md";
   var ORDER_RULES_DEFAULT = [
@@ -147,6 +148,12 @@
     boardTopic: $("board-topic"),
     boardRefresh: $("board-refresh"),
     memberGrid: $("member-grid"),
+    boardExtra: $("board-extra"),
+    planBanner: $("plan-banner"),
+    roomSearch: $("room-search"),
+    roomSearchButton: $("room-search-button"),
+    roomSearchResults: $("room-search-results"),
+    seatChips: $("seat-chips"),
     officeOrder: $("office-order"),
     orderOpen: $("order-open"),
     orderSheet: $("order-sheet"),
@@ -157,6 +164,7 @@
     orderDue: $("order-due"),
     orderDecide: $("order-decide"),
     orderRoles: $("order-roles"),
+    orderCriteria: $("order-criteria"),
     orderDelivery: $("order-delivery"),
     orderRules: $("order-rules"),
     orderCopy: $("order-copy"),
@@ -509,6 +517,20 @@
       chip.setAttribute("role", "tab");
       chip.setAttribute("aria-selected", room.name === state.room ? "true" : "false");
       chip.textContent = "# " + room.name;
+      if (typeof room.count === "number") {
+        var count = document.createElement("span");
+        count.className = "room-count";
+        count.textContent = "메시지 " + room.count + "/300";
+        chip.appendChild(count);
+      }
+      var seenCount = Number(readLocal("aiOffice.seen." + room.name) || 0);
+      var newCount = typeof room.count === "number" ? Math.max(0, room.count - seenCount) : 0;
+      if (newCount && room.name !== state.room) {
+        var fresh = document.createElement("span");
+        fresh.className = "room-badge room-fresh";
+        fresh.textContent = "새 글 " + newCount + "개";
+        chip.appendChild(fresh);
+      }
       if (room.pending) {
         var badge = document.createElement("span");
         badge.className = "room-badge";
@@ -645,6 +667,7 @@
         state.roomHasMore = state.roomLimit < ROOM_PAGE_MAX &&
           (here ? Number(here.count) > state.roomItems.length : state.roomItems.length >= state.roomLimit);
         state.rooms = data.rooms || [];
+        state.rooms.forEach(function (r) { if (roomName(r.name) === forRoom && typeof r.count === "number") writeLocal("aiOffice.seen." + forRoom, String(r.count)); });
         state.roomStamp = roomStamp(state.rooms);
         renderRooms();
         state.presence = data.presence || {};
@@ -1717,6 +1740,103 @@
     });
   }
 
+
+  var WORKBOARD = [
+    "테오: MBJ 통독 피드백 · 수필 2편",
+    "네오: 「닫히는 원」 · 실행·서버",
+    "듀엣: 산소공장 영문판 (하이브와 별도 자리)",
+    "하이브: 교차검증 (듀엣과 별도 자리)",
+    "유일: 코드 리뷰·검증",
+  ];
+  function renderBoardExtra(items) {
+    if (els.planBanner) {
+      var proposed = (items || []).filter(function (x) { return x.plan && planStatusOf(x.plan) === "proposed"; });
+      if (proposed.length) {
+        els.planBanner.textContent = "📋 결정 대기 합의안 " + proposed.length + "장 — 눌러서 카드로 이동";
+        els.planBanner.classList.remove("hidden");
+        els.planBanner.onclick = function () {
+          setTab("room");
+          setTimeout(function () {
+            var card = document.querySelector(".plan-card.is-proposed");
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 350);
+        };
+      } else {
+        els.planBanner.classList.add("hidden");
+      }
+    }
+    if (!els.boardExtra) return;
+    var weekly = null;
+    (items || []).forEach(function (x) {
+      var text = String(x.message || "") + "\n" + String(x.reply || "");
+      if (/주간.*점검|답 중간값/.test(text)) weekly = text;
+    });
+    var weeklyLine = "주간 방 점검: 아직 이 방에 점검 글이 없어요";
+    if (weekly) {
+      var parts = [];
+      var m1 = weekly.match(/답 중간값[^0-9]*([0-9]+(?:\.[0-9]+)?\s*(?:분|시간))/);
+      var m2 = weekly.match(/기다리는 글[^0-9]*([0-9]+)\s*개/);
+      var m3 = weekly.match(/열린 PR[^0-9]*([0-9]+)\s*개/);
+      if (m1) parts.push("답 중간값 " + m1[1]);
+      if (m2) parts.push("기다리는 글 " + m2[1] + "개");
+      if (m3) parts.push("열린 PR " + m3[1] + "개");
+      weeklyLine = "주간 방 점검: " + (parts.length ? parts.join(" · ") : "점검 글 있음 (수치는 글에서 확인)");
+    }
+    els.boardExtra.innerHTML = "";
+    var w = document.createElement("p"); w.className = "board-extra-line"; w.textContent = weeklyLine;
+    els.boardExtra.appendChild(w);
+    var t = document.createElement("p"); t.className = "board-extra-line";
+    t.textContent = "작업판 담당 — " + WORKBOARD.join(" · ");
+    els.boardExtra.appendChild(t);
+  }
+
+  function initSeatChips() {
+    if (!els.seatChips || els.seatChips.childNodes.length) return;
+    var label = document.createElement("span");
+    label.className = "seat-label"; label.textContent = "회의 참가자:";
+    els.seatChips.appendChild(label);
+    [["테오","@테오"],["네오","@네오"],["듀엣","@듀엣"],["유일","@유일"],["하이브","@하이브"]].forEach(function (pair) {
+      var chip = document.createElement("button");
+      chip.type = "button"; chip.className = "seat-chip"; chip.textContent = pair[0];
+      chip.setAttribute("aria-pressed", "false");
+      chip.addEventListener("click", function () {
+        var text = els.roomInput.value;
+        var on = text.indexOf(pair[1]) !== -1;
+        els.roomInput.value = on ? text.replace(pair[1] + " ", "").replace(pair[1], "") : (pair[1] + " " + text);
+        chip.classList.toggle("is-on", !on);
+        chip.setAttribute("aria-pressed", String(!on));
+        els.roomInput.focus();
+      });
+      els.seatChips.appendChild(chip);
+    });
+    var note = document.createElement("span");
+    note.className = "seat-note"; note.textContent = "둘 이상 고르면 그 사람들끼리만 회의해요";
+    els.seatChips.appendChild(note);
+  }
+
+  function searchAllRooms() {
+    var q = (els.roomSearch.value || "").trim();
+    if (!q) return;
+    els.roomSearchResults.classList.remove("hidden");
+    els.roomSearchResults.textContent = "검색 중…";
+    api("/api/agent-chat/feed?limit=500").then(function (data) {
+      var hits = (data.items || []).filter(function (x) {
+        return (String(x.message || "") + String(x.reply || "")).indexOf(q) !== -1;
+      }).slice(-20).reverse();
+      els.roomSearchResults.innerHTML = "";
+      if (!hits.length) { els.roomSearchResults.textContent = "찾은 글이 없어요"; return; }
+      hits.forEach(function (x) {
+        var row = document.createElement("button");
+        row.type = "button"; row.className = "search-hit";
+        row.textContent = "# " + roomOf(x) + " · " + oneLine(stripHeader(x.message) || x.reply, 70);
+        row.addEventListener("click", function () { selectRoom(roomOf(x)); });
+        els.roomSearchResults.appendChild(row);
+      });
+    }).catch(function (error) {
+      els.roomSearchResults.textContent = "검색하지 못했어요: " + shortError(error);
+    });
+  }
+
   function renderBoard() {
     if (!els.boardStages) return;
     var items = inRoom(state.roomItems || []);
@@ -1765,6 +1885,7 @@
     els.boardBasis.textContent = state.serverTime ? timeLabel(state.serverTime) + " 기준" : "";
 
     renderMembers(items);
+    renderBoardExtra(items);
   }
 
   // -------------------------------------------------- 표준 발주서 양식
@@ -1774,6 +1895,7 @@
       "타깃: (예: 2030 직장인 · 1인 크리에이터 · 협업할 테오)",
       "기한: (예: 2026-12-23 18:00)",
       "동주님 결정 지점: (예: 외부 게시·결제 직전 승인)",
+      "완료 기준: (숫자로 — 예: 테스트 10개 통과 · 파일 3개 · 실측값 보고)",
       "",
       "■ 진행 순서 (1인 1역 · 릴레이)",
       ORDER_ROLES_DEFAULT,
@@ -1801,6 +1923,7 @@
       "타깃: " + orderValue(els.orderTarget.value, "(미정)"),
       "기한: " + orderValue(els.orderDue.value, "(미정)"),
       "동주님 결정 지점: " + orderValue(els.orderDecide.value, "(없음 — 알아서 진행)"),
+      "완료 기준: " + orderValue(els.orderCriteria && els.orderCriteria.value, "(숫자로 적어 주세요)"),
       "",
       "■ 진행 순서 (1인 1역 · 릴레이)",
       orderValue(els.orderRoles.value, ORDER_ROLES_DEFAULT),
@@ -1920,6 +2043,9 @@
   els.logout.addEventListener("click", function () { signOut("로그아웃했어요. 토큰을 지웠습니다."); });
   els.officeForm.addEventListener("submit", sendOffice);
   els.roomForm.addEventListener("submit", sendRoom);
+  initSeatChips();
+  if (els.roomSearchButton) els.roomSearchButton.addEventListener("click", searchAllRooms);
+  if (els.roomSearch) els.roomSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchAllRooms(); } });
 
   els.boardRefresh.addEventListener("click", function () {
     els.boardRefresh.disabled = true;
