@@ -560,7 +560,7 @@
     var last = null;
     overview.forEach(function (item) { if (roomOf(item) === name) last = item; });
     if (!last) return "아직 대화가 없어요. 들어가서 첫 말을 적어 보세요";
-    var speaker = last.reply ? personOf(last.source) : speakerOf(last);
+    var speaker = last.reply ? replierOf(last) : speakerOf(last);
     return (speaker ? speaker.name : "나") + ": " + oneLine(last.reply || stripHeader(last.message), 60);
   }
 
@@ -863,6 +863,7 @@
     codex: { side: "codex", name: "유일", face: "유" },
     hive: { side: "hive", name: "하이브", face: "하" },
     heejai: { side: "heejai", name: "희재", face: "희" },
+    seorin: { side: "seorin", name: "서린", face: "서" },
     // 자리를 나누기 전, 서명이 없어 둘 중 누구인지 모르는 글
     oldClaude: { side: "claude", name: "Claude", face: "C" },
     unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "?" },
@@ -882,16 +883,30 @@
   // 하이브와 듀엣이 자리를 나누기 전(릴레이 2.6.0 전)에는 둘 다 claude로 남았습니다.
   // 그 글은 첫 줄 서명으로 가르고, 서명이 없으면 짐작하지 않고 "Claude"로 둡니다.
   var SEATS_SPLIT_AT = Date.parse("2026-12-26T00:00:00Z");
-  function claudeOf(text, iso) {
+  // 서린은 릴레이 자리가 없어 하이브(또는 예전처럼 듀엣) 자리로 올리고 첫 줄에 "서린:"을 답니다.
+  function signature(text) {
     var lines = String(text || "").split("\n");
     for (var i = 0; i < lines.length; i += 1) {
       var line = lines[i].trim();
       if (!line || /^(>|⚠️|📦)/.test(line)) continue;
+      if (/^서린:/.test(line)) return PEOPLE.seorin;
       if (/^하이브:/.test(line)) return PEOPLE.hive;
       if (/^Duet:/i.test(line)) return PEOPLE.claude;
-      break;
+      return null;
     }
+    return null;
+  }
+  function claudeOf(text, iso) {
+    var signed = signature(text);
+    if (signed) return signed;
     return Date.parse(iso || "") < SEATS_SPLIT_AT ? PEOPLE.oldClaude : PEOPLE.claude;
+  }
+
+  // 답한 사람
+  function replierOf(item) {
+    if (item.source === "claude") return claudeOf(item.reply, item.replied_at || item.created_at);
+    if (item.source === "hive" && signature(item.reply) === PEOPLE.seorin) return PEOPLE.seorin;
+    return personOf(item.source);
   }
 
   // 말풍선 주인: 에이전트가 직접 올린 글(sender·author)은 그 에이전트 말풍선,
@@ -905,7 +920,7 @@
     var who = String(item.sender || item.author || "").toLowerCase();
     if (who === "pickle") return PEOPLE.pickle;
     if (who === "claude") return claudeOf(item.message, item.created_at);
-    if (who === "hive") return PEOPLE.hive;
+    if (who === "hive") return signature(item.message) === PEOPLE.seorin ? PEOPLE.seorin : PEOPLE.hive;
     if (who === "heejai") return PEOPLE.heejai;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
@@ -1553,9 +1568,7 @@
       }
 
       if (item.reply) {
-        var answerer = item.source === "claude"
-          ? claudeOf(item.reply, item.replied_at || item.created_at)
-          : personOf(item.source);
+        var answerer = replierOf(item);
         els.roomFeed.appendChild(
           messageEl({
             who: answerer.side,
@@ -1878,7 +1891,7 @@
         if (teamKeyOf(item.source) === key) waiting = item;
       }
       // 답한 시각, 또는 스스로 글을 올린 시각
-      if (item.reply && (teamKeyOf(item.replied_by) || teamKeyOf(item.source)) === key && item.replied_at > last) last = item.replied_at;
+      if (item.reply && (replierOf(item) === PEOPLE.seorin ? "seorin" : teamKeyOf(item.replied_by) || teamKeyOf(item.source)) === key && item.replied_at > last) last = item.replied_at;
       var speaker = speakerOf(item);
       if (speaker && speaker.side === key && item.created_at > last) last = item.created_at;
     });
