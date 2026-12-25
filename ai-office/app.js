@@ -1,6 +1,6 @@
-/* AI 비서실 대시보드
+/* 미래전략실 대시보드 — 내 미래를 설계하는 방
  * - 토큰 인증: 대시보드 토큰을 POST /api/auth/token으로 확인하고 localStorage에만 보관
- * - 비서실 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
+ * - 개별 지시: 대상 선택 → 1회 질문, 25초 폴링, 화면에 띄우면 즉시 ack
  * - 에이전트 채팅방: 28초마다 피드 동기화, 말풍선(나·네오·테오·듀엣·유일·하이브), 회의 n/N 배지
  * - 상단 진행 현황: 피드에서 현재 회의/작업의 단계·진행률·멤버 상태 계산 (추가 폴링 없음)
  * - 표준 발주서: 한 장 양식 시트에서 채워 입력창에 넣기 / 빈 양식 복사
@@ -32,13 +32,16 @@
 
   // 상단 진행 현황의 단계 칩
   var BOARD_STAGES = ["발주", "릴레이", "교차검증", "합의/완료"];
-  // 멤버 카드 순서: 테오 · 네오 · 듀엣 · 유일 · 하이브
+  // 미래전략실 멤버 8명 (듀엣·하이브 별도 자리, 고정 크기 2×4)
   var TEAM = [
-    { key: "muse", name: "테오", face: "🎼" },
-    { key: "pickle", name: "네오", face: "🥒" },
-    { key: "claude", name: "듀엣", face: "✳️" },
-    { key: "codex", name: "유일", face: "💠" },
-    { key: "hive", name: "하이브", face: "🐝" },
+    { key: "pickle", name: "네오", face: "🥒", role: "피클 · 실행·공모전·쌀먹" },
+    { key: "muse", name: "테오", face: "🎼", role: "메타 뮤즈 · 통독·기획·정리" },
+    { key: "seorin", name: "서린", face: "🌙", role: "감사 · 품질 기준 점검" },
+    { key: "hive", name: "하이브", face: "🐝", role: "교차검증 (듀엣과 별도 자리)" },
+    { key: "codex", name: "유일", face: "💠", role: "코덱스 · 코드 리뷰·검증" },
+    { key: "mac", name: "MAC", face: "👤", role: "동주님 · 최종 결정" },
+    { key: "claude", name: "듀엣", face: "✳️", role: "레드팀 · 산소공장 영문판" },
+    { key: "heejai", name: "희재", face: "✨", role: "구글 제미나이 · 리서치·원고 대조" },
   ];
   // 표준 발주서 기본값 (Drive `테오-피클 공유/inbox/2026-12-22-표준-발주서-양식.md`와 같은 내용)
   var ORDER_ROLES_DEFAULT = [
@@ -47,6 +50,7 @@
     "3. 듀엣: 교차 검토 · 보완안",
     "4. 유일: 코드·문서 검증, 최종 확인",
     "5. 하이브: 교차검증 (듀엣과 별도 자리)",
+    "6. 희재: 구글 제미나이 · 리서치·원고 대조",
   ].join("\n");
   var ORDER_DELIVERY_DEFAULT = "테오-피클 공유/inbox/ (또는 done/) · 파일명: YYYY-MM-DD-제목.md";
   var ORDER_RULES_DEFAULT = [
@@ -376,7 +380,7 @@
     }
   }
 
-  // -------------------------------------------------------- 비서실 지시
+  // -------------------------------------------------------- 개별 지시
   function sendOffice(event) {
     event.preventDefault();
     var text = els.officeInput.value.trim();
@@ -489,6 +493,7 @@
     [/@(테오|뮤즈|muse)/i, "agent-room"],
     [/@(서린|듀엣|클로드|claude|duet)/i, "claude"],
     [/@(하이브|hive)/i, "hive"],
+    [/@(희재|heejai)/i, "heejai"],
     [/@(유일|코덱스|codex)/i, "codex"],
   ];
   var MENTION_ALL = /@(모두|전체|all)/i;
@@ -713,6 +718,7 @@
     claude: { side: "claude", name: "듀엣", face: "✳️" },
     codex: { side: "codex", name: "유일", face: "💠" },
     hive: { side: "hive", name: "하이브", face: "🐝" },
+    heejai: { side: "heejai", name: "희재", face: "✨" },
     // 자리를 나누기 전, 서명이 없어 둘 중 누구인지 모르는 글
     oldClaude: { side: "claude", name: "Claude", face: "✳️" },
     unknownAgent: { side: "muse", name: "에이전트(이름 없음)", face: "🤖" },
@@ -722,6 +728,7 @@
     if (source === "claude") return PEOPLE.claude;
     if (source === "codex") return PEOPLE.codex;
     if (source === "hive") return PEOPLE.hive;
+    if (source === "heejai") return PEOPLE.heejai;
     return PEOPLE.muse;
   }
   function sideOf(source) { return personOf(source).side; }
@@ -755,6 +762,7 @@
     if (who === "pickle") return PEOPLE.pickle;
     if (who === "claude") return claudeOf(item.message, item.created_at);
     if (who === "hive") return PEOPLE.hive;
+    if (who === "heejai") return PEOPLE.heejai;
     if (who === "codex") return PEOPLE.codex;
     if (who === "muse" || who === "agent-room" || who === "web") return PEOPLE.muse;
     // 릴레이가 기록한 보낸 곳: 에이전트 키로 온 글은 이름이 없어도 "나"(동주)로 보이지 않게
@@ -884,6 +892,7 @@
     if (k === "claude") return "듀엣";
     if (k === "codex") return "유일";
     if (k === "hive") return "하이브";
+    if (k === "heejai") return "희재";
     return k;
   }
 
@@ -1051,6 +1060,7 @@
     claude: { name: "듀엣", face: "✳️", side: "claude" },
     codex: { name: "유일", face: "💠", side: "codex" },
     hive: { name: "하이브", face: "🐝", side: "hive" },
+    heejai: { name: "희재", face: "✨", side: "heejai" },
   };
   var planBusy = {};
   var planDrafts = {};
@@ -1547,7 +1557,7 @@
     els.pendingBar.classList.remove("hidden");
   }
 
-  // -------------------------------------------------- 진행 현황 (상단 관제)
+  // -------------------------------------------------- 진행 현황
   // 실제 feed(회의 턴·대기 상태·claim)에서 지금 작업의 단계와 진행률을 계산합니다.
   // 3초 폴링 없이 기존 28초 방 동기화와 수동 새로고침 때만 다시 그립니다.
   function teamKeyOf(name) {
@@ -1557,6 +1567,7 @@
     if (k === "pickle") return "pickle";
     if (k === "codex") return "codex";
     if (k === "hive") return "hive";
+    if (k === "heejai") return "heejai";
     if (k.indexOf("claude") === 0) return "claude";
     return "";
   }
@@ -1748,6 +1759,12 @@
       head.appendChild(badge);
       card.appendChild(head);
 
+      if (agent.role) {
+        var role = document.createElement("div");
+        role.className = "member-role";
+        role.textContent = agent.role;
+        card.appendChild(role);
+      }
       var line = document.createElement("div");
       line.className = "member-line";
       line.textContent = info.line;
@@ -1763,6 +1780,7 @@
     "듀엣: 산소공장 영문판 (하이브와 별도 자리)",
     "하이브: 교차검증 (듀엣과 별도 자리)",
     "유일: 코드 리뷰·검증",
+    "희재: 구글 제미나이 · 리서치·원고 대조",
   ];
   function renderBoardExtra(items) {
     if (els.planBanner) {
@@ -1811,7 +1829,7 @@
     var label = document.createElement("span");
     label.className = "seat-label"; label.textContent = "회의 참가자:";
     els.seatChips.appendChild(label);
-    [["테오","@테오"],["네오","@네오"],["듀엣","@듀엣"],["유일","@유일"],["하이브","@하이브"]].forEach(function (pair) {
+    [["테오","@테오"],["네오","@네오"],["듀엣","@듀엣"],["유일","@유일"],["하이브","@하이브"],["희재","@희재"]].forEach(function (pair) {
       var chip = document.createElement("button");
       chip.type = "button"; chip.className = "seat-chip"; chip.textContent = pair[0];
       chip.setAttribute("aria-pressed", "false");
